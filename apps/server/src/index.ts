@@ -29,7 +29,7 @@ import {
 } from './services/photoStore.ts';
 import { registerRadioRoutes } from './services/radioProxy.ts';
 import { getClientIp, isLocalRequest, RateLimiter } from './services/rateLimit.ts';
-import { getPiperStatus } from './services/piperTts.ts';
+import { isGoogleCloudTtsConfigured } from './services/googleTts.ts';
 import { getPreferredTtsProvider, shutdownTts, synthesizeTurkishSpeech, type TtsProvider } from './services/tts.ts';
 
 const PORT = getPort();
@@ -100,7 +100,7 @@ app.get('/api/health', (_req, res) => {
     service: 'fun-time',
     aiConfigured: aiService.isConfigured(),
     ttsProvider: getPreferredTtsProvider(),
-    piper: getPiperStatus(),
+    googleCloudTtsConfigured: isGoogleCloudTtsConfigured(),
     uptimeSec: Math.round(process.uptime()),
   });
 });
@@ -141,18 +141,18 @@ app.post(
   },
 );
 
-// Unified Turkish TTS (Local offline Piper ONNX: Cem High 24 kHz + Antalia Medium 22 kHz, msedge-tts fallback)
+// Unified Turkish TTS (Google TTS / optional Google Cloud WaveNet + msedge-tts fallback)
 app.get(
   '/api/tts',
   rateLimiter.middleware('tts', 120, 60 * 1000, 'Seslendirme limiti aşıldı.'),
   async (req: Request, res: Response) => {
     const text = String(req.query.text || '').trim();
-    const voice = String(req.query.voice || req.query.preset || 'cem').trim();
+    const voice = String(req.query.voice || req.query.preset || 'female').trim();
     const rawSpeed = req.query.speed !== undefined ? Number(req.query.speed) : NaN;
     const speed = Number.isFinite(rawSpeed) ? Math.min(1.35, Math.max(0.75, rawSpeed)) : undefined;
     const rawProvider = String(req.query.provider || '').trim().toLowerCase();
     const provider: TtsProvider | undefined =
-      rawProvider === 'piper' || rawProvider === 'edge' ? rawProvider : undefined;
+      rawProvider === 'google' || rawProvider === 'edge' ? rawProvider : undefined;
     if (!text) {
       res.status(400).json({ error: 'Metin gerekli.' });
       return;
@@ -162,6 +162,7 @@ app.get(
       res.setHeader('Content-Type', audio.contentType);
       res.setHeader('X-TTS-Provider', audio.provider);
       res.setHeader('X-TTS-Voice', audio.voice);
+      res.setHeader('X-TTS-Speed-Applied', audio.speedApplied ? '1' : '0');
       res.setHeader('Cache-Control', 'public, max-age=86400');
       res.send(audio.buffer);
     } catch (err) {

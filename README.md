@@ -46,23 +46,19 @@ npm run dev
 | `PUBLIC_URL` | VPS/HTTPS domaininiz (ör. `https://oyun.siteniz.com`). QR kodlar bu URL ile üretilir. |
 | `NVIDIA_API_KEY` | Opsiyonel. Girilmezse AI özellikleri yerleşik Türkçe şablonlarla sorunsuz çalışır. |
 | `ROOM_TTL_HOURS` | Boşta kalan odaların temizlenme süresi (varsayılan `6` saat) |
-| `TTS_PROVIDER` | Seslendirme motoru: `piper` (varsayılan, yerel offline Türkçe ONNX + `msedge-tts` yedeği) veya `edge` |
+| `TTS_PROVIDER` | Seslendirme motoru: `google` (varsayılan, ücretsiz Google Türkçe TTS + `msedge-tts` yedeği) veya `edge` |
+| `GOOGLE_TTS_API_KEY` | Opsiyonel. Girilirse Google Cloud WaveNet Türkçe kadın/erkek stüdyo sesleri kullanılır. |
 
 ---
 
-## 🎙️ Yerel Offline Türkçe TTS (Piper)
+## 🎙️ Türkçe Seslendirme (Google TTS)
 
-Fun-Time varsayılan olarak **Piper TTS** motorunu tamamen yerel CPU üzerinde çalıştırır ve iki Türkçe ses profili sunar:
-- **Cem (Erkek · High 24 kHz)**: [`dcx514ai/piper-tr-turkish-tts-high`](https://huggingface.co/dcx514ai/piper-tr-turkish-tts-high) (`last.onnx` ~81 MB, MIT lisansı)
-- **Antalia (Kadın · Medium 22 kHz)**: [`ozgurguler/piper-tr-antalia-medium`](https://huggingface.co/ozgurguler/piper-tr-antalia-medium) (`tr_TR-antalia-medium.onnx` ~63.5 MB, CC-BY-4.0 lisansı)
+Fun-Time varsayılan olarak sıfır kurulumla **Google Türkçe TTS** kullanır (yerel model dosyası veya ek indirme gerekmez).
+- **Varsayılan mod (`GOOGLE_TTS_API_KEY` boş):** Ücretsiz Google Türkçe TTS (uzun metinler cümle sınırlarından otomatik parçalanıp birleştirilir).
+- **İsteğe bağlı yükseltme (`GOOGLE_TTS_API_KEY` tanımlı):** Google Cloud Text-to-Speech WaveNet stüdyo sesleri (`tr-TR-Wavenet-D` kadın ve `tr-TR-Wavenet-B` erkek).
+- **Otomatik yedek:** Google TTS erişilemezse veya `TTS_PROVIDER=edge` seçilirse sistem otomatik olarak `msedge-tts` motoruna düşer.
 
-Piper binary ve her iki Türkçe modeli indirmek için:
-
-```bash
-npm run tts:download-piper
-```
-
-Tüm oyunların seslendirme ayarları (açık/kapalı, spiker seçimi, konuşma hızı ve motor) lobi ve üst çubuktaki tek **Seslendirme** penceresinden merkezi olarak yönetilir. Piper kurulu değilse veya `TTS_PROVIDER=edge` seçilirse sistem otomatik olarak `msedge-tts` motoruna düşer.
+Tüm oyunların seslendirme ayarları (açık/kapalı, spiker seçimi, konuşma hızı ve motor) lobi ve üst çubuktaki tek **Seslendirme** penceresinden merkezi olarak yönetilir.
 
 ---
 

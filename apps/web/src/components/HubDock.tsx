@@ -98,7 +98,7 @@ export function HubDock({
         >
           {voiceSettings.enabled ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
           <span className="hidden lg:inline">
-            {voiceSettings.enabled ? (voiceSettings.voiceId === 'antalia' ? 'Antalia' : 'Cem') : 'Ses Kapalı'}
+            {voiceSettings.enabled ? (voiceSettings.provider === 'edge' ? 'Edge Ses' : 'Google Ses') : 'Ses Kapalı'}
           </span>
         </button>
         <button

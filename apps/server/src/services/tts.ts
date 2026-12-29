@@ -1,8 +1,9 @@
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
-import { shutdownPiperTts, synthesizeWithPiper, type PiperVoiceId } from './piperTts.ts';
+import { synthesizeWithGoogle, type GoogleVoiceId } from './googleTts.ts';
 
-export type TtsProvider = 'piper' | 'edge';
-export type TtsVoiceId = PiperVoiceId;
+export type TtsProvider = 'google' | 'edge';
+export type TtsResponseProvider = 'google' | 'google-cloud' | 'edge';
+export type TtsVoiceId = GoogleVoiceId;
 
 export interface TtsSynthOptions {
   voice?: string;
@@ -12,13 +13,14 @@ export interface TtsSynthOptions {
 
 export interface TtsAudioResult {
   buffer: Buffer;
-  contentType: 'audio/wav' | 'audio/mpeg';
-  provider: TtsProvider;
+  contentType: 'audio/mpeg';
+  provider: TtsResponseProvider;
   voice: TtsVoiceId;
+  speedApplied: boolean;
 }
 
 interface ResolvedVoice {
-  piperVoice: TtsVoiceId;
+  voiceId: TtsVoiceId;
   edgeVoice: string;
   speed: number;
   edgeRate: string;
@@ -32,8 +34,8 @@ const cache = new Map<string, TtsAudioResult>();
 const inflight = new Map<string, Promise<TtsAudioResult>>();
 
 export function getPreferredTtsProvider(): TtsProvider {
-  const raw = (process.env.TTS_PROVIDER || 'piper').trim().toLowerCase();
-  return raw === 'edge' ? 'edge' : 'piper';
+  const raw = (process.env.TTS_PROVIDER || 'google').trim().toLowerCase();
+  return raw === 'edge' ? 'edge' : 'google';
 }
 
 export function sanitizeSpeechText(text: string): string {
@@ -51,9 +53,10 @@ function clamp(n: number, min: number, max: number): number {
 
 function resolveVoiceAndStyle(voiceOrPreset?: string, speedOverride?: number): ResolvedVoice {
   const key = String(voiceOrPreset || '').trim().toLowerCase();
-  const isFemale = key === 'antalia' || key.includes('emel');
-  const piperVoice: TtsVoiceId = isFemale ? 'antalia' : 'cem';
-  const edgeVoice = isFemale ? 'tr-TR-EmelNeural' : 'tr-TR-AhmetNeural';
+  const isMale =
+    key === 'male' || key === 'cem' || key === 'ahmet' || key === 'dramatic_ahmet' || key === 'energetic_ahmet';
+  const voiceId: TtsVoiceId = isMale ? 'male' : 'female';
+  const edgeVoice = isMale ? 'tr-TR-AhmetNeural' : 'tr-TR-EmelNeural';
 
   let defaultSpeed = 1.0;
   let edgePitch = '+0Hz';
@@ -72,7 +75,7 @@ function resolveVoiceAndStyle(voiceOrPreset?: string, speedOverride?: number): R
   const pct = Math.round((speed - 1) * 100);
   const edgeRate = `${pct >= 0 ? '+' : ''}${pct}%`;
 
-  return { piperVoice, edgeVoice, speed, edgeRate, edgePitch };
+  return { voiceId, edgeVoice, speed, edgeRate, edgePitch };
 }
 
 function setCached(key: string, result: TtsAudioResult): void {
@@ -109,7 +112,8 @@ async function synthesizeWithEdge(clean: string, resolved: ResolvedVoice): Promi
       buffer: audioBuf,
       contentType: 'audio/mpeg',
       provider: 'edge',
-      voice: resolved.piperVoice,
+      voice: resolved.voiceId,
+      speedApplied: true,
     };
   } finally {
     tts.close();
@@ -130,8 +134,8 @@ export async function synthesizeTurkishSpeech(
 
   const resolved = resolveVoiceAndStyle(opts.voice, opts.speed);
   const preferred: TtsProvider =
-    opts.provider === 'edge' || opts.provider === 'piper' ? opts.provider : getPreferredTtsProvider();
-  const cacheKey = `${preferred}|${resolved.piperVoice}|${resolved.speed.toFixed(2)}|${clean}`;
+    opts.provider === 'edge' || opts.provider === 'google' ? opts.provider : getPreferredTtsProvider();
+  const cacheKey = `${preferred}|${resolved.voiceId}|${resolved.speed.toFixed(2)}|${clean}`;
 
   const hit = cache.get(cacheKey);
   if (hit) {
@@ -143,23 +147,24 @@ export async function synthesizeTurkishSpeech(
   if (existing) return existing;
 
   const job = (async (): Promise<TtsAudioResult> => {
-    if (preferred === 'piper') {
+    if (preferred === 'google') {
       try {
-        const res = await synthesizeWithPiper(clean, {
-          voice: resolved.piperVoice,
+        const res = await synthesizeWithGoogle(clean, {
+          voice: resolved.voiceId,
           speed: resolved.speed,
         });
         const result: TtsAudioResult = {
           buffer: res.buffer,
-          contentType: 'audio/wav',
-          provider: 'piper',
-          voice: res.voice,
+          contentType: 'audio/mpeg',
+          provider: res.provider,
+          voice: resolved.voiceId,
+          speedApplied: res.speedApplied,
         };
         setCached(cacheKey, result);
         return result;
       } catch (err) {
         console.warn(
-          '[tts] Piper-TTS başarısız oldu, msedge-tts yedeğine geçiliyor:',
+          '[tts] Google TTS başarısız oldu, msedge-tts yedeğine geçiliyor:',
           err instanceof Error ? err.message : String(err),
         );
       }
@@ -179,5 +184,5 @@ export async function synthesizeTurkishSpeech(
 }
 
 export function shutdownTts(): void {
-  shutdownPiperTts();
+  // No local subprocesses to terminate for cloud/network TTS providers.
 }

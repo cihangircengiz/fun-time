@@ -1,5 +1,5 @@
-export type HubVoiceId = 'cem' | 'antalia';
-export type HubTtsProvider = 'piper' | 'edge';
+export type HubVoiceId = 'female' | 'male';
+export type HubTtsProvider = 'google' | 'edge';
 
 export interface HubVoiceSettings {
   enabled: boolean;
@@ -11,42 +11,36 @@ export interface HubVoiceSettings {
 export interface HubVoiceOption {
   id: HubVoiceId;
   name: string;
-  genderLabel: string;
-  modelName: string;
-  sampleRateLabel: string;
+  badge: string;
   description: string;
   tombalakClipProfile: 'ahmet' | 'emel';
 }
 
 export const HUB_VOICE_OPTIONS: readonly HubVoiceOption[] = [
   {
-    id: 'cem',
-    name: 'Cem',
-    genderLabel: 'Erkek',
-    modelName: 'piper-tr-turkish-tts-high',
-    sampleRateLabel: '24 kHz High',
-    description: 'Doğal, tok erkek sunucu sesi (24 kHz High)',
-    tombalakClipProfile: 'ahmet',
+    id: 'female',
+    name: 'Kadın Spiker',
+    badge: 'Google Türkçe / Emel',
+    description: 'Doğal akıcı Türkçe kadın sesi (varsayılan)',
+    tombalakClipProfile: 'emel',
   },
   {
-    id: 'antalia',
-    name: 'Antalia',
-    genderLabel: 'Kadın',
-    modelName: 'piper-tr-antalia-medium',
-    sampleRateLabel: '22 kHz Medium',
-    description: 'Akıcı, enerjik kadın sunucu sesi',
-    tombalakClipProfile: 'emel',
+    id: 'male',
+    name: 'Erkek Spiker',
+    badge: 'Google Cloud / Ahmet',
+    description: 'Tok erkek sunucu sesi (Google Cloud veya Edge Neural)',
+    tombalakClipProfile: 'ahmet',
   },
 ] as const;
 
 export const DEFAULT_HUB_VOICE_SETTINGS: HubVoiceSettings = {
   enabled: true,
-  voiceId: 'cem',
+  voiceId: 'female',
   speed: 1.0,
-  provider: 'piper',
+  provider: 'google',
 };
 
-const STORAGE_KEY = 'ft_hub_voice_v1';
+const STORAGE_KEY = 'ft_hub_voice_v2';
 const EVENT_NAME = 'ft:voice-settings';
 
 function clampSpeed(v: unknown): number {
@@ -55,9 +49,11 @@ function clampSpeed(v: unknown): number {
   return Math.round(Math.min(1.25, Math.max(0.85, num)) * 20) / 20;
 }
 
-function normalizeSettings(raw: Partial<HubVoiceSettings> | null | undefined): HubVoiceSettings {
-  const voiceId: HubVoiceId = raw?.voiceId === 'antalia' ? 'antalia' : 'cem';
-  const provider: HubTtsProvider = raw?.provider === 'edge' ? 'edge' : 'piper';
+function normalizeSettings(raw: Partial<HubVoiceSettings> | Record<string, unknown> | null | undefined): HubVoiceSettings {
+  const rawVoice = String(raw?.voiceId || '').trim().toLowerCase();
+  const voiceId: HubVoiceId =
+    rawVoice === 'male' || rawVoice === 'cem' || rawVoice === 'ahmet' ? 'male' : 'female';
+  const provider: HubTtsProvider = raw?.provider === 'edge' ? 'edge' : 'google';
   const enabled = typeof raw?.enabled === 'boolean' ? raw.enabled : DEFAULT_HUB_VOICE_SETTINGS.enabled;
   const speed = clampSpeed(raw?.speed ?? DEFAULT_HUB_VOICE_SETTINGS.speed);
   return { enabled, voiceId, speed, provider };

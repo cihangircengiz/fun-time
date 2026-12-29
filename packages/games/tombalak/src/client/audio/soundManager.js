@@ -33,11 +33,11 @@ class SoundManager {
     if (typeof window !== 'undefined') {
       const initial = getHubVoiceSettings();
       this.voiceEnabled = initial.enabled;
-      this.voiceProfile = initial.voiceId === 'antalia' ? 'emel' : 'ahmet';
+      this.voiceProfile = initial.voiceId === 'male' ? 'ahmet' : 'emel';
       this._hubUnsub = subscribeHubVoiceSettings((next) => {
         if (!this._hubVoiceMode) return;
         this.voiceEnabled = next.enabled;
-        this.voiceProfile = next.voiceId === 'antalia' ? 'emel' : 'ahmet';
+        this.voiceProfile = next.voiceId === 'male' ? 'ahmet' : 'emel';
         if (!next.enabled) this.stopVoice?.();
       });
     }
@@ -48,7 +48,7 @@ class SoundManager {
     if (this._hubVoiceMode && typeof window !== 'undefined') {
       const s = getHubVoiceSettings();
       this.voiceEnabled = s.enabled;
-      this.voiceProfile = s.voiceId === 'antalia' ? 'emel' : 'ahmet';
+      this.voiceProfile = s.voiceId === 'male' ? 'ahmet' : 'emel';
     }
   }
 
@@ -396,6 +396,12 @@ class SoundManager {
       if (token !== this.speechToken) return resolve(false);
       const audio = new Audio(url);
       audio.volume = 1.0;
+      if (this._hubVoiceMode && url.startsWith('/api/tts')) {
+        const vs = getHubVoiceSettings();
+        if (vs.provider === 'google') {
+          audio.playbackRate = vs.speed;
+        }
+      }
       this.currentAudio = audio;
       const done = (ok) => {
         if (this.currentAudio === audio) this.currentAudio = null;

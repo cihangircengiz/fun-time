@@ -11,7 +11,6 @@ import {
   Mic,
   MicOff,
   Play,
-  QrCode,
   Radio,
   Snowflake,
   Sparkles,
@@ -126,6 +125,8 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [qrExpanded]);
+
+  const handleCloseVoice = useCallback(() => setVoiceOpen(false), []);
 
   const handleDuckTts = useCallback((active: boolean) => {
     if (active) audioBus.acquire('game-tts', 'duck');
@@ -413,7 +414,9 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
                   {voiceSettings.enabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
                   <span>
                     {voiceSettings.enabled
-                      ? `Ses: ${voiceSettings.voiceId === 'antalia' ? 'Antalia' : 'Cem'}`
+                      ? voiceSettings.provider === 'edge'
+                        ? 'Ses: Edge'
+                        : 'Ses: Google'
                       : 'Ses: Kapalı'}
                   </span>
                 </button>
@@ -429,22 +432,6 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
                 >
                   <Snowflake className="h-4 w-4" />
                   Yılbaşı: {room.newYearMode ? 'Açık' : 'Kapalı'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => emitAck(HUB_C2S.TRIGGER_MIDNIGHT_TEST)}
-                  className="flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/25 px-3.5 py-2 text-xs font-extrabold text-purple-100 hover:bg-purple-500/35"
-                >
-                  <Sparkles className="h-4 w-4" /> Kutlama Testi
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setQrExpanded(true)}
-                  className="flex items-center gap-1.5 rounded-full border border-amber-300/45 bg-amber-400/20 px-3.5 py-2 text-xs font-extrabold text-amber-100 hover:bg-amber-400/30"
-                >
-                  <QrCode className="h-4 w-4 text-amber-300" /> Büyük QR
                 </button>
 
                 <button
@@ -718,7 +705,12 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
       )}
 
       {/* Always-Live Global Overlays */}
-      <NewYearShellLayer enabled={room.newYearMode} midnightTriggerSeq={midnightSeq} showCountdownBadge={false} />
+      <NewYearShellLayer
+        enabled={room.newYearMode}
+        midnightTriggerSeq={midnightSeq}
+        showCountdownBadge={false}
+        playerNames={room.players.map((p) => p.name)}
+      />
       <ThreeReactionStage reactions={reactions} />
       <PhotoWallOverlay
         photos={livePolaroids}
@@ -749,7 +741,7 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
         }}
       />
 
-      <VoiceSettingsModal open={voiceOpen} onClose={() => setVoiceOpen(false)} />
+      <VoiceSettingsModal open={voiceOpen} onClose={handleCloseVoice} />
 
       <PhotoAlbumModal
         open={photosOpen}

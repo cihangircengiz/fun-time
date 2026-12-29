@@ -6,7 +6,6 @@ apps/server/dist
 .env.*
 !.env.example
 /eng.traineddata
-apps/server/assets/piper-tts/
 .git
 hirsizvar
 hot-potato

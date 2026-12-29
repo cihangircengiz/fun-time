@@ -93,3 +93,142 @@
 .ft-no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Fullscreen New Year Countdown & Celebration Animations */
+@keyframes ft-ny-num-pop {
+  0% {
+    opacity: 0;
+    transform: scale(1.65);
+    filter: brightness(1.8) blur(4px);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(0.95);
+    filter: brightness(1.25) blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes ft-ny-ring-expand {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.58);
+  }
+}
+
+@keyframes ft-ny-flash {
+  0% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ft-ny-shake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    transform: translate3d(-10px, 6px, 0);
+  }
+  30% {
+    transform: translate3d(10px, -6px, 0);
+  }
+  45% {
+    transform: translate3d(-7px, -4px, 0);
+  }
+  60% {
+    transform: translate3d(7px, 5px, 0);
+  }
+  75% {
+    transform: translate3d(-4px, 2px, 0);
+  }
+}
+
+@keyframes ft-ny-title-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) translate3d(0, 28px, 0);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.06) translate3d(0, -6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ft-ny-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes ft-ny-rays {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.ft-ny-num-pop {
+  animation: ft-ny-num-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ft-ny-ring-expand {
+  animation: ft-ny-ring-expand 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ft-ny-flash {
+  animation: ft-ny-flash 0.72s ease-out forwards;
+}
+
+.ft-ny-shake {
+  animation: ft-ny-shake 0.45s ease-out;
+}
+
+.ft-ny-title-in {
+  animation: ft-ny-title-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ft-ny-gold-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #fde68a 0%,
+    #f59e0b 22%,
+    #fff7ed 46%,
+    #fbbf24 66%,
+    #fb7185 84%,
+    #fde68a 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ft-ny-shimmer 3.2s linear infinite;
+}
+
+.ft-ny-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(251, 191, 36, 0.16) 0deg 8deg,
+    transparent 8deg 24deg
+  );
+  animation: ft-ny-rays 28s linear infinite;
+}

@@ -96,10 +96,7 @@ async function run() {
     const health = await waitForHealth();
     assert.equal(health.ok, true);
     assert.equal(health.service, 'fun-time');
-    assert.equal(health.ttsProvider, 'piper');
-    assert.equal(health.piper?.installed, true);
-    assert.equal(health.piper?.voices?.cem, true);
-    assert.equal(health.piper?.voices?.antalia, true);
+    assert.equal(health.ttsProvider, 'google');
     console.log('[HTTP OK] /api/health', health);
 
     // Check SPA routes + Tombalak audio asset + network QR
@@ -131,24 +128,21 @@ async function run() {
     assert.ok(audioBuf.byteLength > 1000);
     console.log(`[HTTP OK] /audio/tr/n1.mp3 (${audioBuf.byteLength} bytes)`);
 
-    // Verify local offline Piper Turkish TTS WAV synthesis for BOTH voices (cem & antalia)
-    for (const [voiceId, expectedRate] of [
-      ['cem', 24000],
-      ['antalia', 22050],
-    ]) {
-      const ttsRes = await fetch(
-        `${BASE_URL}/api/tts?voice=${voiceId}&provider=piper&text=${encodeURIComponent('Merhaba parti hazır!')}`,
-      );
-      assert.equal(ttsRes.status, 200);
-      assert.equal(ttsRes.headers.get('x-tts-provider'), 'piper');
-      assert.equal(ttsRes.headers.get('x-tts-voice'), voiceId);
-      assert.equal(ttsRes.headers.get('content-type'), 'audio/wav');
-      const ttsBuf = Buffer.from(await ttsRes.arrayBuffer());
-      assert.equal(ttsBuf.subarray(0, 4).toString('ascii'), 'RIFF');
-      assert.equal(ttsBuf.readUInt32LE(24), expectedRate);
-      assert.ok(ttsBuf.length > 10000);
-      console.log(`[TTS OK] /api/tts (${voiceId}) served Piper ${expectedRate}Hz WAV (${(ttsBuf.length / 1024).toFixed(1)} KB)`);
-    }
+    // Verify Google Türkçe TTS MP3 synthesis via /api/tts
+    const ttsRes = await fetch(
+      `${BASE_URL}/api/tts?voice=female&provider=google&text=${encodeURIComponent('Merhaba parti hazır!')}`,
+    );
+    assert.equal(ttsRes.status, 200);
+    const ttsProv = ttsRes.headers.get('x-tts-provider');
+    assert.ok(ttsProv === 'google' || ttsProv === 'google-cloud', `Unexpected provider: ${ttsProv}`);
+    assert.equal(ttsRes.headers.get('content-type'), 'audio/mpeg');
+    const ttsBuf = Buffer.from(await ttsRes.arrayBuffer());
+    assert.ok(ttsBuf.length > 8000, `Unexpected tiny MP3: ${ttsBuf.length}`);
+    assert.ok(
+      ttsBuf.subarray(0, 3).toString('ascii') === 'ID3' || (ttsBuf[0] === 0xff && (ttsBuf[1] & 0xe0) === 0xe0),
+      'Invalid MP3 header',
+    );
+    console.log(`[TTS OK] /api/tts served ${ttsProv} MP3 (${(ttsBuf.length / 1024).toFixed(1)} KB)`);
 
     // Socket E2E: Hub create room + 4 players + Host PIN auth
     const tvSock = await connectSocket('/', {});

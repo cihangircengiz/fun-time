@@ -17,8 +17,7 @@
     "build:server": "npm run build -w @fun-time/server",
     "start": "node apps/server/dist/index.cjs",
     "typecheck": "npm run typecheck -w @fun-time/shared && npm run typecheck -w @fun-time/game-hirsizvar && npm run typecheck -w @fun-time/game-hot-potato && npm run typecheck -w @fun-time/game-buzzer && npm run typecheck -w @fun-time/game-tabubu && npm run typecheck -w @fun-time/game-tombalak && npm run typecheck -w @fun-time/game-knowledge-power && npm run typecheck -w @fun-time/server && npm run typecheck -w @fun-time/web",
-    "test": "vitest run",
-    "tts:download-piper": "node scripts/download-piper-tts.mjs"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",
