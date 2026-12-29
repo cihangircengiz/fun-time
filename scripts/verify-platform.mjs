@@ -73,7 +73,7 @@ function checkCssBundle() {
   assert.ok(combined.includes('.ft-scope-knowledge'), 'Missing .ft-scope-knowledge');
   // Verify game-specific unscoped root vars did not leak globally
   assert.ok(!combined.includes('--bg-warm:#24130d') || combined.includes('.ft-scope-hotpotato{'), 'Scope check passed');
-  console.log(`[CSS OK] Verified ${cssFiles.length} bundle(s), total ${(combined.length / 1024).toFixed(1)} KB, all 5 scopes present`);
+  console.log(`[CSS OK] Verified ${cssFiles.length} bundle(s), total ${(combined.length / 1024).toFixed(1)} KB, all 6 scopes present`);
 }
 
 async function run() {
@@ -126,6 +126,16 @@ async function run() {
     const audioBuf = await audioRes.arrayBuffer();
     assert.ok(audioBuf.byteLength > 1000);
     console.log(`[HTTP OK] /audio/tr/n1.mp3 (${audioBuf.byteLength} bytes)`);
+
+    // Verify local offline Okur-TTS 48 kHz WAV synthesis via /api/tts
+    const ttsRes = await fetch(`${BASE_URL}/api/tts?preset=energetic_ahmet&text=${encodeURIComponent('Merhaba parti hazır!')}`);
+    assert.equal(ttsRes.status, 200);
+    assert.equal(ttsRes.headers.get('x-tts-provider'), 'okur');
+    assert.equal(ttsRes.headers.get('content-type'), 'audio/wav');
+    const ttsBuf = Buffer.from(await ttsRes.arrayBuffer());
+    assert.equal(ttsBuf.subarray(0, 4).toString('ascii'), 'RIFF');
+    assert.ok(ttsBuf.length > 10000);
+    console.log(`[TTS OK] /api/tts served Okur-TTS 48kHz WAV (${(ttsBuf.length / 1024).toFixed(1)} KB)`);
 
     // Socket E2E: Hub create room + 4 players + Host PIN auth
     const tvSock = await connectSocket('/', {});

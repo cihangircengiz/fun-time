@@ -46,6 +46,19 @@ npm run dev
 | `PUBLIC_URL` | VPS/HTTPS domaininiz (ör. `https://oyun.siteniz.com`). QR kodlar bu URL ile üretilir. |
 | `NVIDIA_API_KEY` | Opsiyonel. Girilmezse AI özellikleri yerleşik Türkçe şablonlarla sorunsuz çalışır. |
 | `ROOM_TTL_HOURS` | Boşta kalan odaların temizlenme süresi (varsayılan `6` saat) |
+| `TTS_PROVIDER` | Seslendirme motoru: `okur` (varsayılan, yerel offline 48 kHz ONNX + `msedge-tts` yedeği) veya `edge` |
+
+---
+
+## 🎙️ Yerel Offline Türkçe TTS (Okur-TTS)
+
+Fun-Time varsayılan olarak **[Okur-TTS](https://huggingface.co/ahakan/okur-tts)** (Ahmet Hakan Beşel — kod Apache-2.0, ağırlıklar CC BY 4.0) ONNX modelini `onnxruntime-node` ile tamamen yerel CPU üzerinde çalıştırır (~23.2 MB, 48 kHz WAV). Model ilk kullanımda otomatik indirilir; dilerseniz önceden indirebilirsiniz:
+
+```bash
+npm run tts:download-okur
+```
+
+Okur-TTS erişilemezse veya `TTS_PROVIDER=edge` ayarlanırsa sistem otomatik olarak `msedge-tts` motoruna düşer.
 
 ---
 

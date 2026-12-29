@@ -29,7 +29,7 @@ import {
 } from './services/photoStore.ts';
 import { registerRadioRoutes } from './services/radioProxy.ts';
 import { getClientIp, isLocalRequest, RateLimiter } from './services/rateLimit.ts';
-import { synthesizeTurkishSpeech } from './services/tts.ts';
+import { getPreferredTtsProvider, shutdownTts, synthesizeTurkishSpeech } from './services/tts.ts';
 
 const PORT = getPort();
 const app = express();
@@ -98,6 +98,7 @@ app.get('/api/health', (_req, res) => {
     ok: true,
     service: 'fun-time',
     aiConfigured: aiService.isConfigured(),
+    ttsProvider: getPreferredTtsProvider(),
     uptimeSec: Math.round(process.uptime()),
   });
 });
@@ -138,7 +139,7 @@ app.post(
   },
 );
 
-// Unified Turkish Neural TTS (Node msedge-tts — Zero Python!)
+// Unified Turkish TTS (Local offline Okur-TTS 48 kHz ONNX + msedge-tts fallback)
 app.get(
   '/api/tts',
   rateLimiter.middleware('tts', 120, 60 * 1000, 'Seslendirme limiti aşıldı.'),
@@ -150,10 +151,11 @@ app.get(
       return;
     }
     try {
-      const mp3 = await synthesizeTurkishSpeech(text, voice);
-      res.setHeader('Content-Type', 'audio/mpeg');
+      const audio = await synthesizeTurkishSpeech(text, voice);
+      res.setHeader('Content-Type', audio.contentType);
+      res.setHeader('X-TTS-Provider', audio.provider);
       res.setHeader('Cache-Control', 'public, max-age=86400');
-      res.send(mp3);
+      res.send(audio.buffer);
     } catch (err) {
       console.warn('[tts]', (err as Error).message);
       res.status(503).json({ error: 'Ses sentezleme şu an kullanılamıyor.' });
@@ -359,6 +361,7 @@ function gracefulShutdown() {
   hub.dispose();
   rateLimiter.dispose();
   shutdownOcrWorker();
+  shutdownTts();
   cleanupAllTempPhotos();
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 2500).unref();

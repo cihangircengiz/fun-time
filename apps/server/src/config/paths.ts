@@ -38,6 +38,10 @@ export function getTessdataDir(): string {
   return path.join(getAssetsDir(), 'tessdata');
 }
 
+export function getOkurModelDir(): string {
+  return (process.env.OKUR_MODEL_DIR || '').trim() || path.join(getAssetsDir(), 'okur-tts');
+}
+
 export function getWebDistDir(): string {
   return path.join(getRepoRoot(), 'apps', 'web', 'dist');
 }
