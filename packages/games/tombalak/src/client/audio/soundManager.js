@@ -1,4 +1,4 @@
-import { buildHubTtsUrl, getHubVoiceSettings, subscribeHubVoiceSettings } from '@fun-time/shared';
+import { buildHubTtsUrl, getHubVoiceOption, getHubVoiceSettings, subscribeHubVoiceSettings } from '@fun-time/shared';
 import { getNumberRhyme, getNumberWord } from '../../shared/rhymes.js';
 function waitMs(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -33,11 +33,11 @@ class SoundManager {
     if (typeof window !== 'undefined') {
       const initial = getHubVoiceSettings();
       this.voiceEnabled = initial.enabled;
-      this.voiceProfile = initial.voiceId === 'male' ? 'ahmet' : 'emel';
+      this.voiceProfile = getHubVoiceOption(initial.voiceId).tombalakClipProfile;
       this._hubUnsub = subscribeHubVoiceSettings((next) => {
         if (!this._hubVoiceMode) return;
         this.voiceEnabled = next.enabled;
-        this.voiceProfile = next.voiceId === 'male' ? 'ahmet' : 'emel';
+        this.voiceProfile = getHubVoiceOption(next.voiceId).tombalakClipProfile;
         if (!next.enabled) this.stopVoice?.();
       });
     }
@@ -48,7 +48,7 @@ class SoundManager {
     if (this._hubVoiceMode && typeof window !== 'undefined') {
       const s = getHubVoiceSettings();
       this.voiceEnabled = s.enabled;
-      this.voiceProfile = s.voiceId === 'male' ? 'ahmet' : 'emel';
+      this.voiceProfile = getHubVoiceOption(s.voiceId).tombalakClipProfile;
     }
   }
 

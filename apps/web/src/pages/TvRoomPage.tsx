@@ -24,6 +24,7 @@ import {
   GAME_CATALOG,
   HUB_C2S,
   HUB_S2C,
+  getHubVoiceOption,
   getHubVoiceSettings,
   subscribeHubVoiceSettings,
   type GameId,
@@ -414,9 +415,7 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
                   {voiceSettings.enabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
                   <span>
                     {voiceSettings.enabled
-                      ? voiceSettings.provider === 'edge'
-                        ? 'Ses: Edge'
-                        : 'Ses: Google'
+                      ? `Ses: ${getHubVoiceOption(voiceSettings.voiceId).name}`
                       : 'Ses: Kapalı'}
                   </span>
                 </button>

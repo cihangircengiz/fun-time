@@ -1,5 +1,12 @@
-export type HubVoiceId = 'female' | 'male';
-export type HubTtsProvider = 'google' | 'edge';
+export type HubVoiceId =
+  | 'fenrir'
+  | 'puck'
+  | 'zephyr'
+  | 'aoede'
+  | 'wavenet_male'
+  | 'wavenet_female';
+
+export type HubTtsProvider = 'google' | 'edge' | 'gemini';
 
 export interface HubVoiceSettings {
   enabled: boolean;
@@ -13,34 +20,69 @@ export interface HubVoiceOption {
   name: string;
   badge: string;
   description: string;
+  gender: 'male' | 'female';
   tombalakClipProfile: 'ahmet' | 'emel';
 }
 
 export const HUB_VOICE_OPTIONS: readonly HubVoiceOption[] = [
   {
-    id: 'female',
-    name: 'Kadın Spiker',
-    badge: 'Google Türkçe / Emel',
-    description: 'Doğal akıcı Türkçe kadın sesi (varsayılan)',
+    id: 'fenrir',
+    name: 'Fenrir',
+    badge: 'Chirp 3 HD · Erkek',
+    description: 'Coşkulu, yüksek enerjili TV yarışma sunucusu',
+    gender: 'male',
+    tombalakClipProfile: 'ahmet',
+  },
+  {
+    id: 'puck',
+    name: 'Puck',
+    badge: 'Chirp 3 HD · Erkek',
+    description: 'Dinamik, esprili ve samimi parti sunucusu',
+    gender: 'male',
+    tombalakClipProfile: 'ahmet',
+  },
+  {
+    id: 'zephyr',
+    name: 'Zephyr',
+    badge: 'Chirp 3 HD · Kadın',
+    description: 'Parlak, canlı ve akıcı kadın sunucu',
+    gender: 'female',
     tombalakClipProfile: 'emel',
   },
   {
-    id: 'male',
-    name: 'Erkek Spiker',
-    badge: 'Google Cloud / Ahmet',
-    description: 'Tok erkek sunucu sesi (Google Cloud veya Edge Neural)',
+    id: 'aoede',
+    name: 'Aoede',
+    badge: 'Chirp 3 HD · Kadın',
+    description: 'Doğal, sıcak ve rahat dinlenen spiker',
+    gender: 'female',
+    tombalakClipProfile: 'emel',
+  },
+  {
+    id: 'wavenet_male',
+    name: 'WaveNet Erkek',
+    badge: '4M Ücretsiz',
+    description: 'Klasik stüdyo erkek spiker',
+    gender: 'male',
     tombalakClipProfile: 'ahmet',
+  },
+  {
+    id: 'wavenet_female',
+    name: 'WaveNet Kadın',
+    badge: '4M Ücretsiz',
+    description: 'Klasik stüdyo kadın spiker',
+    gender: 'female',
+    tombalakClipProfile: 'emel',
   },
 ] as const;
 
 export const DEFAULT_HUB_VOICE_SETTINGS: HubVoiceSettings = {
   enabled: true,
-  voiceId: 'female',
-  speed: 1.0,
+  voiceId: 'fenrir',
+  speed: 1.05,
   provider: 'google',
 };
 
-const STORAGE_KEY = 'ft_hub_voice_v2';
+const STORAGE_KEY = 'ft_hub_voice_v4';
 const EVENT_NAME = 'ft:voice-settings';
 
 function clampSpeed(v: unknown): number {
@@ -49,11 +91,27 @@ function clampSpeed(v: unknown): number {
   return Math.round(Math.min(1.25, Math.max(0.85, num)) * 20) / 20;
 }
 
+function normalizeVoiceId(raw: unknown): HubVoiceId {
+  const k = String(raw || '').trim().toLowerCase();
+  if (
+    k === 'fenrir' ||
+    k === 'puck' ||
+    k === 'zephyr' ||
+    k === 'aoede' ||
+    k === 'wavenet_male' ||
+    k === 'wavenet_female'
+  ) {
+    return k;
+  }
+  if (k === 'female' || k === 'emel' || k === 'antalia') return 'zephyr';
+  return 'fenrir';
+}
+
 function normalizeSettings(raw: Partial<HubVoiceSettings> | Record<string, unknown> | null | undefined): HubVoiceSettings {
-  const rawVoice = String(raw?.voiceId || '').trim().toLowerCase();
-  const voiceId: HubVoiceId =
-    rawVoice === 'male' || rawVoice === 'cem' || rawVoice === 'ahmet' ? 'male' : 'female';
-  const provider: HubTtsProvider = raw?.provider === 'edge' ? 'edge' : 'google';
+  const voiceId = normalizeVoiceId(raw?.voiceId);
+  const rawProv = String(raw?.provider || '').trim().toLowerCase();
+  const provider: HubTtsProvider =
+    rawProv === 'edge' ? 'edge' : rawProv === 'gemini' ? 'gemini' : 'google';
   const enabled = typeof raw?.enabled === 'boolean' ? raw.enabled : DEFAULT_HUB_VOICE_SETTINGS.enabled;
   const speed = clampSpeed(raw?.speed ?? DEFAULT_HUB_VOICE_SETTINGS.speed);
   return { enabled, voiceId, speed, provider };

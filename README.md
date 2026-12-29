@@ -46,19 +46,19 @@ npm run dev
 | `PUBLIC_URL` | VPS/HTTPS domaininiz (ör. `https://oyun.siteniz.com`). QR kodlar bu URL ile üretilir. |
 | `NVIDIA_API_KEY` | Opsiyonel. Girilmezse AI özellikleri yerleşik Türkçe şablonlarla sorunsuz çalışır. |
 | `ROOM_TTL_HOURS` | Boşta kalan odaların temizlenme süresi (varsayılan `6` saat) |
-| `TTS_PROVIDER` | Seslendirme motoru: `google` (varsayılan, ücretsiz Google Türkçe TTS + `msedge-tts` yedeği) veya `edge` |
-| `GOOGLE_TTS_API_KEY` | Opsiyonel. Girilirse Google Cloud WaveNet Türkçe kadın/erkek stüdyo sesleri kullanılır. |
+| `TTS_PROVIDER` | Seslendirme motoru: `google`, `edge` veya `gemini` (boş bırakılırsa `GOOGLE_TTS_API_KEY` varsa `google`) |
+| `GOOGLE_TTS_API_KEY` | Önerilen. Google Cloud Text-to-Speech anahtarıyla **Chirp 3: HD** (1M karakter/ay ücretsiz) ve **WaveNet** (4M karakter/ay ücretsiz) sesleri açılır. |
+| `GEMINI_API_KEY` | Opsiyonel. Google AI Studio (`AQ.`) anahtarı girilirse Gemini TTS de devreye alınabilir. |
 
 ---
 
-## 🎙️ Türkçe Seslendirme (Google TTS)
+## 🎙️ Türkçe Seslendirme (Google Cloud Chirp 3: HD + WaveNet + Edge)
 
-Fun-Time varsayılan olarak sıfır kurulumla **Google Türkçe TTS** kullanır (yerel model dosyası veya ek indirme gerekmez).
-- **Varsayılan mod (`GOOGLE_TTS_API_KEY` boş):** Ücretsiz Google Türkçe TTS (uzun metinler cümle sınırlarından otomatik parçalanıp birleştirilir).
-- **İsteğe bağlı yükseltme (`GOOGLE_TTS_API_KEY` tanımlı):** Google Cloud Text-to-Speech WaveNet stüdyo sesleri (`tr-TR-Wavenet-D` kadın ve `tr-TR-Wavenet-B` erkek).
-- **Otomatik yedek:** Google TTS erişilemezse veya `TTS_PROVIDER=edge` seçilirse sistem otomatik olarak `msedge-tts` motoruna düşer.
-
-Tüm oyunların seslendirme ayarları (açık/kapalı, spiker seçimi, konuşma hızı ve motor) lobi ve üst çubuktaki tek **Seslendirme** penceresinden merkezi olarak yönetilir.
+Fun-Time sıfır yerel model indirme ile bulut tabanlı Türkçe spikerleri tek ortak **Seslendirme** penceresinden yönetir:
+- **Google Cloud Chirp 3: HD (`GOOGLE_TTS_API_KEY`):** Ayda **1.000.000 karakter ücretsiz** insansı ve enerjik sesler (`Fenrir`, `Puck`, `Zephyr`, `Aoede`).
+- **Google Cloud WaveNet (`GOOGLE_TTS_API_KEY`):** Ayda **4.000.000 karakter ücretsiz** stüdyo yedekleri (`tr-TR-Wavenet-B/C/D/E`).
+- **RAM + Disk Önbelleği:** Tekrarlanan cümleler tekrar API çağırmaz, kota tüketmeden anında çalınır.
+- **Otomatik Yedek:** Anahtar yoksa veya geçici hata olursa ücretsiz Google Türkçe TTS / enerjik **Edge Neural** otomatik devreye girer.
 
 ---
 

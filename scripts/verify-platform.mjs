@@ -96,7 +96,7 @@ async function run() {
     const health = await waitForHealth();
     assert.equal(health.ok, true);
     assert.equal(health.service, 'fun-time');
-    assert.equal(health.ttsProvider, 'google');
+    assert.equal(typeof health.geminiTts?.configured, 'boolean');
     console.log('[HTTP OK] /api/health', health);
 
     // Check SPA routes + Tombalak audio asset + network QR
@@ -128,13 +128,17 @@ async function run() {
     assert.ok(audioBuf.byteLength > 1000);
     console.log(`[HTTP OK] /audio/tr/n1.mp3 (${audioBuf.byteLength} bytes)`);
 
-    // Verify Google Türkçe TTS MP3 synthesis via /api/tts
+    // Verify Google Cloud Chirp 3 HD / Türkçe TTS MP3 synthesis + cache HIT + fallback chain via /api/tts
+    const samplePhrase = `Merhaba parti hazır! Test-${Date.now()}`;
     const ttsRes = await fetch(
-      `${BASE_URL}/api/tts?voice=female&provider=google&text=${encodeURIComponent('Merhaba parti hazır!')}`,
+      `${BASE_URL}/api/tts?voice=fenrir&provider=google&text=${encodeURIComponent(samplePhrase)}`,
     );
     assert.equal(ttsRes.status, 200);
     const ttsProv = ttsRes.headers.get('x-tts-provider');
-    assert.ok(ttsProv === 'google' || ttsProv === 'google-cloud', `Unexpected provider: ${ttsProv}`);
+    assert.ok(
+      ['google-chirp3', 'google-wavenet', 'google'].includes(ttsProv),
+      `Unexpected provider: ${ttsProv}`,
+    );
     assert.equal(ttsRes.headers.get('content-type'), 'audio/mpeg');
     const ttsBuf = Buffer.from(await ttsRes.arrayBuffer());
     assert.ok(ttsBuf.length > 8000, `Unexpected tiny MP3: ${ttsBuf.length}`);
@@ -142,7 +146,26 @@ async function run() {
       ttsBuf.subarray(0, 3).toString('ascii') === 'ID3' || (ttsBuf[0] === 0xff && (ttsBuf[1] & 0xe0) === 0xe0),
       'Invalid MP3 header',
     );
-    console.log(`[TTS OK] /api/tts served ${ttsProv} MP3 (${(ttsBuf.length / 1024).toFixed(1)} KB)`);
+    const cacheRes = await fetch(
+      `${BASE_URL}/api/tts?voice=fenrir&provider=google&text=${encodeURIComponent(samplePhrase)}`,
+    );
+    assert.equal(cacheRes.status, 200);
+    assert.equal(cacheRes.headers.get('x-tts-cache'), 'HIT');
+    console.log(`[TTS OK] /api/tts (fenrir) served ${ttsProv} MP3 (${(ttsBuf.length / 1024).toFixed(1)} KB) + cache HIT verified`);
+
+    const zephyrRes = await fetch(
+      `${BASE_URL}/api/tts?voice=zephyr&provider=google&text=${encodeURIComponent('Harika parti başlıyor!')}`,
+    );
+    assert.equal(zephyrRes.status, 200);
+    const zProv = zephyrRes.headers.get('x-tts-provider');
+    assert.ok(['google-chirp3', 'google-wavenet', 'google'].includes(zProv), `Unexpected zephyr provider: ${zProv}`);
+    const zBuf = Buffer.from(await zephyrRes.arrayBuffer());
+    assert.ok(zBuf.length > 3000, `Unexpected tiny zephyr audio: ${zBuf.length}`);
+    assert.ok(
+      zBuf.subarray(0, 3).toString('ascii') === 'ID3' || (zBuf[0] === 0xff && (zBuf[1] & 0xe0) === 0xe0),
+      'Invalid zephyr MP3 header',
+    );
+    console.log(`[TTS OK] /api/tts (zephyr) served ${zProv} MP3 (${(zBuf.length / 1024).toFixed(1)} KB)`);
 
     // Socket E2E: Hub create room + 4 players + Host PIN auth
     const tvSock = await connectSocket('/', {});

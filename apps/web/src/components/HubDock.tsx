@@ -1,5 +1,5 @@
 import { Award, Camera, Home, Mic, MicOff, Radio, Snowflake, Trophy } from 'lucide-react';
-import { GAME_BY_ID, type GameId, type HubVoiceSettings } from '@fun-time/shared';
+import { GAME_BY_ID, getHubVoiceOption, type GameId, type HubVoiceSettings } from '@fun-time/shared';
 import type { RadioState } from '../platform/radioManager.ts';
 
 interface HubDockProps {
@@ -98,7 +98,9 @@ export function HubDock({
         >
           {voiceSettings.enabled ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
           <span className="hidden lg:inline">
-            {voiceSettings.enabled ? (voiceSettings.provider === 'edge' ? 'Edge Ses' : 'Google Ses') : 'Ses Kapalı'}
+            {voiceSettings.enabled
+              ? getHubVoiceOption(voiceSettings.voiceId).name
+              : 'Ses Kapalı'}
           </span>
         </button>
         <button

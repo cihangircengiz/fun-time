@@ -1,9 +1,15 @@
-export type GoogleVoiceId = 'female' | 'male';
+export type GoogleVoiceId =
+  | 'fenrir'
+  | 'puck'
+  | 'zephyr'
+  | 'aoede'
+  | 'wavenet_male'
+  | 'wavenet_female';
 
 export interface GoogleSynthResult {
   buffer: Buffer;
   contentType: 'audio/mpeg';
-  provider: 'google' | 'google-cloud';
+  provider: 'google-chirp3' | 'google-wavenet' | 'google';
   speedApplied: boolean;
 }
 
@@ -11,6 +17,18 @@ const FREE_GOOGLE_TTS_URL = 'https://translate.google.com/translate_tts';
 const CLOUD_GOOGLE_TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize';
 const GOOGLE_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+const CLOUD_VOICE_MAP: Record<
+  GoogleVoiceId,
+  { name: string; tier: 'google-chirp3' | 'google-wavenet'; fallbackName?: string }
+> = {
+  fenrir: { name: 'tr-TR-Chirp3-HD-Fenrir', tier: 'google-chirp3', fallbackName: 'tr-TR-Wavenet-B' },
+  puck: { name: 'tr-TR-Chirp3-HD-Puck', tier: 'google-chirp3', fallbackName: 'tr-TR-Wavenet-E' },
+  zephyr: { name: 'tr-TR-Chirp3-HD-Zephyr', tier: 'google-chirp3', fallbackName: 'tr-TR-Wavenet-D' },
+  aoede: { name: 'tr-TR-Chirp3-HD-Aoede', tier: 'google-chirp3', fallbackName: 'tr-TR-Wavenet-C' },
+  wavenet_male: { name: 'tr-TR-Wavenet-B', tier: 'google-wavenet' },
+  wavenet_female: { name: 'tr-TR-Wavenet-D', tier: 'google-wavenet' },
+};
 
 function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
@@ -62,7 +80,6 @@ export function splitTextIntoChunks(text: string, maxLen = 180): string[] {
     if (cur) chunks.push(cur);
   };
 
-  // First split at sentence boundaries (. ! ?)
   const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
   let buffer = '';
   for (const s of sentences) {
@@ -79,7 +96,6 @@ export function splitTextIntoChunks(text: string, maxLen = 180): string[] {
       if (trimmed.length <= maxLen) {
         buffer = trimmed;
       } else {
-        // Split further at commas/semicolons/colons
         const clauses = trimmed.match(/[^,;:]+[,;:]*/g) || [trimmed];
         let cBuf = '';
         for (const cl of clauses) {
@@ -104,17 +120,20 @@ export function splitTextIntoChunks(text: string, maxLen = 180): string[] {
   return chunks;
 }
 
-async function synthesizeWithGoogleCloud(
+async function callCloudSynthesize(
   clean: string,
-  voice: GoogleVoiceId,
+  voiceName: string,
+  tier: 'google-chirp3' | 'google-wavenet',
   speed: number,
   apiKey: string,
 ): Promise<GoogleSynthResult> {
-  const voiceName = voice === 'male' ? 'tr-TR-Wavenet-B' : 'tr-TR-Wavenet-D';
   const speakingRate = Number(clamp(speed, 0.75, 1.35).toFixed(2));
-  const res = await fetch(`${CLOUD_GOOGLE_TTS_URL}?key=${encodeURIComponent(apiKey)}`, {
+  const res = await fetch(CLOUD_GOOGLE_TTS_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-Api-Key': apiKey,
+    },
     body: JSON.stringify({
       input: { text: clean },
       voice: {
@@ -130,7 +149,8 @@ async function synthesizeWithGoogleCloud(
   });
 
   if (!res.ok) {
-    throw new Error(`Google Cloud TTS HTTP ${res.status}`);
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Google Cloud TTS (${voiceName}) HTTP ${res.status}: ${errText.slice(0, 140)}`);
   }
   const data = (await res.json()) as { audioContent?: string };
   if (!data?.audioContent) {
@@ -143,7 +163,7 @@ async function synthesizeWithGoogleCloud(
   return {
     buffer,
     contentType: 'audio/mpeg',
-    provider: 'google-cloud',
+    provider: tier,
     speedApplied: true,
   };
 }
@@ -200,18 +220,32 @@ export async function synthesizeWithGoogle(
   if (!clean) {
     throw new Error('Boş metin seslendirilemez.');
   }
-  const voice: GoogleVoiceId = options.voice === 'male' ? 'male' : 'female';
-  const speed = Number.isFinite(options.speed) ? clamp(Number(options.speed), 0.75, 1.35) : 1.0;
+  const voiceId: GoogleVoiceId =
+    options.voice && Object.prototype.hasOwnProperty.call(CLOUD_VOICE_MAP, options.voice)
+      ? options.voice
+      : 'fenrir';
+  const spec = CLOUD_VOICE_MAP[voiceId];
+  const speed = Number.isFinite(options.speed) ? clamp(Number(options.speed), 0.75, 1.35) : 1.05;
 
   const apiKey = (process.env.GOOGLE_TTS_API_KEY || '').trim();
   if (apiKey) {
     try {
-      return await synthesizeWithGoogleCloud(clean, voice, speed, apiKey);
+      return await callCloudSynthesize(clean, spec.name, spec.tier, speed, apiKey);
     } catch (err) {
       console.warn(
-        '[tts] Google Cloud TTS başarısız oldu, ücretsiz Google Türkçe TTS deneniyor:',
+        `[tts] ${spec.name} başarısız oldu:`,
         err instanceof Error ? err.message : String(err),
       );
+      if (spec.fallbackName) {
+        try {
+          return await callCloudSynthesize(clean, spec.fallbackName, 'google-wavenet', speed, apiKey);
+        } catch (fbErr) {
+          console.warn(
+            `[tts] ${spec.fallbackName} yedeği de başarısız oldu, ücretsiz Google TTS deneniyor:`,
+            fbErr instanceof Error ? fbErr.message : String(fbErr),
+          );
+        }
+      }
     }
   }
 
