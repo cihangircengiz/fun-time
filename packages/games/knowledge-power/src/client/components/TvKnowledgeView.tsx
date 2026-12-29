@@ -53,6 +53,7 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
   const [remainingSec, setRemainingSec] = useState<number | null>(null);
   const [hubDockSlot, setHubDockSlot] = useState<HTMLElement | null>(null);
   const [packOpen, setPackOpen] = useState(false);
+  const [aiTopicInput, setAiTopicInput] = useState('');
   const [sfxMuted, setSfxMuted] = useState(() => knowledgeSound.isSfxMuted());
   const [notice, setNotice] = useState<string | null>(null);
   const [revealStage, setRevealStage] = useState<'suspense' | 'revealed'>('revealed');
@@ -150,7 +151,13 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
     } else if (snap.phase === 'power_play_pick' || snap.phase === 'pyramid_power_play') {
       knowledgeSound.speak('Power Play zamanı! Rakibini seç ve sabotajını fırlat!');
     } else if (snap.phase === 'power_play_reveal' || snap.phase === 'pyramid_power_play_reveal') {
-      if (snap.pileOnTargetId) {
+      const reflectedNotice = snap.powerPlayNotices.find((n) => n.reflected);
+      if (reflectedNotice) {
+        knowledgeSound.play('shieldReflect');
+        knowledgeSound.speak(
+          `Ayna kalkanı! ${reflectedNotice.targetName}, ${reflectedNotice.fromName} oyuncusunun sabotajını geri sektirdi!`,
+        );
+      } else if (snap.pileOnTargetId) {
         knowledgeSound.play('pileOnSiren');
         const victim = snap.players.find((p) => p.playerId === snap.pileOnTargetId);
         knowledgeSound.speak(`Hedef tahtası! Herkes ${victim?.name || 'lidere'} yüklendi!`);
@@ -196,7 +203,9 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
       setRevealStage('revealed');
       setConfettiSeed((s) => s + 1);
       knowledgeSound.play('victory');
-      if (snap.announcement) knowledgeSound.speak(snap.announcement);
+      if (snap.victoryRoast || snap.announcement) {
+        knowledgeSound.speak(snap.victoryRoast || snap.announcement || '');
+      }
     } else {
       setRevealStage('revealed');
     }
@@ -510,6 +519,76 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
                   ))}
                 </div>
               )}
+
+              {/* Live AI Custom Doors Queue (Host 1-click build!) */}
+              <div className="space-y-2.5 rounded-2xl border border-purple-400/30 bg-purple-950/35 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-sm font-black text-purple-100">
+                    ✨ Canlı AI Özel Kapı Önerileri
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const clean = aiTopicInput.trim();
+                      if (clean.length < 2) return;
+                      emit(KP_C2S.BUILD_AI_DOOR, { topic: clean });
+                      setAiTopicInput('');
+                      showNotice(`"${clean}" AI kapısı üretiliyor...`);
+                    }}
+                    className="flex gap-1.5"
+                  >
+                    <input
+                      type="text"
+                      maxLength={40}
+                      value={aiTopicInput}
+                      onChange={(e) => setAiTopicInput(e.target.value)}
+                      placeholder="Hızlı AI konu ekle..."
+                      className="rounded-xl border border-white/15 bg-slate-950/80 px-3 py-1 text-xs font-bold text-white outline-none focus:border-amber-300"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-amber-400 px-3 py-1 text-xs font-black text-slate-950"
+                    >
+                      + Üret
+                    </button>
+                  </form>
+                </div>
+
+                {snap.topicSuggestions.length === 0 ? (
+                  <p className="text-xs font-semibold text-purple-200/75">
+                    Oyuncular telefonlarından istedikleri konuyu önerebilir — tek tıkla 4 soruluk özel AI kapısına dönüşür!
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {snap.topicSuggestions.map((s) => (
+                      <div
+                        key={s.id}
+                        className="flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/75 px-3 py-1 text-xs font-bold text-white"
+                      >
+                        <span>✨ {s.topic}</span>
+                        <span className="text-[10px] text-slate-400">({s.playerName})</span>
+                        {s.status === 'ready' ? (
+                          <span className="rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-black text-emerald-200">
+                            Hazır!
+                          </span>
+                        ) : s.status === 'generating' ? (
+                          <span className="rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-black text-amber-200">
+                            Üretiliyor...
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => emit(KP_C2S.BUILD_AI_DOOR, { suggestionId: s.id })}
+                            className="rounded-full bg-purple-500 px-2.5 py-0.5 text-[10px] font-black text-white hover:bg-purple-400"
+                          >
+                            AI Kapı Üret
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </section>
           </div>
         )}
@@ -517,11 +596,23 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
         {/* ==================== DOOR VOTE ==================== */}
         {snap.phase === 'door_vote' && (
           <div className="mx-auto my-auto w-full max-w-5xl space-y-6 text-center">
-            <div>
+            <div className="space-y-2">
+              {snap.roundModifier === 'golden_2x' && (
+                <div className="kp-siren-pulse mx-auto inline-block rounded-full border-2 border-yellow-200 bg-gradient-to-r from-amber-500 to-yellow-400 px-6 py-1.5 text-sm font-black text-slate-950 shadow-2xl">
+                  ✨ ALTIN SORU — BU TUR 2× PUAN! ✨
+                </div>
+              )}
+              {snap.roundModifier === 'wager' && (
+                <div className="kp-siren-pulse mx-auto inline-block rounded-full border-2 border-rose-300 bg-gradient-to-r from-rose-600 to-orange-500 px-6 py-1.5 text-sm font-black text-white shadow-2xl">
+                  🎲 RİSKLİ BAHİS TURU — TELEFONDAN ALL-IN YAPABİLİRSİN!
+                </div>
+              )}
               {snap.branchedFromLabel && (
-                <span className="inline-block rounded-full bg-amber-400/20 px-3.5 py-1 text-xs font-black text-amber-200">
-                  🔗 "{snap.branchedFromLabel}" konusundan dallanan kapılar!
-                </span>
+                <div>
+                  <span className="inline-block rounded-full bg-amber-400/20 px-3.5 py-1 text-xs font-black text-amber-200">
+                    🔗 "{snap.branchedFromLabel}" konusundan dallanan kapılar!
+                  </span>
+                </div>
               )}
               <h2 className="mt-2 text-4xl font-black text-white drop-shadow">
                 Hangi Kapıdan Geçiyoruz?
@@ -540,7 +631,12 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
                     <div className="text-5xl">{d.emoji}</div>
                     <div>
                       <div className="text-xl font-black text-white">{d.label}</div>
-                      {d.branchedFrom && (
+                      {d.isAiCustom && (
+                        <div className="mt-1 rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-black text-amber-200">
+                          ✨ {d.suggestedByName || 'Oyuncu'} AI Kapısı
+                        </div>
+                      )}
+                      {!d.isAiCustom && d.branchedFrom && (
                         <div className="mt-1 text-[10px] font-extrabold text-amber-300">🔗 Bağlantılı</div>
                       )}
                     </div>
@@ -639,16 +735,23 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
                     <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
                       <div
                         className="rounded-full px-3.5 py-1 text-xs font-black text-slate-950 shadow-lg sm:text-sm"
-                        style={{ background: meta.color }}
+                        style={{ background: n.reflected ? '#22d3ee' : meta.color }}
                       >
-                        {meta.emoji} {meta.name.toUpperCase()}!
+                        {n.reflected ? '🪞 AYNA KALKANIYLA SEKTİ!' : `${meta.emoji} ${meta.name.toUpperCase()}!`}
                       </div>
                       <div
                         className="kp-beam-track h-2.5 w-full rounded-full"
                         style={{
-                          backgroundImage: `linear-gradient(90deg, transparent, ${meta.color}, #ffffff, ${meta.color}, transparent)`,
+                          backgroundImage: n.reflected
+                            ? 'linear-gradient(90deg, transparent, #22d3ee, #ffffff, #22d3ee, transparent)'
+                            : `linear-gradient(90deg, transparent, ${meta.color}, #ffffff, ${meta.color}, transparent)`,
                         }}
                       />
+                      {n.reflected && (
+                        <span className="rounded-full bg-cyan-950/90 px-2.5 py-0.5 text-[10px] font-black text-cyan-200">
+                          ↩️ {n.targetName} → {n.reflectedToName || n.fromName}
+                        </span>
+                      )}
                       {n.appliedEffects.length > 1 && (
                         <div className="flex flex-wrap justify-center gap-1">
                           {n.appliedEffects.map((eff) => (
@@ -725,8 +828,14 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
 
             {/* Question Card */}
             <div className={`kp-glass kp-gold-rim rounded-3xl p-6 text-center ${snap.phase.startsWith('pyramid') ? 'mt-auto bg-slate-950/80' : ''}`}>
-              <div className="mb-2 text-xs font-black uppercase tracking-widest text-amber-300">
-                {snap.currentQuestion.categoryEmoji} {snap.currentQuestion.categoryLabel}
+              <div className="mb-2 flex flex-wrap items-center justify-center gap-2 text-xs font-black uppercase tracking-widest text-amber-300">
+                <span>{snap.currentQuestion.categoryEmoji} {snap.currentQuestion.categoryLabel}</span>
+                {snap.roundModifier === 'golden_2x' && (
+                  <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] text-slate-950">✨ 2× PUAN</span>
+                )}
+                {snap.roundModifier === 'wager' && (
+                  <span className="rounded-full bg-rose-500 px-2.5 py-0.5 text-[10px] text-white">🎲 BAHİS TURU</span>
+                )}
               </div>
               <h2 className="text-2xl font-black leading-snug text-white sm:text-4xl">
                 {snap.currentQuestion.prompt}
@@ -826,15 +935,30 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
                     }`}
                   >
                     {/* Floating score / step popup on reveal */}
-                    {isRevealed && (p.lastScoreDelta > 0 || p.lastStepDelta > 0) && (
-                      <span className="kp-score-float pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-slate-950 shadow-xl">
-                        {snap.phase === 'pyramid_climb' ? `🚀 +${p.lastStepDelta} BASAMAK!` : `+${p.lastScoreDelta}p!`}
+                    {isRevealed && (p.lastScoreDelta !== 0 || p.lastStepDelta > 0) && (
+                      <span
+                        className={`kp-score-float pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-black shadow-xl ${
+                          p.lastScoreDelta < 0 ? 'bg-rose-500 text-white' : 'bg-amber-400 text-slate-950'
+                        }`}
+                      >
+                        {snap.phase === 'pyramid_climb'
+                          ? `🚀 +${p.lastStepDelta} BASAMAK!`
+                          : p.lastScoreDelta > 0
+                            ? `+${p.lastScoreDelta}p!`
+                            : `${p.lastScoreDelta}p!`}
                       </span>
                     )}
 
                     <PlayerPortrait avatar={p.avatar} selfieDataUrl={p.selfieDataUrl} selfieProp={p.selfieProp} size={40} />
-                    <div className="text-left leading-tight">
-                      <div className="text-xs font-black text-white">{p.name}</div>
+                    <div className="min-w-[110px] text-left leading-tight">
+                      <div className="text-xs font-black text-white">
+                        {p.name}
+                        {snap.roundModifier === 'wager' && p.currentWagerPct > 0 && (
+                          <span className="ml-1 rounded bg-rose-500/80 px-1 py-0.5 text-[9px] text-white">
+                            %{p.currentWagerPct}
+                          </span>
+                        )}
+                      </div>
                       <div className="text-[11px] font-bold text-amber-300">
                         {snap.phase.startsWith('pyramid')
                           ? `Adım ${p.pyramidStep}/${PYRAMID_APEX_STEP}`
@@ -850,11 +974,22 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
                             : p.hasAnswered
                               ? `🔒 ${((p.currentAnswerMs || 0) / 1000).toFixed(1)}s`
                               : sabMeta
-                                ? `${sabMeta.emoji} ${activeSab.fromName} ${sabMeta.name}`
+                                ? `${sabMeta.emoji} ${sabMeta.name} (%${p.sabotageProgressPct})`
                                 : activeSab && p.sabotageCleared
                                   ? '💥 Sabotajı kırdı!'
                                   : '🤔 Düşünüyor'}
                       </div>
+                      {!isRevealPhase && !p.hasAnswered && sabMeta && (
+                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-900/90">
+                          <div
+                            className="h-full rounded-full transition-all duration-200"
+                            style={{
+                              width: `${Math.max(4, p.sabotageProgressPct)}%`,
+                              background: sabMeta.color,
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -871,6 +1006,8 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
                 Mini Meydan Okuma {snap.challengeNumber}/{snap.totalChallenges}
               </div>
               <h2 className="mt-1 text-4xl font-black text-white">
+                {snap.currentChallenge?.kind === 'timeline' && '📅 '}
+                {snap.currentChallenge?.kind === 'scratch' && '🪙 '}
                 {snap.currentChallenge?.kind === 'linking' && '🔗 '}
                 {snap.currentChallenge?.kind === 'sorting' && '⚡ '}
                 {snap.currentChallenge?.kind === 'wheel' && '🎡 '}
@@ -943,54 +1080,97 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
         )}
 
         {/* ==================== VICTORY ==================== */}
-        {snap.phase === 'victory' && (
-          <div className="mx-auto my-auto w-full max-w-4xl space-y-5 text-center">
-            <div className="kp-glass kp-gold-rim kp-animate-pop rounded-3xl p-7">
-              <div className="text-6xl">👑</div>
-              <h2 className="mt-2 text-4xl font-black text-amber-300">
-                {snap.players.find((p) => p.playerId === snap.winnerPlayerId)?.name || 'Şampiyon'} Kazandı!
-              </h2>
-
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {snap.awards.map((a) => (
-                  <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-amber-300/35 bg-white/8 p-3 text-left">
-                    <span className="text-3xl">{a.emoji}</span>
-                    <div>
-                      <div className="text-sm font-black text-amber-200">{a.title}: {a.playerName}</div>
-                      <div className="text-xs font-bold text-slate-300">{a.detail}</div>
+        {snap.phase === 'victory' && (() => {
+          const champ = snap.players.find((p) => p.playerId === snap.winnerPlayerId);
+          return (
+            <div className="mx-auto my-auto w-full max-w-4xl space-y-4 text-center">
+              <div className="kp-glass kp-gold-rim kp-animate-pop rounded-3xl p-6 sm:p-7 space-y-4">
+                <div className="flex flex-col items-center">
+                  {champ && (
+                    <div className="mb-2 rounded-3xl p-1.5 ring-4 ring-amber-300 shadow-[0_0_50px_rgba(251,191,36,0.55)]">
+                      <PlayerPortrait
+                        avatar={champ.avatar}
+                        selfieDataUrl={champ.selfieDataUrl}
+                        selfieProp={champ.selfieProp}
+                        size={108}
+                      />
                     </div>
-                  </div>
-                ))}
-              </div>
+                  )}
+                  <h2 className="text-4xl font-black text-amber-300">
+                    👑 {champ?.name || 'Şampiyon'} Kazandı!
+                  </h2>
+                </div>
 
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => emit(KP_C2S.REMATCH)}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-6 py-3 text-sm font-black text-slate-950"
-                >
-                  <RotateCcw className="h-4 w-4" /> Yeni Maç
-                </button>
-                <button
-                  type="button"
-                  onClick={() => emit(KP_C2S.RETURN_LOBBY)}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-6 py-3 text-sm font-black text-white"
-                >
-                  <Trophy className="h-4 w-4" /> Oyun Lobisine Dön
-                </button>
-                {onReturnToHub && (
+                {/* Chirp 3 HD Spoken Victory Roast Card */}
+                {snap.victoryRoast && (
+                  <div className="mx-auto flex max-w-2xl flex-col items-center gap-2 rounded-2xl border border-indigo-300/35 bg-slate-950/75 px-5 py-3.5">
+                    <p className="text-sm font-bold leading-relaxed text-amber-50 sm:text-base">
+                      🎙️ “{snap.victoryRoast}”
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => knowledgeSound.speak(snap.victoryRoast || '')}
+                      className="rounded-full bg-indigo-500/35 px-3 py-1 text-[11px] font-black text-indigo-100 hover:bg-indigo-500/50"
+                    >
+                      🔊 Spiker Yorumunu Tekrar Dinle
+                    </button>
+                  </div>
+                )}
+
+                {/* Nemesis Rivalry Spotlight */}
+                {snap.nemesisPair && (
+                  <div className="mx-auto inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-rose-400/60 bg-rose-950/60 px-5 py-2.5 text-sm font-black text-rose-100 shadow-lg">
+                    <span>⚔️ BAŞ DÜŞMANLAR:</span>
+                    <span className="text-amber-200">{snap.nemesisPair.playerAName}</span>
+                    <span className="rounded-full bg-slate-950/80 px-2.5 py-0.5 font-mono text-xs text-rose-300">
+                      {snap.nemesisPair.aToB} ↔ {snap.nemesisPair.bToA}
+                    </span>
+                    <span className="text-amber-200">{snap.nemesisPair.playerBName}</span>
+                    <span className="text-xs text-rose-200">({snap.nemesisPair.totalClashes} çatışma!)</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {snap.awards.map((a) => (
+                    <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-amber-300/35 bg-white/8 p-3 text-left">
+                      <span className="text-3xl">{a.emoji}</span>
+                      <div>
+                        <div className="text-sm font-black text-amber-200">{a.title}: {a.playerName}</div>
+                        <div className="text-xs font-bold text-slate-300">{a.detail}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap justify-center gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={onReturnToHub}
-                    className="rounded-2xl border border-white/20 px-6 py-3 text-sm font-black text-slate-200"
+                    onClick={() => emit(KP_C2S.REMATCH)}
+                    className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-6 py-3 text-sm font-black text-slate-950"
                   >
-                    Ana Lobiye Dön
+                    <RotateCcw className="h-4 w-4" /> Yeni Maç
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => emit(KP_C2S.RETURN_LOBBY)}
+                    className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-6 py-3 text-sm font-black text-white"
+                  >
+                    <Trophy className="h-4 w-4" /> Oyun Lobisine Dön
+                  </button>
+                  {onReturnToHub && (
+                    <button
+                      type="button"
+                      onClick={onReturnToHub}
+                      className="rounded-2xl border border-white/20 px-6 py-3 text-sm font-black text-slate-200"
+                    >
+                      Ana Lobiye Dön
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
 
       <PackManagerModal

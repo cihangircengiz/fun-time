@@ -6,7 +6,9 @@ import { KnowledgeGameEngine } from '../packages/games/knowledge-power/src/serve
 import {
   LINKING_CHALLENGES,
   QUESTION_BANK,
+  SCRATCH_CHALLENGES,
   SORTING_CHALLENGES,
+  TIMELINE_CHALLENGES,
   WHEEL_CHALLENGES,
 } from '../packages/games/knowledge-power/src/server/questionBank.ts';
 
@@ -16,6 +18,8 @@ describe('Knowledge is Power (Bilgi Güçtür) engine', () => {
     expect(LINKING_CHALLENGES.length).toBeGreaterThanOrEqual(6);
     expect(SORTING_CHALLENGES.length).toBeGreaterThanOrEqual(5);
     expect(WHEEL_CHALLENGES.length).toBeGreaterThanOrEqual(4);
+    expect(TIMELINE_CHALLENGES.length).toBeGreaterThanOrEqual(3);
+    expect(SCRATCH_CHALLENGES.length).toBeGreaterThanOrEqual(3);
     for (const q of QUESTION_BANK) {
       expect(q.options.length).toBe(4);
       expect(q.correctIndex).toBeGreaterThanOrEqual(0);
@@ -30,10 +34,66 @@ describe('Knowledge is Power (Bilgi Güçtür) engine', () => {
     expect(engine.setPlayerSelfie('p1', 'data:text/html;base64,PGh0bWw+', 'crown').ok).toBe(false);
     expect(engine.setPlayerSelfie('p1', `data:image/jpeg;base64,${'A'.repeat(100_000)}`, 'crown').ok).toBe(false);
     expect(engine.setPlayerSelfie('p1', 'data:image/jpeg;base64,/9j/4AAQSkZJRg==', 'wizard').ok).toBe(true);
+    expect(engine.setPlayerSelfie('p1', undefined, 'ninja').ok).toBe(true);
+    expect(engine.setPlayerSelfie('p1', undefined, 'party').ok).toBe(true);
+    expect(engine.setPlayerSelfie('p1', undefined, 'alien').ok).toBe(true);
 
     const p = engine.players.get('p1')!;
-    expect(p.selfieProp).toBe('wizard');
+    expect(p.selfieProp).toBe('alien');
     expect(p.selfieDataUrl).toContain('data:image/jpeg;base64,');
+  });
+
+  it('supports reflect shield bounce, live sabotage progress, AI custom doors, timeline & scratch challenges', () => {
+    const engine = new KnowledgeGameEngine('MEGA');
+    engine.updateSettings({ matchLength: 'short', powerPlayMode: 'full8' });
+    engine.addOrUpdatePlayer({ playerId: 'p1', name: 'Ayşe', avatar: sanitizeAvatar(null) });
+    engine.addOrUpdatePlayer({ playerId: 'p2', name: 'Mehmet', avatar: sanitizeAvatar(null) });
+
+    // AI custom topic suggestion + door registration
+    const sug = engine.suggestTopic('p1', 'Uzay Savaşları');
+    expect(sug.ok).toBe(true);
+    engine.registerAiCustomDoor(sug.suggestion!.id, 'Uzay Savaşları', 'Ayşe', [
+      {
+        id: 'aiq1',
+        categoryId: 'pop_kultur',
+        categoryLabel: 'Uzay Savaşları',
+        categoryEmoji: '✨',
+        prompt: 'Test sorusu?',
+        options: ['A', 'B', 'C', 'D'],
+        correctIndex: 0,
+        funFact: 'Test!',
+        nextDoorTags: ['bilim'],
+        difficulty: 'easy',
+        theme: 'custom',
+      },
+    ]);
+
+    engine.startMatch();
+    expect(engine.doors.some((d) => d.isAiCustom && d.label === 'Uzay Savaşları')).toBe(true);
+
+    // Move to power_play_pick
+    engine.castDoorVote('p1', engine.doors[0].id);
+    engine.castDoorVote('p2', engine.doors[0].id);
+    engine.advancePhase();
+    expect(engine.phase).toBe('power_play_pick');
+
+    // p2 activates reflect shield; p1 attacks p2 -> bounces back onto p1!
+    const p1 = engine.players.get('p1')!;
+    expect(engine.activateReflectShield('p2').ok).toBe(true);
+    expect(engine.castPowerPlay('p1', p1.handPowerPlays[0], 'p2').ok).toBe(true);
+    engine.advancePhase();
+    expect(engine.phase).toBe('power_play_reveal');
+    expect(engine.powerPlayNotices.some((n) => n.reflected === true)).toBe(true);
+    expect(engine.players.get('p2')!.sabotagesReflected).toBe(1);
+    expect(engine.players.get('p2')!.reflectShieldAvailable).toBe(false);
+    expect(engine.players.get('p1')!.incomingPowerPlays.length).toBeGreaterThanOrEqual(1);
+
+    // Live sabotage progress tracking
+    expect(engine.updateSabotageProgress('p1', 45)).toBe(true);
+    expect(engine.players.get('p1')!.sabotageProgressPct).toBe(45);
+    expect(engine.players.get('p1')!.sabotageCleared).toBe(false);
+    expect(engine.updateSabotageProgress('p1', 100)).toBe(true);
+    expect(engine.players.get('p1')!.sabotageCleared).toBe(true);
   });
 
   it('sanitizes custom imported question packs', () => {
@@ -114,6 +174,21 @@ describe('Knowledge is Power (Bilgi Güçtür) engine', () => {
             const res = engine.submitChallengeAction('p1', { kind: 'wheel', promptId: pr.id, sliceIndex: pr.correctSlice });
             expect(res.correct).toBe(true);
           }
+        } else if (ch.kind === 'timeline') {
+          const ordered = [...ch.events].sort((a, b) => a.year - b.year).map((e) => e.id);
+          const res = engine.submitChallengeAction('p1', { kind: 'timeline', orderedIds: ordered });
+          expect(res.correct).toBe(true);
+          expect(res.revealedOrder?.length).toBe(ch.events.length);
+        } else if (ch.kind === 'scratch') {
+          for (const card of ch.cards) {
+            const res = engine.submitChallengeAction('p1', {
+              kind: 'scratch',
+              cardId: card.id,
+              optionIndex: card.correctIndex,
+              scratchPct: 30,
+            });
+            expect(res.correct).toBe(true);
+          }
         }
         engine.runBotsForCurrentPhase();
         engine.advancePhase();
@@ -147,6 +222,8 @@ describe('Knowledge is Power (Bilgi Güçtür) engine', () => {
 
     expect(engine.phase).toBe('victory');
     expect(engine.players.get('p1')!.pyramidStep).toBeLessThanOrEqual(PYRAMID_APEX_STEP);
+    expect(engine.victoryRoast).toBeTruthy();
+    expect(engine.nemesisPair).not.toBeNull();
     expect(emitted).not.toBeNull();
     expect(emitted!.gameId).toBe('knowledge-power');
     expect(emitted!.rankings.length).toBe(2); // only human Hub players

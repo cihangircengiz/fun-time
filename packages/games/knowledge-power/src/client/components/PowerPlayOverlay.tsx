@@ -6,6 +6,7 @@ import { knowledgeSound } from '../lib/soundEngine.ts';
 interface PowerPlayOverlayProps {
   sabotages: IncomingSabotage[];
   onAllCleared: () => void;
+  onProgress?: (pct: number) => void;
   children: (opts: { wobble: boolean; maskText: (text: string) => string }) => React.ReactNode;
 }
 
@@ -33,7 +34,7 @@ interface BombItem {
   defused: boolean;
 }
 
-export function PowerPlayOverlay({ sabotages, onAllCleared, children }: PowerPlayOverlayProps) {
+export function PowerPlayOverlay({ sabotages, onAllCleared, onProgress, children }: PowerPlayOverlayProps) {
   const [layerIdx, setLayerIdx] = useState(0);
   const [iceHits, setIceHits] = useState(0);
   const [lockHits, setLockHits] = useState(0);
@@ -41,6 +42,19 @@ export function PowerPlayOverlay({ sabotages, onAllCleared, children }: PowerPla
   const [bombStun, setBombStun] = useState(false);
   const [cleared, setCleared] = useState(false);
   const clearedRef = useRef(false);
+  const lastReportedPctRef = useRef(0);
+
+  const reportProgress = (layerFraction: number) => {
+    if (!onProgress || sabotages.length === 0) return;
+    const totalPct = Math.min(
+      100,
+      Math.round(((layerIdx + Math.max(0, Math.min(1, layerFraction))) / sabotages.length) * 100),
+    );
+    if (totalPct >= 100 || totalPct - lastReportedPctRef.current >= 12) {
+      lastReportedPctRef.current = totalPct;
+      onProgress(totalPct);
+    }
+  };
 
   const [blobs, setBlobs] = useState<BlobItem[]>([]);
   const [bugs, setBugs] = useState<BugItem[]>([]);
@@ -61,6 +75,7 @@ export function PowerPlayOverlay({ sabotages, onAllCleared, children }: PowerPla
     setBombStun(false);
     clearedRef.current = sabotages.length === 0;
     setCleared(sabotages.length === 0);
+    lastReportedPctRef.current = 0;
 
     setBlobs(
       Array.from({ length: 8 }, (_, i) => ({
@@ -193,6 +208,8 @@ export function PowerPlayOverlay({ sabotages, onAllCleared, children }: PowerPla
       });
       if (changed) {
         knowledgeSound.play('slimeWipe');
+        const cleaned = next.filter((b) => b.opacity <= 0.12).length;
+        reportProgress(cleaned / Math.max(1, next.length));
         if (next.every((b) => b.opacity <= 0.12)) {
           window.setTimeout(() => finishCurrentLayer(), 80);
         }
@@ -206,6 +223,8 @@ export function PowerPlayOverlay({ sabotages, onAllCleared, children }: PowerPla
     navigator.vibrate?.(35);
     setBugs((prev) => {
       const next = prev.map((b) => (b.id === id ? { ...b, alive: false } : b));
+      const dead = next.filter((b) => !b.alive).length;
+      reportProgress(dead / Math.max(1, next.length));
       if (next.every((b) => !b.alive)) window.setTimeout(() => finishCurrentLayer(), 100);
       return next;
     });
@@ -215,6 +234,8 @@ export function PowerPlayOverlay({ sabotages, onAllCleared, children }: PowerPla
     knowledgeSound.play('slimeWipe');
     setInkBlots((prev) => {
       const next = prev.map((b) => (b.id === id ? { ...b, opacity: 0 } : b));
+      const gone = next.filter((b) => b.opacity === 0).length;
+      reportProgress(gone / Math.max(1, next.length));
       if (next.every((b) => b.opacity === 0)) window.setTimeout(() => finishCurrentLayer(), 90);
       return next;
     });
@@ -265,6 +286,7 @@ export function PowerPlayOverlay({ sabotages, onAllCleared, children }: PowerPla
             onClick={() => {
               const next = iceHits + 1;
               setIceHits(next);
+              reportProgress(next / 6);
               navigator.vibrate?.(30);
               if (next >= 6) {
                 knowledgeSound.play('iceShatter');
@@ -363,6 +385,7 @@ export function PowerPlayOverlay({ sabotages, onAllCleared, children }: PowerPla
                 onChange={(e) => {
                   const val = Number(e.target.value);
                   setZipPct(val);
+                  reportProgress(val / 92);
                   if (val % 10 === 0) knowledgeSound.play('zipperPull');
                   if (val >= 92) {
                     knowledgeSound.play('lockPop');
@@ -412,6 +435,7 @@ export function PowerPlayOverlay({ sabotages, onAllCleared, children }: PowerPla
               onClick={() => {
                 const next = lockHits + 1;
                 setLockHits(next);
+                reportProgress(next / 3);
                 navigator.vibrate?.(40);
                 knowledgeSound.play('lockPop');
                 if (next >= 3) finishCurrentLayer();

@@ -35,15 +35,20 @@ import type {
   KnowledgeQuestion,
   KnowledgeSettings,
   KnowledgeSnapshot,
+  NemesisPair,
   PowerPlayId,
   PowerPlayNotice,
   PublicChallengePayload,
   PublicKnowledgePlayer,
+  RoundModifier,
   SelfiePropId,
+  TopicSuggestion,
 } from '../shared/types.ts';
 import {
   LINKING_CHALLENGES,
+  SCRATCH_CHALLENGES,
   SORTING_CHALLENGES,
+  TIMELINE_CHALLENGES,
   WHEEL_CHALLENGES,
   filterQuestionsByTheme,
 } from './questionBank.ts';
@@ -51,8 +56,19 @@ import {
 const BOT_NAMES = ['Aylin Bot', 'Berk Bot', 'Ceyda Bot', 'Deniz Bot', 'Eren Bot', 'Feyza Bot', 'Gökhan Bot'];
 const BOT_COLORS = ['#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4'];
 const BOT_BASES = ['penguen', 'ayi', 'tilki', 'kedi', 'panda', 'baykus', 'rengeyi'];
-const VALID_PROPS = new Set<SelfiePropId>(['none', 'crown', 'wizard', 'sunglasses', 'hotdog', 'disco', 'cowboy']);
-const CHALLENGE_SEQUENCE: ChallengeKind[] = ['linking', 'sorting', 'wheel'];
+const VALID_PROPS = new Set<SelfiePropId>([
+  'none',
+  'crown',
+  'wizard',
+  'sunglasses',
+  'hotdog',
+  'disco',
+  'cowboy',
+  'party',
+  'ninja',
+  'alien',
+]);
+const CHALLENGE_SEQUENCE: ChallengeKind[] = ['timeline', 'scratch', 'linking', 'sorting', 'wheel'];
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -85,17 +101,30 @@ export class KnowledgeGameEngine {
   public fastestPlayerId: string | null = null;
   public currentChallenge: ChallengeItem | null = null;
   public shuffledRightItems: Array<{ id: string; text: string }> = [];
+  public shuffledTimelineEvents: Array<{ id: string; text: string }> = [];
   public challengeSummary: KnowledgeChallengeSummary | null = null;
   public winnerPlayerId: string | null = null;
   public awards: KnowledgeAward[] = [];
   public powerPlayNotices: PowerPlayNotice[] = [];
   public pileOnTargetId: string | null = null;
   public announcement: string | null = null;
+  public roundModifier: RoundModifier = 'normal';
+  public topicSuggestions: TopicSuggestion[] = [];
+  public nemesisPair: NemesisPair | null = null;
+  public victoryRoast: string | null = null;
 
   private usedQuestionIds = new Set<string>();
   private usedChallengeIds = new Set<string>();
   private lastNextDoorTags: string[] = [];
   private completedChallengesThisMatch = new Set<number>();
+  private sabotageMatrix = new Map<string, number>();
+  private aiCustomDoors: Array<{
+    id: string;
+    label: string;
+    suggestedByName: string;
+    questions: KnowledgeQuestion[];
+    used: boolean;
+  }> = [];
   private matchSeq = 1;
   private onMatchFinished: ((result: GameMatchResult) => void) | null = null;
   private aiConfigured = false;
@@ -163,6 +192,13 @@ export class KnowledgeGameEngine {
       chosenPowerPlay: null,
       incomingPowerPlays: [],
       sabotageCleared: true,
+      sabotageProgressPct: 100,
+      reflectShieldAvailable: true,
+      reflectActiveThisRound: false,
+      sabotagesReflected: 0,
+      clutchAnswers: 0,
+      wagerWon: 0,
+      currentWagerPct: 0,
       challengeProgress: 0,
       challengeDone: false,
       challengeMatchedPairIds: [],
@@ -302,6 +338,13 @@ export class KnowledgeGameEngine {
       p.chosenPowerPlay = null;
       p.incomingPowerPlays = [];
       p.sabotageCleared = true;
+      p.sabotageProgressPct = 100;
+      p.reflectShieldAvailable = true;
+      p.reflectActiveThisRound = false;
+      p.sabotagesReflected = 0;
+      p.clutchAnswers = 0;
+      p.wagerWon = 0;
+      p.currentWagerPct = 0;
       p.challengeProgress = 0;
       p.challengeDone = false;
       p.challengeMatchedPairIds = [];
@@ -321,10 +364,14 @@ export class KnowledgeGameEngine {
     this.usedQuestionIds.clear();
     this.usedChallengeIds.clear();
     this.completedChallengesThisMatch.clear();
+    this.sabotageMatrix.clear();
     this.lastNextDoorTags = [];
     this.roundIndex = 0;
     this.challengeNumber = 0;
     this.pyramidTurn = 0;
+    this.roundModifier = 'normal';
+    this.nemesisPair = null;
+    this.victoryRoast = null;
     this.winnerPlayerId = null;
     this.awards = [];
     this.powerPlayNotices = [];
@@ -344,6 +391,9 @@ export class KnowledgeGameEngine {
     this.powerPlayNotices = [];
     this.pileOnTargetId = null;
     this.announcement = null;
+    this.roundModifier = 'normal';
+    this.nemesisPair = null;
+    this.victoryRoast = null;
     this.winnerPlayerId = null;
     this.awards = [];
     this.setPhase('lobby', null);
@@ -351,6 +401,17 @@ export class KnowledgeGameEngine {
 
   private enterDoorVote(): void {
     this.roundIndex += 1;
+    const preset = this.getMatchPreset();
+    if (this.roundIndex === preset.quizRounds) {
+      this.roundModifier = 'golden_2x';
+    } else if (this.roundIndex === preset.quizRounds - 1 && preset.quizRounds >= 3) {
+      this.roundModifier = 'wager';
+    } else if (this.settings.matchLength === 'marathon' && this.roundIndex === 5) {
+      this.roundModifier = 'golden_2x';
+    } else {
+      this.roundModifier = 'normal';
+    }
+
     this.currentQuestion = null;
     this.selectedDoorId = null;
     this.fastestPlayerId = null;
@@ -363,7 +424,10 @@ export class KnowledgeGameEngine {
       p.currentAnswerMs = null;
       p.incomingPowerPlays = [];
       p.chosenPowerPlay = null;
+      p.reflectActiveThisRound = false;
       p.sabotageCleared = true;
+      p.sabotageProgressPct = 100;
+      p.currentWagerPct = 0;
       p.lastScoreDelta = 0;
     }
 
@@ -372,6 +436,19 @@ export class KnowledgeGameEngine {
     const catList = DOOR_CATEGORIES.filter((c) => availableCats.size === 0 || availableCats.has(c.id));
 
     const branched: DoorOption[] = [];
+    const unusedAiDoor = this.aiCustomDoors.find((d) => !d.used && d.questions.length > 0);
+    if (unusedAiDoor) {
+      branched.push({
+        id: unusedAiDoor.id,
+        label: unusedAiDoor.label,
+        emoji: '✨',
+        accent: '#facc15',
+        isAiCustom: true,
+        suggestedByName: unusedAiDoor.suggestedByName,
+        voterIds: [],
+      });
+    }
+
     const branchLabel = this.lastNextDoorTags.length > 0 ? this.branchedFromLabel : null;
 
     if (this.lastNextDoorTags.length > 0) {
@@ -412,9 +489,17 @@ export class KnowledgeGameEngine {
     }
 
     this.doors = shuffle(branched);
-    this.announcement = branchLabel
-      ? `Önceki sorudan dallanan kapılar hazır! İstediğin kapıya oy ver!`
-      : `${this.roundIndex}. Tur başlıyor! Hangi kapıdan geçiyoruz?`;
+    const modPrefix =
+      this.roundModifier === 'golden_2x'
+        ? '✨ ALTIN 2× PUAN TURU! '
+        : this.roundModifier === 'wager'
+          ? '🎲 RİSKLİ BAHİS TURU! '
+          : '';
+    this.announcement = `${modPrefix}${
+      branchLabel
+        ? 'Önceki sorudan dallanan kapılar hazır! İstediğin kapıya oy ver!'
+        : `${this.roundIndex}. Tur başlıyor! Hangi kapıdan geçiyoruz?`
+    }`;
     this.setPhase('door_vote', PHASE_DURATIONS_MS.door_vote);
   }
 
@@ -456,13 +541,20 @@ export class KnowledgeGameEngine {
     const chosenDoor = winners.length > 0 ? pickRandom(winners) : pickRandom(this.doors);
     this.selectedDoorId = chosenDoor.id;
 
-    // Pick question matching door category
-    const pool = this.getQuestionPool();
-    let candidates = pool.filter((q) => q.categoryId === chosenDoor.id && !this.usedQuestionIds.has(q.id));
-    if (candidates.length === 0) candidates = pool.filter((q) => !this.usedQuestionIds.has(q.id));
-    if (candidates.length === 0) candidates = pool;
-
-    const picked = pickRandom(candidates);
+    // Pick question matching door category (or AI custom door!)
+    const aiDoor = this.aiCustomDoors.find((d) => d.id === chosenDoor.id);
+    let picked: KnowledgeQuestion;
+    if (aiDoor && aiDoor.questions.length > 0) {
+      const unused = aiDoor.questions.filter((q) => !this.usedQuestionIds.has(q.id));
+      picked = unused.length > 0 ? pickRandom(unused) : pickRandom(aiDoor.questions);
+      aiDoor.used = true;
+    } else {
+      const pool = this.getQuestionPool();
+      let candidates = pool.filter((q) => q.categoryId === chosenDoor.id && !this.usedQuestionIds.has(q.id));
+      if (candidates.length === 0) candidates = pool.filter((q) => !this.usedQuestionIds.has(q.id));
+      if (candidates.length === 0) candidates = pool;
+      picked = pickRandom(candidates);
+    }
     this.usedQuestionIds.add(picked.id);
     this.currentQuestion = picked;
     this.lastNextDoorTags = picked.nextDoorTags;
@@ -547,47 +639,71 @@ export class KnowledgeGameEngine {
     for (const p of this.players.values()) {
       p.incomingPowerPlays = [];
       p.sabotageCleared = true;
+      p.sabotageProgressPct = 100;
     }
+
+    let firstReflectedText: string | null = null;
 
     for (const attacker of this.players.values()) {
       if (!attacker.chosenPowerPlay) continue;
-      const target = this.players.get(attacker.chosenPowerPlay.targetPlayerId);
-      if (!target) continue;
+      const originalTarget = this.players.get(attacker.chosenPowerPlay.targetPlayerId);
+      if (!originalTarget) continue;
 
       attacker.sabotagesSent += 1;
-      targetHits.set(target.playerId, (targetHits.get(target.playerId) || 0) + 1);
+      const matKey = `${attacker.playerId}->${originalTarget.playerId}`;
+      this.sabotageMatrix.set(matKey, (this.sabotageMatrix.get(matKey) || 0) + 1);
 
       const expanded = this.expandPowerPlay(attacker.chosenPowerPlay.powerPlay);
+      const isReflected = originalTarget.reflectActiveThisRound;
+      const actualVictim = isReflected ? attacker : originalTarget;
+      if (isReflected) {
+        originalTarget.sabotagesReflected += 1;
+        if (!firstReflectedText) {
+          const meta = POWER_PLAY_META[attacker.chosenPowerPlay.powerPlay];
+          firstReflectedText = `🪞 AYNA KALKANI! ${originalTarget.name}, ${attacker.name} oyuncusunun ${meta.name} sabotajını geri sektirdi!`;
+        }
+      }
+
+      targetHits.set(actualVictim.playerId, (targetHits.get(actualVictim.playerId) || 0) + 1);
       const applied: BasePowerPlayId[] = [];
 
       for (const eff of expanded) {
-        // Hard cap: max 2 stacked sabotages per victim so questions remain playable
-        if (target.incomingPowerPlays.length >= 2) break;
-        if (target.incomingPowerPlays.some((s) => s.type === eff)) continue;
-        target.incomingPowerPlays.push({
+        if (actualVictim.incomingPowerPlays.length >= 2) break;
+        if (actualVictim.incomingPowerPlays.some((s) => s.type === eff)) continue;
+        actualVictim.incomingPowerPlays.push({
           id: `sab_${crypto.randomBytes(3).toString('hex')}`,
           type: eff,
-          fromPlayerId: attacker.playerId,
-          fromName: attacker.name,
+          fromPlayerId: isReflected ? originalTarget.playerId : attacker.playerId,
+          fromName: isReflected ? `${originalTarget.name} (🪞 Ayna)` : attacker.name,
           fromDoubleTrouble: attacker.chosenPowerPlay.powerPlay === 'double_trouble',
         });
         applied.push(eff);
       }
 
-      if (target.incomingPowerPlays.length > 0) {
-        target.sabotageCleared = false;
+      if (actualVictim.incomingPowerPlays.length > 0) {
+        actualVictim.sabotageCleared = false;
+        actualVictim.sabotageProgressPct = 0;
       }
 
       notices.push({
         id: `ppn_${crypto.randomBytes(3).toString('hex')}`,
         fromPlayerId: attacker.playerId,
         fromName: attacker.name,
-        targetPlayerId: target.playerId,
-        targetName: target.name,
+        targetPlayerId: originalTarget.playerId,
+        targetName: originalTarget.name,
         powerPlay: attacker.chosenPowerPlay.powerPlay,
         appliedEffects: applied,
+        ...(isReflected ? { reflected: true, reflectedToName: attacker.name } : {}),
         createdAt: Date.now(),
       });
+    }
+
+    // Consume armed reflect shields after resolution
+    for (const p of this.players.values()) {
+      if (p.reflectActiveThisRound) {
+        p.reflectShieldAvailable = false;
+        p.reflectActiveThisRound = false;
+      }
     }
 
     // Detect Pile-On ("Hedef Tahtası!")
@@ -599,10 +715,12 @@ export class KnowledgeGameEngine {
       }
     }
     this.pileOnTargetId = pileOnId;
-    if (pileOnId) {
+    if (firstReflectedText) {
+      this.announcement = firstReflectedText;
+    } else if (pileOnId) {
       const victim = this.players.get(pileOnId);
       for (const n of notices) {
-        if (n.targetPlayerId === pileOnId) n.isPileOn = true;
+        if (n.targetPlayerId === pileOnId && !n.reflected) n.isPileOn = true;
       }
       this.announcement = `🎯 HEDEF TAHTASI! Herkes ${victim?.name || 'lider'} üzerine yüklendi!`;
     } else if (notices.length > 0) {
@@ -640,7 +758,115 @@ export class KnowledgeGameEngine {
     const p = this.players.get(playerId);
     if (!p) return false;
     p.sabotageCleared = true;
+    p.sabotageProgressPct = 100;
     return true;
+  }
+
+  updateSabotageProgress(playerId: string, pct: number): boolean {
+    const p = this.players.get(playerId);
+    if (!p) return false;
+    const clamped = Math.max(0, Math.min(100, Math.round(Number.isFinite(pct) ? pct : 0)));
+    p.sabotageProgressPct = Math.max(p.sabotageProgressPct, clamped);
+    if (p.sabotageProgressPct >= 100) {
+      p.sabotageCleared = true;
+    }
+    return true;
+  }
+
+  activateReflectShield(playerId: string): { ok: boolean; active?: boolean; error?: string } {
+    if (this.phase !== 'power_play_pick' && this.phase !== 'pyramid_power_play') {
+      return { ok: false, error: 'Ayna Kalkanı yalnızca sabotaj aşamasında açılabilir.' };
+    }
+    const p = this.players.get(playerId);
+    if (!p) return { ok: false, error: 'Oyuncu bulunamadı.' };
+    if (!p.reflectShieldAvailable) return { ok: false, error: 'Ayna Kalkanı hakkını zaten kullandın.' };
+    p.reflectActiveThisRound = !p.reflectActiveThisRound;
+    return { ok: true, active: p.reflectActiveThisRound };
+  }
+
+  setWager(playerId: string, pct: number): { ok: boolean; wagerPct?: number; error?: string } {
+    if (this.roundModifier !== 'wager') {
+      return { ok: false, error: 'Bu tur bahis turu değil.' };
+    }
+    if (this.phase !== 'door_vote' && this.phase !== 'power_play_pick') {
+      return { ok: false, error: 'Bahis süresi geçti.' };
+    }
+    const p = this.players.get(playerId);
+    if (!p) return { ok: false, error: 'Oyuncu bulunamadı.' };
+    const allowed = [0, 25, 50, 100];
+    const cleanPct = allowed.includes(pct) ? pct : 0;
+    p.currentWagerPct = cleanPct;
+    return { ok: true, wagerPct: cleanPct };
+  }
+
+  suggestTopic(playerId: string, rawTopic: string): { ok: boolean; suggestion?: TopicSuggestion; error?: string } {
+    const p = this.players.get(playerId);
+    if (!p) return { ok: false, error: 'Oyuncu bulunamadı.' };
+    const topic = String(rawTopic || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (topic.length < 2) return { ok: false, error: 'Konu en az 2 karakter olmalı.' };
+    if (this.topicSuggestions.length >= 8) {
+      return { ok: false, error: 'En fazla 8 konu önerisi eklenebilir.' };
+    }
+    const exists = this.topicSuggestions.some(
+      (s) => s.topic.toLocaleLowerCase('tr-TR') === topic.toLocaleLowerCase('tr-TR'),
+    );
+    if (exists) return { ok: false, error: 'Bu konu zaten önerildi.' };
+    const suggestion: TopicSuggestion = {
+      id: `top_${crypto.randomBytes(3).toString('hex')}`,
+      topic,
+      playerId: p.playerId,
+      playerName: p.name,
+      status: 'pending',
+      createdAt: Date.now(),
+    };
+    this.topicSuggestions.push(suggestion);
+    return { ok: true, suggestion };
+  }
+
+  markTopicGenerating(suggestionId: string, fallbackTopic: string, hostName = 'Sunucu'): TopicSuggestion {
+    let existing = this.topicSuggestions.find((s) => s.id === suggestionId);
+    if (!existing) {
+      existing = {
+        id: suggestionId || `top_${crypto.randomBytes(3).toString('hex')}`,
+        topic: fallbackTopic.slice(0, 40),
+        playerId: 'host',
+        playerName: hostName,
+        status: 'generating',
+        createdAt: Date.now(),
+      };
+      this.topicSuggestions.push(existing);
+    } else {
+      existing.status = 'generating';
+    }
+    return existing;
+  }
+
+  registerAiCustomDoor(
+    suggestionId: string,
+    topic: string,
+    suggestedByName: string,
+    questions: KnowledgeQuestion[],
+  ): string {
+    const doorId = `ai_${crypto.randomBytes(3).toString('hex')}`;
+    const tagged = questions.map((q) => ({
+      ...q,
+      categoryId: doorId,
+      categoryLabel: topic.slice(0, 26),
+      categoryEmoji: '✨',
+    }));
+    this.aiCustomDoors.push({
+      id: doorId,
+      label: topic.slice(0, 26),
+      suggestedByName,
+      questions: tagged,
+      used: false,
+    });
+    const sug = this.topicSuggestions.find((s) => s.id === suggestionId);
+    if (sug) {
+      sug.status = 'ready';
+      sug.doorId = doorId;
+    }
+    return doorId;
   }
 
   submitAnswer(playerId: string, optionIndex: number): { ok: boolean; error?: string } {
@@ -680,13 +906,23 @@ export class KnowledgeGameEngine {
     this.fastestPlayerId = correctPlayers[0]?.playerId ?? null;
 
     for (const p of this.players.values()) {
+      const stake =
+        this.roundModifier === 'wager'
+          ? Math.round(p.score * (Math.max(0, Math.min(100, p.currentWagerPct)) / 100))
+          : 0;
       if (p.currentAnswerIndex === correct) {
         const ms = Math.min(maxMs, p.currentAnswerMs ?? maxMs);
         const speedBonus = Math.round(((maxMs - ms) / maxMs) * 500);
         const isFastest = p.playerId === this.fastestPlayerId;
         const hadSabotage = p.incomingPowerPlays.length > 0;
         const sabBonus = hadSabotage ? 200 : 0;
-        const delta = 1000 + speedBonus + (isFastest ? 250 : 0) + sabBonus;
+        let delta = 1000 + speedBonus + (isFastest ? 250 : 0) + sabBonus;
+        if (this.roundModifier === 'golden_2x') delta *= 2;
+        if (this.roundModifier === 'wager' && stake > 0) {
+          delta += stake;
+          if (p.currentWagerPct >= 50) p.wagerWon += 1;
+        }
+        if (maxMs - ms <= 3000) p.clutchAnswers += 1;
 
         p.score += delta;
         p.lastScoreDelta = delta;
@@ -696,7 +932,12 @@ export class KnowledgeGameEngine {
         if (isFastest) p.fastestCount += 1;
         if (hadSabotage) p.sabotagesSurvived += 1;
       } else {
-        p.lastScoreDelta = 0;
+        if (this.roundModifier === 'wager' && stake > 0) {
+          p.score = Math.max(0, p.score - stake);
+          p.lastScoreDelta = -stake;
+        } else {
+          p.lastScoreDelta = 0;
+        }
         p.streak = 0;
       }
     }
@@ -732,11 +973,15 @@ export class KnowledgeGameEngine {
     this.challengeSummary = null;
 
     const list: ChallengeItem[] =
-      kind === 'linking'
-        ? LINKING_CHALLENGES
-        : kind === 'sorting'
-          ? SORTING_CHALLENGES
-          : WHEEL_CHALLENGES;
+      kind === 'timeline'
+        ? TIMELINE_CHALLENGES
+        : kind === 'scratch'
+          ? SCRATCH_CHALLENGES
+          : kind === 'linking'
+            ? LINKING_CHALLENGES
+            : kind === 'sorting'
+              ? SORTING_CHALLENGES
+              : WHEEL_CHALLENGES;
 
     const unused = list.filter((c) => !this.usedChallengeIds.has(c.id));
     const chosen = unused.length > 0 ? pickRandom(unused) : pickRandom(list);
@@ -745,8 +990,13 @@ export class KnowledgeGameEngine {
 
     if (chosen.kind === 'linking') {
       this.shuffledRightItems = shuffle(chosen.pairs.map((pair) => ({ id: pair.id, text: pair.right })));
+      this.shuffledTimelineEvents = [];
+    } else if (chosen.kind === 'timeline') {
+      this.shuffledTimelineEvents = shuffle(chosen.events.map((ev) => ({ id: ev.id, text: ev.text })));
+      this.shuffledRightItems = [];
     } else {
       this.shuffledRightItems = [];
+      this.shuffledTimelineEvents = [];
     }
 
     for (const p of this.players.values()) {
@@ -760,7 +1010,15 @@ export class KnowledgeGameEngine {
     }
 
     const kindLabel =
-      chosen.kind === 'linking' ? 'Eşleştirme' : chosen.kind === 'sorting' ? 'Sınıflandırma' : 'Kelime Çarkı';
+      chosen.kind === 'timeline'
+        ? 'Zaman Çizelgesi'
+        : chosen.kind === 'scratch'
+          ? 'Kazı & Tahmin Et'
+          : chosen.kind === 'linking'
+            ? 'Eşleştirme'
+            : chosen.kind === 'sorting'
+              ? 'Sınıflandırma'
+              : 'Kelime Çarkı';
     this.announcement = `🎯 Mini Meydan Okuma: ${kindLabel} — ${chosen.title}!`;
     this.setPhase('challenge_intro', PHASE_DURATIONS_MS.challenge_intro);
   }
@@ -777,6 +1035,8 @@ export class KnowledgeGameEngine {
     if (!challenge) return 0;
     if (challenge.kind === 'linking') return challenge.pairs.length;
     if (challenge.kind === 'sorting') return challenge.items.length;
+    if (challenge.kind === 'timeline') return challenge.events.length;
+    if (challenge.kind === 'scratch') return challenge.cards.length;
     return challenge.prompts.length;
   }
 
@@ -848,6 +1108,48 @@ export class KnowledgeGameEngine {
         p.challengeStreak = 0;
       }
       if (p.challengeItemCursor >= ch.prompts.length) {
+        p.challengeDone = true;
+      }
+    } else if (ch.kind === 'timeline') {
+      const ordered = Array.isArray(payload.orderedIds) ? payload.orderedIds.map(String) : [];
+      const correctOrder = [...ch.events].sort((a, b) => a.year - b.year);
+      if (ordered.length !== correctOrder.length) {
+        return { ok: false, error: 'Tüm olayları sıralamalısın.' };
+      }
+      let exact = 0;
+      for (let i = 0; i < correctOrder.length; i++) {
+        if (ordered[i] === correctOrder[i].id) exact += 1;
+      }
+      correct = exact === correctOrder.length;
+      delta = exact * 250 + (correct ? 350 : 0);
+      p.challengeProgress = correctOrder.length;
+      p.challengeDone = true;
+      p.challengeScore = Math.max(0, p.challengeScore + delta);
+      return {
+        ok: true,
+        correct,
+        pointsDelta: delta,
+        done: true,
+        revealedOrder: correctOrder.map((e) => ({ id: e.id, text: e.text, year: e.year })),
+      };
+    } else if (ch.kind === 'scratch') {
+      const card = ch.cards[p.challengeItemCursor];
+      if (!card) {
+        p.challengeDone = true;
+        return { ok: true, done: true, pointsDelta: 0 };
+      }
+      const scratchPct = Math.max(0, Math.min(100, Math.round(Number(payload.scratchPct) || 50)));
+      correct = Number(payload.optionIndex) === card.correctIndex;
+      p.challengeItemCursor += 1;
+      p.challengeProgress = p.challengeItemCursor;
+      if (correct) {
+        p.challengeStreak += 1;
+        const earlyBonus = Math.round((100 - scratchPct) * 2.4);
+        delta = 240 + earlyBonus;
+      } else {
+        p.challengeStreak = 0;
+      }
+      if (p.challengeItemCursor >= ch.cards.length) {
         p.challengeDone = true;
       }
     }
@@ -1039,6 +1341,33 @@ export class KnowledgeGameEngine {
     const winner = ranked[0];
     this.winnerPlayerId = winner?.playerId ?? null;
 
+    // Compute Nemesis Rivalry Pair from sabotageMatrix
+    let bestNemesis: NemesisPair | null = null;
+    const playerIds = Array.from(this.players.keys());
+    for (let i = 0; i < playerIds.length; i++) {
+      for (let j = i + 1; j < playerIds.length; j++) {
+        const idA = playerIds[i];
+        const idB = playerIds[j];
+        const aToB = this.sabotageMatrix.get(`${idA}->${idB}`) || 0;
+        const bToA = this.sabotageMatrix.get(`${idB}->${idA}`) || 0;
+        const total = aToB + bToA;
+        if (total >= 2 && (!bestNemesis || total > bestNemesis.totalClashes)) {
+          const pA = this.players.get(idA)!;
+          const pB = this.players.get(idB)!;
+          bestNemesis = {
+            playerAId: idA,
+            playerAName: pA.name,
+            playerBId: idB,
+            playerBName: pB.name,
+            totalClashes: total,
+            aToB,
+            bToA,
+          };
+        }
+      }
+    }
+    this.nemesisPair = bestNemesis;
+
     const awards: KnowledgeAward[] = [];
     if (winner) {
       awards.push({
@@ -1072,6 +1401,39 @@ export class KnowledgeGameEngine {
         detail: `${saboteur.sabotagesSent} Power Play fırlattı!`,
       });
     }
+    const reflector = [...ranked].sort((a, b) => b.sabotagesReflected - a.sabotagesReflected)[0];
+    if (reflector && reflector.sabotagesReflected > 0) {
+      awards.push({
+        id: 'reflector',
+        title: 'Ayna Ustası',
+        emoji: '🪞',
+        playerId: reflector.playerId,
+        playerName: reflector.name,
+        detail: `${reflector.sabotagesReflected} sabotajı geri sektirdi!`,
+      });
+    }
+    const clutch = [...ranked].sort((a, b) => b.clutchAnswers - a.clutchAnswers)[0];
+    if (clutch && clutch.clutchAnswers > 0) {
+      awards.push({
+        id: 'clutch',
+        title: 'Son Saniye Kahramanı',
+        emoji: '⏱️',
+        playerId: clutch.playerId,
+        playerName: clutch.name,
+        detail: `${clutch.clutchAnswers} kez son 3 saniyede bildi!`,
+      });
+    }
+    const gambler = [...ranked].sort((a, b) => b.wagerWon - a.wagerWon)[0];
+    if (gambler && gambler.wagerWon > 0) {
+      awards.push({
+        id: 'gambler',
+        title: 'Cesur Kumarbaz',
+        emoji: '🎲',
+        playerId: gambler.playerId,
+        playerName: gambler.name,
+        detail: 'Büyük bahsi cesurca kazandı!',
+      });
+    }
     const survivor = [...ranked].sort((a, b) => b.sabotagesSurvived - a.sabotagesSurvived)[0];
     if (survivor && survivor.sabotagesSurvived > 0) {
       awards.push({
@@ -1084,6 +1446,23 @@ export class KnowledgeGameEngine {
       });
     }
     this.awards = awards;
+
+    // Punchy Chirp 3 HD spoken roast summary
+    const roastParts: string[] = [];
+    if (winner) {
+      roastParts.push(`İnanılmaz bir final! ${winner.score} puanla ${winner.name} Bilgi Piramidi’ni fethetti!`);
+    }
+    if (bestNemesis) {
+      roastParts.push(
+        `Gecenin baş düşmanları ${bestNemesis.playerAName} ve ${bestNemesis.playerBName}, tam ${bestNemesis.totalClashes} kez birbirine sabotaj yağdırdı!`,
+      );
+    } else if (saboteur && saboteur.sabotagesSent > 0) {
+      roastParts.push(`Gecenin en yaramaz ismi ${saboteur.name} tam ${saboteur.sabotagesSent} sabotaj fırlattı!`);
+    }
+    if (reflector && reflector.sabotagesReflected > 0) {
+      roastParts.push(`${reflector.name} ise ayna kalkanıyla herkesi ters köşe yaptı!`);
+    }
+    this.victoryRoast = roastParts.join(' ').slice(0, 300) || 'Harika bir yarışma gecesiydi!';
     this.announcement = winner ? `🎉 Tebrikler ${winner.name}! Bilgi Piramidi’nin hakimi!` : 'Maç tamamlandı!';
     this.setPhase('victory', null);
 
@@ -1129,12 +1508,18 @@ export class KnowledgeGameEngine {
         if (!b.currentDoorVote) {
           this.castDoorVote(b.playerId, pickRandom(this.doors).id);
         }
+        if (this.roundModifier === 'wager' && b.currentWagerPct === 0) {
+          b.currentWagerPct = pickRandom([25, 50, 100]);
+        }
       }
     } else if (this.phase === 'power_play_pick' || this.phase === 'pyramid_power_play') {
       const sorted = Array.from(this.players.values()).sort((a, b) =>
         this.phase === 'pyramid_power_play' ? b.pyramidStep - a.pyramidStep : b.score - a.score,
       );
       for (const b of bots) {
+        if (b.reflectShieldAvailable && sorted[0]?.playerId === b.playerId && Math.random() < 0.35) {
+          b.reflectActiveThisRound = true;
+        }
         if (b.chosenPowerPlay || b.handPowerPlays.length === 0) continue;
         const targets = sorted.filter((p) => p.playerId !== b.playerId);
         if (targets.length === 0) continue;
@@ -1238,6 +1623,34 @@ export class KnowledgeGameEngine {
         totalCount: ch.items.length,
       };
     }
+    if (ch.kind === 'timeline') {
+      return {
+        id: ch.id,
+        kind: 'timeline',
+        title: ch.title,
+        subtitle: ch.subtitle,
+        events:
+          this.shuffledTimelineEvents.length > 0
+            ? this.shuffledTimelineEvents
+            : ch.events.map((e) => ({ id: e.id, text: e.text })),
+        totalCount: ch.events.length,
+      };
+    }
+    if (ch.kind === 'scratch') {
+      return {
+        id: ch.id,
+        kind: 'scratch',
+        title: ch.title,
+        subtitle: ch.subtitle,
+        cards: ch.cards.map((c) => ({
+          id: c.id,
+          hiddenEmoji: c.hiddenEmoji,
+          hiddenClue: c.hiddenClue,
+          options: c.options,
+        })),
+        totalCount: ch.cards.length,
+      };
+    }
     return {
       id: ch.id,
       kind: 'wheel',
@@ -1272,6 +1685,13 @@ export class KnowledgeGameEngine {
         fastestCount: p.fastestCount,
         sabotagesSent: p.sabotagesSent,
         sabotagesSurvived: p.sabotagesSurvived,
+        sabotagesReflected: p.sabotagesReflected,
+        clutchAnswers: p.clutchAnswers,
+        wagerWon: p.wagerWon,
+        reflectShieldAvailable: p.reflectShieldAvailable,
+        reflectActiveThisRound:
+          viewerPlayerId && viewerPlayerId === p.playerId ? p.reflectActiveThisRound : false,
+        currentWagerPct: p.currentWagerPct,
         challengeScore: p.challengeScore,
         currentDoorVote: p.currentDoorVote,
         hasAnswered: p.currentAnswerIndex !== null,
@@ -1287,6 +1707,7 @@ export class KnowledgeGameEngine {
         hasChosenPowerPlay: Boolean(p.chosenPowerPlay),
         incomingPowerPlays: p.incomingPowerPlays,
         sabotageCleared: p.sabotageCleared,
+        sabotageProgressPct: p.sabotageProgressPct,
         challengeProgress: p.challengeProgress,
         challengeTotal,
         challengeDone: p.challengeDone,
@@ -1342,6 +1763,10 @@ export class KnowledgeGameEngine {
       powerPlayNotices: this.powerPlayNotices,
       pileOnTargetId: this.pileOnTargetId,
       announcement: this.announcement,
+      roundModifier: this.roundModifier,
+      topicSuggestions: this.topicSuggestions,
+      nemesisPair: this.nemesisPair,
+      victoryRoast: this.victoryRoast,
       mePlayerId: viewerPlayerId,
       aiConfigured: this.aiConfigured,
     };

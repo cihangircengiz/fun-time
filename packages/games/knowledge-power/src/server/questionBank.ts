@@ -2,7 +2,9 @@ import type {
   KnowledgeQuestion,
   LinkingChallenge,
   PackThemeId,
+  ScratchChallenge,
   SortingChallenge,
+  TimelineChallenge,
   WheelChallenge,
 } from '../shared/types.ts';
 
@@ -446,6 +448,135 @@ export const WHEEL_CHALLENGES: WheelChallenge[] = [
       { id: 'w3', clue: 'Elektro gitarların hakim olduğu Queen & Duman', slices: ['Rock', 'Klasik', 'Caz', 'Hip-Hop', 'Reggae', 'Elektronik'], correctSlice: 0 },
       { id: 'w4', clue: 'Louis Armstrong & saksafon doğaçlamaları', slices: ['Rock', 'Klasik', 'Caz', 'Hip-Hop', 'Reggae', 'Elektronik'], correctSlice: 2 },
       { id: 'w5', clue: 'Daft Punk & festival DJ sahneleri', slices: ['Rock', 'Klasik', 'Caz', 'Hip-Hop', 'Reggae', 'Elektronik'], correctSlice: 5 },
+    ],
+  },
+];
+
+export const TIMELINE_CHALLENGES: TimelineChallenge[] = [
+  {
+    id: 'tml_tech',
+    kind: 'timeline',
+    title: 'Teknoloji Zaman Çizelgesi',
+    subtitle: 'Olayları en eskiden en yeniye sırala!',
+    events: [
+      { id: 't1', text: 'İlk Ay’a İniş (Apollo 11)', year: 1969 },
+      { id: 't2', text: 'İlk Sony PlayStation çıkışı', year: 1994 },
+      { id: 't3', text: 'İlk iPhone’un tanıtılması', year: 2007 },
+      { id: 't4', text: 'ChatGPT’nin dünyaya açılması', year: 2022 },
+    ],
+  },
+  {
+    id: 'tml_tr_culture',
+    kind: 'timeline',
+    title: 'Türkiye & Kültür Dönüm Noktaları',
+    subtitle: 'Tarihe göre en eskiden en yeniye diz!',
+    events: [
+      { id: 't1', text: 'TRT’nin ilk televizyon yayını', year: 1968 },
+      { id: 't2', text: 'Boğaziçi Köprüsü’nün açılışı', year: 1973 },
+      { id: 't3', text: 'Sertab Erener Eurovision zaferi', year: 2003 },
+      { id: 't4', text: 'Togg’un ilk teslimatları', year: 2023 },
+    ],
+  },
+  {
+    id: 'tml_cinema',
+    kind: 'timeline',
+    title: 'Sinema Klasikleri Zaman Çizelgesi',
+    subtitle: 'Bu efsane filmleri vizyon yılına göre sırala!',
+    events: [
+      { id: 't1', text: 'Hababam Sınıfı', year: 1975 },
+      { id: 't2', text: 'Geleceğe Dönüş', year: 1985 },
+      { id: 't3', text: 'The Matrix', year: 1999 },
+      { id: 't4', text: 'Avatar', year: 2009 },
+    ],
+  },
+];
+
+export const SCRATCH_CHALLENGES: ScratchChallenge[] = [
+  {
+    id: 'scr_cities',
+    kind: 'scratch',
+    title: 'Kazı & Şehri Bil!',
+    subtitle: 'Metalik tabakayı kazı, erken tahmin edip dev bonus kap!',
+    cards: [
+      {
+        id: 'c1',
+        hiddenEmoji: '🗼',
+        hiddenClue: 'Demir kule, kruvasan ve Sen Nehri',
+        options: ['Roma', 'Paris', 'Londra', 'Viyana'],
+        correctIndex: 1,
+      },
+      {
+        id: 'c2',
+        hiddenEmoji: '🌉',
+        hiddenClue: 'İki kıtayı birleştiren boğaz ve simit',
+        options: ['İstanbul', 'İzmir', 'Atina', 'Lizbon'],
+        correctIndex: 0,
+      },
+      {
+        id: 'c3',
+        hiddenEmoji: '🗽',
+        hiddenClue: 'Özgürlük heykeli ve sarı taksiler',
+        options: ['Chicago', 'Boston', 'New York', 'Toronto'],
+        correctIndex: 2,
+      },
+    ],
+  },
+  {
+    id: 'scr_legends',
+    kind: 'scratch',
+    title: 'Kazı & Efsaneyi Bil!',
+    subtitle: 'Az kazı, hızlı bil, puanları topla!',
+    cards: [
+      {
+        id: 'c1',
+        hiddenEmoji: '🧙‍♂️',
+        hiddenClue: 'Yüzüğü Hüküm Dağı’na götüren fantastik destan',
+        options: ['Harry Potter', 'Yüzüklerin Efendisi', 'Narnia', 'Star Wars'],
+        correctIndex: 1,
+      },
+      {
+        id: 'c2',
+        hiddenEmoji: '🕶️',
+        hiddenClue: 'Kırmızı mı mavi mi hap seçimi',
+        options: ['Inception', 'Blade Runner', 'Matrix', 'Tenet'],
+        correctIndex: 2,
+      },
+      {
+        id: 'c3',
+        hiddenEmoji: '🚢',
+        hiddenClue: 'Buzdağına çarpan dev transatlantik',
+        options: ['Dunkirk', 'Titanic', 'Jaws', 'Pi’nin Yaşamı'],
+        correctIndex: 1,
+      },
+    ],
+  },
+  {
+    id: 'scr_science',
+    kind: 'scratch',
+    title: 'Kazı & İcadı Bil!',
+    subtitle: 'Bilim ipucunu açığa çıkar ve hemen işaretle!',
+    cards: [
+      {
+        id: 'c1',
+        hiddenEmoji: '💡',
+        hiddenClue: 'Edison’un karanlığı bitiren meşhur icadı',
+        options: ['Telefon', 'Ampul', 'Radyo', 'Pil'],
+        correctIndex: 1,
+      },
+      {
+        id: 'c2',
+        hiddenEmoji: '🧬',
+        hiddenClue: 'Canlıların genetik şifresini taşıyan çift sarmal',
+        options: ['Atom', 'Protein', 'DNA', 'Mikroskop'],
+        correctIndex: 2,
+      },
+      {
+        id: 'c3',
+        hiddenEmoji: '🧭',
+        hiddenClue: 'Denizcilere her zaman kuzeyi gösteren kadim alet',
+        options: ['Pusula', 'Dürbün', 'Saat', 'Barometre'],
+        correctIndex: 0,
+      },
     ],
   },
 ];

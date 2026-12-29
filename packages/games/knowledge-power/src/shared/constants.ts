@@ -145,7 +145,12 @@ export const SELFIE_PROPS: SelfiePropMeta[] = [
   { id: 'hotdog', label: 'Sosisli', emoji: '🌭', yOffset: -0.34, scale: 0.42 },
   { id: 'disco', label: 'Disko', emoji: '🪩', yOffset: -0.34, scale: 0.4 },
   { id: 'cowboy', label: 'Kovboy', emoji: '🤠', yOffset: -0.33, scale: 0.48 },
+  { id: 'party', label: 'Parti', emoji: '🥳', yOffset: -0.32, scale: 0.44 },
+  { id: 'ninja', label: 'Ninja', emoji: '🥷', yOffset: -0.08, scale: 0.44 },
+  { id: 'alien', label: 'Uzaylı', emoji: '👽', yOffset: -0.34, scale: 0.44 },
 ];
+
+export const WAGER_PCT_OPTIONS = [0, 25, 50, 100] as const;
 
 export interface MatchPresetMeta {
   id: MatchLength;

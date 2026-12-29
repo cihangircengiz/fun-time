@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, RotateCcw, RotateCw } from 'lucide-react';
 import type { ChallengeActionPayload, ChallengeActionResult, PublicChallengePayload } from '../../shared/types.ts';
 import { knowledgeSound } from '../lib/soundEngine.ts';
@@ -14,6 +14,134 @@ interface ChallengeArenaProps {
 
 const SLICE_COLORS = ['#e11d48', '#2563eb', '#d97706', '#059669', '#7c3aed', '#0891b2'];
 
+function ScratchCard({
+  card,
+  index,
+  total,
+  score,
+  busy,
+  onGuess,
+}: {
+  card: { id: string; hiddenEmoji: string; hiddenClue: string; options: [string, string, string, string] };
+  index: number;
+  total: number;
+  score: number;
+  busy: boolean;
+  onGuess: (optionIndex: number, scratchPct: number) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const drawingRef = useRef(false);
+  const [scratchPct, setScratchPct] = useState(0);
+  const scratchedPointsRef = useRef(new Set<string>());
+
+  useEffect(() => {
+    setScratchPct(0);
+    scratchedPointsRef.current.clear();
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.globalCompositeOperation = 'source-over';
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, '#94a3b8');
+    grad.addColorStop(0.35, '#e2e8f0');
+    grad.addColorStop(0.65, '#64748b');
+    grad.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 18px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🪙 PARMAĞINLA KAZI! 🪙', canvas.width / 2, canvas.height / 2);
+  }, [card.id]);
+
+  const scratchAt = (clientX: number, clientY: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+    const y = ((clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fast coarse grid estimate (10x6 = 60 cells)
+    const gx = Math.max(0, Math.min(9, Math.floor((x / canvas.width) * 10)));
+    const gy = Math.max(0, Math.min(5, Math.floor((y / canvas.height) * 6)));
+    scratchedPointsRef.current.add(`${gx}:${gy}`);
+    const pct = Math.min(100, Math.round((scratchedPointsRef.current.size / 36) * 100));
+    setScratchPct(pct);
+  };
+
+  const earlyBonus = Math.round((100 - scratchPct) * 2.4);
+
+  return (
+    <div className="space-y-3">
+      <div className="text-center">
+        <div className="text-xs font-bold text-slate-300">
+          Kart {Math.min(total, index + 1)} / {total} · {score} Puan
+        </div>
+        <div className="mt-1 inline-flex items-center gap-2 rounded-full bg-amber-400/20 px-3 py-0.5 text-[11px] font-black text-amber-200">
+          Kazıma: %{scratchPct} · Erken Bonus: +{earlyBonus}p
+        </div>
+      </div>
+
+      <div className="kp-gold-rim relative mx-auto h-40 w-full max-w-xs overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 to-slate-900 shadow-2xl">
+        <div className="flex h-full flex-col items-center justify-center p-4 text-center">
+          <div className="text-5xl">{card.hiddenEmoji}</div>
+          <div className="mt-2 text-sm font-black text-amber-100">{card.hiddenClue}</div>
+        </div>
+        <canvas
+          ref={canvasRef}
+          width={320}
+          height={160}
+          onPointerDown={(e) => {
+            drawingRef.current = true;
+            knowledgeSound.play('slimeWipe');
+            scratchAt(e.clientX, e.clientY);
+          }}
+          onPointerMove={(e) => {
+            if (!drawingRef.current) return;
+            scratchAt(e.clientX, e.clientY);
+          }}
+          onPointerUp={() => {
+            drawingRef.current = false;
+          }}
+          onPointerCancel={() => {
+            drawingRef.current = false;
+          }}
+          onPointerLeave={() => {
+            drawingRef.current = false;
+          }}
+          style={{ touchAction: 'none' }}
+          className="absolute inset-0 h-full w-full cursor-crosshair"
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        {card.options.map((opt, idx) => (
+          <button
+            key={idx}
+            type="button"
+            disabled={busy}
+            onClick={() => onGuess(idx, scratchPct)}
+            className="rounded-2xl border-2 border-indigo-400/55 bg-slate-900/85 px-3 py-3 text-sm font-black text-white shadow-lg transition active:scale-95 hover:border-amber-300"
+          >
+            {opt}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ChallengeArena({
   challenge,
   matchedPairIds,
@@ -27,7 +155,14 @@ export function ChallengeArena({
   const [dragX, setDragX] = useState(0);
   const dragStartRef = useRef<number | null>(null);
   const [wheelAngle, setWheelAngle] = useState(0);
+  const [orderedIds, setOrderedIds] = useState<string[]>([]);
+  const [revealedTimeline, setRevealedTimeline] = useState<Array<{ id: string; text: string; year: number }> | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setOrderedIds([]);
+    setRevealedTimeline(null);
+  }, [challenge.id]);
 
   const triggerFlash = (kind: 'ok' | 'bad') => {
     setFlash(kind);
@@ -38,10 +173,20 @@ export function ChallengeArena({
 
   if (done) {
     return (
-      <div className="kp-glass kp-gold-rim kp-animate-pop rounded-3xl p-8 text-center space-y-2">
+      <div className="kp-glass kp-gold-rim kp-animate-pop rounded-3xl p-7 text-center space-y-3">
         <div className="text-5xl">🏆</div>
         <div className="text-2xl font-black text-amber-200">Meydan Okuma Tamamlandı!</div>
         <div className="text-lg font-extrabold text-emerald-300">+{score} puan topladın</div>
+        {revealedTimeline && (
+          <div className="space-y-1.5 text-left">
+            {revealedTimeline.map((ev, i) => (
+              <div key={ev.id} className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold text-white">
+                <span>{i + 1}. {ev.text}</span>
+                <span className="font-mono text-amber-300">{ev.year}</span>
+              </div>
+            ))}
+          </div>
+        )}
         <p className="text-xs font-bold text-slate-300">Diğer oyuncular bekleniyor...</p>
       </div>
     );
@@ -187,7 +332,116 @@ export function ChallengeArena({
     );
   }
 
-  // ---- 3) WHEEL (Spin to Win — Decades!) ----
+  // ---- 3) TIMELINE (Chronological Tap-to-Order!) ----
+  if (challenge.kind === 'timeline') {
+    const toggleEvent = (id: string) => {
+      if (busy) return;
+      knowledgeSound.play('tick');
+      setOrderedIds((prev) =>
+        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+      );
+    };
+
+    const submitTimeline = async () => {
+      if (busy || orderedIds.length !== challenge.events.length) return;
+      setBusy(true);
+      const res = await onAction({ kind: 'timeline', orderedIds });
+      setBusy(false);
+      if (res.revealedOrder) setRevealedTimeline(res.revealedOrder);
+      triggerFlash(res.correct ? 'ok' : 'bad');
+    };
+
+    return (
+      <div className={`space-y-3 ${flash === 'bad' ? 'kp-animate-shake' : ''}`}>
+        <div className="text-center">
+          <div className="text-lg font-black text-amber-200">📅 {challenge.title}</div>
+          <div className="text-xs font-semibold text-slate-300">
+            En eskiden (1) en yeniye ({challenge.events.length}) sırayla dokun!
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {challenge.events.map((ev) => {
+            const rankIdx = orderedIds.indexOf(ev.id);
+            const selected = rankIdx !== -1;
+            return (
+              <button
+                key={ev.id}
+                type="button"
+                onClick={() => toggleEvent(ev.id)}
+                className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition active:scale-[0.98] ${
+                  selected
+                    ? 'border-amber-300 bg-amber-400/25 text-white'
+                    : 'border-white/15 bg-slate-900/80 text-slate-100'
+                }`}
+              >
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-black ${
+                    selected ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-300'
+                  }`}
+                >
+                  {selected ? rankIdx + 1 : '?'}
+                </span>
+                <span className="text-sm font-black">{ev.text}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex gap-2">
+          {orderedIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setOrderedIds([])}
+              className="rounded-2xl bg-white/10 px-4 py-3 text-xs font-black text-slate-200"
+            >
+              Sıfırla
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={busy || orderedIds.length !== challenge.events.length}
+            onClick={() => void submitTimeline()}
+            className="flex-1 rounded-2xl bg-amber-400 py-3 text-sm font-black text-slate-950 disabled:opacity-40"
+          >
+            📅 Sıralamayı Kilitle!
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ---- 4) SCRATCH-TO-GUESS ----
+  if (challenge.kind === 'scratch') {
+    const card = challenge.cards[itemCursor];
+    if (!card) return null;
+    const handleGuess = async (optionIndex: number, scratchPct: number) => {
+      if (busy) return;
+      setBusy(true);
+      const res = await onAction({ kind: 'scratch', cardId: card.id, optionIndex, scratchPct });
+      setBusy(false);
+      triggerFlash(res.correct ? 'ok' : 'bad');
+    };
+
+    return (
+      <div className={`space-y-3 ${flash === 'bad' ? 'kp-animate-shake' : ''}`}>
+        <div className="text-center">
+          <div className="text-lg font-black text-amber-200">🪙 {challenge.title}</div>
+          <div className="text-xs font-semibold text-slate-300">{challenge.subtitle}</div>
+        </div>
+        <ScratchCard
+          card={card}
+          index={itemCursor}
+          total={challenge.totalCount}
+          score={score}
+          busy={busy}
+          onGuess={(idx, pct) => void handleGuess(idx, pct)}
+        />
+      </div>
+    );
+  }
+
+  // ---- 5) WHEEL (Spin to Win — Decades!) ----
   const prompt = challenge.prompts[itemCursor];
   const sliceCount = 6;
   const sliceDeg = 360 / sliceCount;
@@ -209,11 +463,11 @@ export function ChallengeArena({
           {prompt?.clue}
         </div>
         <div className="mt-1 text-[11px] font-bold text-slate-300">
-          {Math.min(challenge.totalCount, itemCursor + 1)}/{challenge.totalCount} · Seçili: <span className="text-amber-300">{prompt?.slices[activeSliceIndex]}</span>
+          {Math.min(challenge.totalCount, itemCursor + 1)}/{challenge.totalCount} · Seçili:{' '}
+          <span className="text-amber-300">{prompt?.slices[activeSliceIndex]}</span>
         </div>
       </div>
 
-      {/* Top pointer + rotating SVG wheel */}
       <div className="relative mx-auto h-60 w-60">
         <div className="pointer-events-none absolute -top-2 left-1/2 z-20 -translate-x-1/2 text-2xl text-amber-300 drop-shadow">
           ▼

@@ -20,7 +20,8 @@ type SfxKind =
   | 'drumroll'
   | 'heartbeat'
   | 'pileOnSiren'
-  | 'sabotageBoom';
+  | 'sabotageBoom'
+  | 'shieldReflect';
 
 class KnowledgeSoundEngine {
   private ctx: AudioContext | null = null;
@@ -165,6 +166,10 @@ class KnowledgeSoundEngine {
       case 'sabotageBoom':
         this.tone(240, 52, 0.28, 'sawtooth', 0.18);
         window.setTimeout(() => this.tone(620, 180, 0.18, 'triangle', 0.12), 40);
+        break;
+      case 'shieldReflect':
+        this.tone(720, 1480, 0.18, 'triangle', 0.16);
+        window.setTimeout(() => this.tone(1120, 2120, 0.22, 'sine', 0.14), 90);
         break;
     }
   }

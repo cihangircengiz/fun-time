@@ -361,6 +361,73 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
       reply(cb, { ok: true });
     });
 
+    socket.on(KP_C2S.SABOTAGE_PROGRESS, (payload: { pct?: number } = {}, cb) => {
+      const pid = socket.data.playerId as string | undefined;
+      if (!pid) return reply(cb, { ok: false });
+      rt.engine.updateSabotageProgress(pid, Number(payload.pct || 0));
+      this.broadcast(rt);
+      reply(cb, { ok: true });
+    });
+
+    socket.on(KP_C2S.ACTIVATE_REFLECT, (_p, cb) => {
+      const pid = socket.data.playerId as string | undefined;
+      if (!pid) return reply(cb, { ok: false, error: 'Oyuncu kimliği eksik.' });
+      const res = rt.engine.activateReflectShield(pid);
+      if (res.ok) this.broadcast(rt);
+      reply(cb, res);
+    });
+
+    socket.on(KP_C2S.SET_WAGER, (payload: { pct?: number } = {}, cb) => {
+      const pid = socket.data.playerId as string | undefined;
+      if (!pid) return reply(cb, { ok: false, error: 'Oyuncu kimliği eksik.' });
+      const res = rt.engine.setWager(pid, Number(payload.pct || 0));
+      if (res.ok) this.broadcast(rt);
+      reply(cb, res);
+    });
+
+    socket.on(KP_C2S.SUGGEST_TOPIC, (payload: { topic?: string } = {}, cb) => {
+      const pid = socket.data.playerId as string | undefined;
+      if (!pid) return reply(cb, { ok: false, error: 'Oyuncu kimliği eksik.' });
+      if (!this.ctx.rateLimit.check('kp_topic', `${code}:${pid}`, 5, 5 * 60 * 1000)) {
+        return reply(cb, { ok: false, error: 'Çok sık konu önerdiniz, biraz bekleyin.' });
+      }
+      const res = rt.engine.suggestTopic(pid, String(payload.topic || ''));
+      if (res.ok) this.broadcast(rt);
+      reply(cb, res);
+    });
+
+    socket.on(KP_C2S.BUILD_AI_DOOR, async (payload: { suggestionId?: string; topic?: string } = {}, cb) => {
+      if (!requireHost(cb)) return;
+      const ip = String(socket.handshake.address || 'local');
+      if (!this.ctx.rateLimit.check('knowledge_ai', ip, 25, 60 * 60 * 1000)) {
+        return reply(cb, { ok: false, error: 'AI soru üretme limiti aşıldı, biraz bekleyin.' });
+      }
+      const existing = payload.suggestionId
+        ? rt.engine.topicSuggestions.find((s) => s.id === payload.suggestionId)
+        : undefined;
+      const topic = String(existing?.topic || payload.topic || '').trim().slice(0, 40);
+      if (topic.length < 2) {
+        return reply(cb, { ok: false, error: 'Konu başlığı gerekli.' });
+      }
+      const sug = rt.engine.markTopicGenerating(
+        existing?.id || String(payload.suggestionId || ''),
+        topic,
+        existing?.playerName || 'Sunucu',
+      );
+      this.broadcast(rt);
+      try {
+        const result = await generateAiQuestionPack(this.ctx.ai, topic, 4);
+        const doorId = rt.engine.registerAiCustomDoor(sug.id, topic, sug.playerName, result.questions);
+        if (!this.rooms.has(code)) return;
+        this.broadcast(rt);
+        reply(cb, { ok: true, data: { doorId, count: result.questions.length, usedAi: result.usedAi } });
+      } catch (err) {
+        sug.status = 'pending';
+        this.broadcast(rt);
+        reply(cb, { ok: false, error: err instanceof Error ? err.message : 'AI kapı üretilemedi.' });
+      }
+    });
+
     socket.on(KP_C2S.SUBMIT_ANSWER, (payload: { optionIndex?: number } = {}, cb) => {
       const pid = socket.data.playerId as string | undefined;
       if (!pid) return reply(cb, { ok: false, error: 'Oyuncu kimliği eksik.' });

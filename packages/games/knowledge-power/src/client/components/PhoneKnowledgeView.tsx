@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Crown, FastForward, Play, RotateCcw } from 'lucide-react';
-import { POWER_PLAY_META, PYRAMID_APEX_STEP } from '../../shared/constants.ts';
+import { POWER_PLAY_META, PYRAMID_APEX_STEP, WAGER_PCT_OPTIONS } from '../../shared/constants.ts';
 import {
   KP_C2S,
   KP_S2C,
@@ -30,6 +30,7 @@ const OPT_LETTERS = ['A', 'B', 'C', 'D'];
 export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }: PhoneKnowledgeViewProps) {
   const [snap, setSnap] = useState<KnowledgeSnapshot | null>(null);
   const [selfieOpen, setSelfieOpen] = useState(false);
+  const [topicDraft, setTopicDraft] = useState('');
   const [remoteBarOpen, setRemoteBarOpen] = useState(false);
   const [pickedPowerPlay, setPickedPowerPlay] = useState<PowerPlayId | null>(null);
   const [lockedAnswer, setLockedAnswer] = useState<number | null>(null);
@@ -208,6 +209,37 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
                 <Camera className="h-4 w-4" /> Selfie / Aksesuar Seç
               </button>
             </div>
+
+            {/* Player Live AI Topic Suggestion */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const trimmed = topicDraft.trim();
+                if (trimmed.length < 2) return;
+                emit(KP_C2S.SUGGEST_TOPIC, { topic: trimmed });
+                setTopicDraft('');
+                showToast(`"${trimmed}" TV'ye gönderildi!`);
+              }}
+              className="kp-glass space-y-2 rounded-3xl p-4 text-left"
+            >
+              <div className="text-xs font-black text-amber-200">✨ Kendi AI Kapını Öner</div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  maxLength={40}
+                  value={topicDraft}
+                  onChange={(e) => setTopicDraft(e.target.value)}
+                  placeholder="Örn: Harry Potter, 90'lar Türkçe Pop..."
+                  className="flex-1 rounded-xl border border-white/15 bg-slate-950/70 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-300"
+                />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-purple-500 px-3.5 py-2 text-xs font-black text-white active:scale-95"
+                >
+                  Gönder
+                </button>
+              </div>
+            </form>
           </div>
         )}
 
@@ -215,11 +247,46 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
         {snap.phase === 'door_vote' && (
           <div className="space-y-3">
             <div className="text-center">
+              {snap.roundModifier === 'golden_2x' && (
+                <div className="mb-1.5 inline-block rounded-full bg-amber-400 px-3.5 py-1 text-[11px] font-black text-slate-950">
+                  ✨ ALTIN 2× PUAN TURU!
+                </div>
+              )}
+              {snap.roundModifier === 'wager' && (
+                <div className="mb-1.5 inline-block rounded-full bg-rose-500 px-3.5 py-1 text-[11px] font-black text-white">
+                  🎲 RİSKLİ BAHİS TURU!
+                </div>
+              )}
               <h2 className="text-xl font-black text-amber-200">🚪 Bir Kapı Seç!</h2>
               {snap.branchedFromLabel && (
                 <div className="text-[11px] font-bold text-indigo-200">🔗 "{snap.branchedFromLabel}" konusundan bağlantılı!</div>
               )}
             </div>
+
+            {snap.roundModifier === 'wager' && me && (
+              <div className="kp-glass rounded-2xl p-3 text-center">
+                <div className="mb-2 text-[11px] font-black text-rose-200">
+                  🎲 Puanının Ne Kadarını Bahse Koyuyorsun? ({me.score}p)
+                </div>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {WAGER_PCT_OPTIONS.map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => emit(KP_C2S.SET_WAGER, { pct })}
+                      className={`rounded-xl py-2 text-xs font-black transition ${
+                        me.currentWagerPct === pct
+                          ? 'bg-rose-500 text-white ring-2 ring-amber-300'
+                          : 'bg-white/10 text-slate-200'
+                      }`}
+                    >
+                      {pct === 100 ? 'ALL-IN' : `%${pct}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 gap-2.5">
               {snap.doors.map((d) => {
                 const chosen = me?.currentDoorVote === d.id;
@@ -241,7 +308,14 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
                       <span className="text-3xl">{d.emoji}</span>
                       <div>
                         <div className="text-base font-black text-white">{d.label}</div>
-                        {d.branchedFrom && <div className="text-[10px] font-extrabold text-amber-300">🔗 Dallanan Kapı</div>}
+                        {d.isAiCustom && (
+                          <div className="text-[10px] font-extrabold text-amber-300">
+                            ✨ {d.suggestedByName || 'Oyuncu'} AI Kapısı
+                          </div>
+                        )}
+                        {!d.isAiCustom && d.branchedFrom && (
+                          <div className="text-[10px] font-extrabold text-amber-300">🔗 Dallanan Kapı</div>
+                        )}
                       </div>
                     </div>
                     <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-black text-white">
@@ -267,6 +341,27 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
                     : 'Önce elinden bir Power Play seç'}
               </p>
             </div>
+
+            {/* Ayna Kalkanı (Reflect Counter-Sabotage — 1 use per match!) */}
+            {me.reflectShieldAvailable && (
+              <button
+                type="button"
+                onClick={() => {
+                  knowledgeSound.play('shieldReflect');
+                  navigator.vibrate?.([35, 25, 35]);
+                  emit(KP_C2S.ACTIVATE_REFLECT);
+                }}
+                className={`flex w-full items-center justify-center gap-2 rounded-2xl border-2 py-3 text-xs font-black transition active:scale-95 ${
+                  me.reflectActiveThisRound
+                    ? 'border-cyan-200 bg-cyan-400 text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.6)]'
+                    : 'border-cyan-400/60 bg-cyan-950/55 text-cyan-200'
+                }`}
+              >
+                {me.reflectActiveThisRound
+                  ? '🪞 AYNA KALKANI AKTİF! Saldırılar Geri Sekecek!'
+                  : '🛡️ Ayna Kalkanını Aç (1 Hak · Sabotajı Geri Sektir!)'}
+              </button>
+            )}
 
             {!me.hasChosenPowerPlay && (
               <>
@@ -360,10 +455,12 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
             )}
 
             {myAttacks.length > 0 && (
-              <div className="kp-glass rounded-2xl p-3 text-xs font-black text-amber-200">
+              <div className="kp-glass rounded-2xl p-3 text-xs font-black text-amber-200 space-y-1">
                 {myAttacks.map((a) => (
-                  <div key={a.id}>
-                    🚀 {a.targetName} hedefine {POWER_PLAY_META[a.powerPlay].emoji} {POWER_PLAY_META[a.powerPlay].name} fırlattın!
+                  <div key={a.id} className={a.reflected ? 'text-cyan-300' : ''}>
+                    {a.reflected
+                      ? `🪞 EYVAH! ${a.targetName} ayna kalkanıyla ${POWER_PLAY_META[a.powerPlay].name} sabotajını SANA geri sektirdi!`
+                      : `🚀 ${a.targetName} hedefine ${POWER_PLAY_META[a.powerPlay].emoji} ${POWER_PLAY_META[a.powerPlay].name} fırlattın!`}
                   </div>
                 ))}
               </div>
@@ -392,6 +489,7 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
             ) : (
               <PowerPlayOverlay
                 sabotages={me.incomingPowerPlays}
+                onProgress={(pct) => emit(KP_C2S.SABOTAGE_PROGRESS, { pct })}
                 onAllCleared={() => emit(KP_C2S.SABOTAGE_CLEARED)}
               >
                 {({ wobble, maskText }) => (
@@ -427,7 +525,15 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
         {snap.phase === 'challenge_intro' && snap.currentChallenge && (
           <div className="kp-glass kp-gold-rim rounded-3xl p-8 text-center space-y-2">
             <div className="text-5xl">
-              {snap.currentChallenge.kind === 'linking' ? '🔗' : snap.currentChallenge.kind === 'sorting' ? '⚡' : '🎡'}
+              {snap.currentChallenge.kind === 'timeline'
+                ? '📅'
+                : snap.currentChallenge.kind === 'scratch'
+                  ? '🪙'
+                  : snap.currentChallenge.kind === 'linking'
+                    ? '🔗'
+                    : snap.currentChallenge.kind === 'sorting'
+                      ? '⚡'
+                      : '🎡'}
             </div>
             <div className="text-2xl font-black text-amber-200">{snap.currentChallenge.title}</div>
             <p className="text-sm font-bold text-slate-200">{snap.currentChallenge.subtitle}</p>
@@ -482,6 +588,11 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
             <div className="kp-clash-slam rounded-3xl border-2 border-rose-400 bg-gradient-to-br from-rose-900/95 to-slate-950 p-7 text-center space-y-3 shadow-2xl">
               <div className="text-5xl">💥</div>
               <div className="text-2xl font-black text-rose-200">YANLIŞ CEVAP!</div>
+              {me.lastScoreDelta < 0 && (
+                <div className="text-lg font-black text-rose-300">
+                  🎲 {me.lastScoreDelta} Puan Bahis Kaybı!
+                </div>
+              )}
               {snap.currentQuestion && correctIdx !== undefined && (
                 <div className="rounded-2xl border border-emerald-400/55 bg-emerald-950/80 px-4 py-3 text-sm font-black text-emerald-200">
                   ✅ Doğru cevap: {OPT_LETTERS[correctIdx]} — {snap.currentQuestion.options[correctIdx]}

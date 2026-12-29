@@ -19,9 +19,14 @@ export type SelfiePropId =
   | 'sunglasses'
   | 'hotdog'
   | 'disco'
-  | 'cowboy';
+  | 'cowboy'
+  | 'party'
+  | 'ninja'
+  | 'alien';
 
-export type ChallengeKind = 'linking' | 'sorting' | 'wheel';
+export type ChallengeKind = 'linking' | 'sorting' | 'wheel' | 'timeline' | 'scratch';
+
+export type RoundModifier = 'normal' | 'golden_2x' | 'wager';
 
 export type MatchLength = 'short' | 'classic' | 'marathon';
 
@@ -108,7 +113,34 @@ export interface WheelChallenge {
   }>;
 }
 
-export type ChallengeItem = LinkingChallenge | SortingChallenge | WheelChallenge;
+export interface TimelineChallenge {
+  id: string;
+  kind: 'timeline';
+  title: string;
+  subtitle: string;
+  events: Array<{ id: string; text: string; year: number }>;
+}
+
+export interface ScratchChallenge {
+  id: string;
+  kind: 'scratch';
+  title: string;
+  subtitle: string;
+  cards: Array<{
+    id: string;
+    hiddenEmoji: string;
+    hiddenClue: string;
+    options: [string, string, string, string];
+    correctIndex: 0 | 1 | 2 | 3;
+  }>;
+}
+
+export type ChallengeItem =
+  | LinkingChallenge
+  | SortingChallenge
+  | WheelChallenge
+  | TimelineChallenge
+  | ScratchChallenge;
 
 /** Public sanitized challenge payload sent to players during challenge_play (no answers leaked!) */
 export type PublicChallengePayload =
@@ -140,6 +172,27 @@ export type PublicChallengePayload =
         id: string;
         clue: string;
         slices: [string, string, string, string, string, string];
+      }>;
+      totalCount: number;
+    }
+  | {
+      id: string;
+      kind: 'timeline';
+      title: string;
+      subtitle: string;
+      events: Array<{ id: string; text: string }>;
+      totalCount: number;
+    }
+  | {
+      id: string;
+      kind: 'scratch';
+      title: string;
+      subtitle: string;
+      cards: Array<{
+        id: string;
+        hiddenEmoji: string;
+        hiddenClue: string;
+        options: [string, string, string, string];
       }>;
       totalCount: number;
     };
@@ -179,6 +232,13 @@ export interface KnowledgePlayer {
   chosenPowerPlay: { powerPlay: PowerPlayId; targetPlayerId: string } | null;
   incomingPowerPlays: IncomingSabotage[];
   sabotageCleared: boolean;
+  sabotageProgressPct: number;
+  reflectShieldAvailable: boolean;
+  reflectActiveThisRound: boolean;
+  sabotagesReflected: number;
+  clutchAnswers: number;
+  wagerWon: number;
+  currentWagerPct: number;
   challengeProgress: number;
   challengeDone: boolean;
   challengeMatchedPairIds: string[];
@@ -202,6 +262,12 @@ export interface PublicKnowledgePlayer {
   fastestCount: number;
   sabotagesSent: number;
   sabotagesSurvived: number;
+  sabotagesReflected: number;
+  clutchAnswers: number;
+  wagerWon: number;
+  reflectShieldAvailable: boolean;
+  reflectActiveThisRound: boolean;
+  currentWagerPct: number;
   challengeScore: number;
   currentDoorVote: string | null;
   hasAnswered: boolean;
@@ -213,11 +279,32 @@ export interface PublicKnowledgePlayer {
   hasChosenPowerPlay: boolean;
   incomingPowerPlays: IncomingSabotage[];
   sabotageCleared: boolean;
+  sabotageProgressPct: number;
   challengeProgress: number;
   challengeTotal: number;
   challengeDone: boolean;
   challengeMatchedPairIds?: string[];
   challengeItemCursor?: number;
+}
+
+export interface TopicSuggestion {
+  id: string;
+  topic: string;
+  playerId: string;
+  playerName: string;
+  status: 'pending' | 'generating' | 'ready';
+  doorId?: string;
+  createdAt: number;
+}
+
+export interface NemesisPair {
+  playerAId: string;
+  playerAName: string;
+  playerBId: string;
+  playerBName: string;
+  totalClashes: number;
+  aToB: number;
+  bToA: number;
 }
 
 export interface KnowledgeSettings {
@@ -235,6 +322,8 @@ export interface DoorOption {
   emoji: string;
   accent: string;
   branchedFrom?: string;
+  isAiCustom?: boolean;
+  suggestedByName?: string;
   voterIds: string[];
 }
 
@@ -252,6 +341,8 @@ export interface PowerPlayNotice {
   powerPlay: PowerPlayId;
   appliedEffects: BasePowerPlayId[];
   isPileOn?: boolean;
+  reflected?: boolean;
+  reflectedToName?: string;
   createdAt: number;
 }
 
@@ -304,6 +395,10 @@ export interface KnowledgeSnapshot {
   powerPlayNotices: PowerPlayNotice[];
   pileOnTargetId: string | null;
   announcement: string | null;
+  roundModifier: RoundModifier;
+  topicSuggestions: TopicSuggestion[];
+  nemesisPair: NemesisPair | null;
+  victoryRoast: string | null;
   mePlayerId: string | null;
   aiConfigured: boolean;
 }
@@ -316,6 +411,10 @@ export interface ChallengeActionPayload {
   bucket?: 'left' | 'right';
   promptId?: string;
   sliceIndex?: number;
+  orderedIds?: string[];
+  cardId?: string;
+  optionIndex?: number;
+  scratchPct?: number;
 }
 
 export interface ChallengeActionResult {
@@ -323,6 +422,7 @@ export interface ChallengeActionResult {
   correct?: boolean;
   pointsDelta?: number;
   done?: boolean;
+  revealedOrder?: Array<{ id: string; text: string; year: number }>;
   error?: string;
 }
 
@@ -344,9 +444,14 @@ export const KP_C2S = {
   SET_SELFIE: 'kp:set_selfie',
   VOTE_DOOR: 'kp:vote_door',
   CAST_POWER_PLAY: 'kp:cast_power_play',
+  ACTIVATE_REFLECT: 'kp:activate_reflect',
+  SET_WAGER: 'kp:set_wager',
   SABOTAGE_CLEARED: 'kp:sabotage_cleared',
+  SABOTAGE_PROGRESS: 'kp:sabotage_progress',
   SUBMIT_ANSWER: 'kp:submit_answer',
   CHALLENGE_ACTION: 'kp:challenge_action',
+  SUGGEST_TOPIC: 'kp:suggest_topic',
+  BUILD_AI_DOOR: 'kp:build_ai_door',
 } as const;
 
 export const KP_S2C = {
