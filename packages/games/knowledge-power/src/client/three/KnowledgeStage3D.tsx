@@ -8,6 +8,8 @@ interface KnowledgeStage3DProps {
   players: PublicKnowledgePlayer[];
   pyramidTraps: PyramidStepTrap[];
   powerPlayNotices: PowerPlayNotice[];
+  pileOnTargetId?: string | null;
+  revealBurstSeq?: number;
 }
 
 interface PawnMesh {
@@ -23,13 +25,25 @@ interface ProjectileFx {
   t: number;
 }
 
-export function KnowledgeStage3D({ phase, players, pyramidTraps, powerPlayNotices }: KnowledgeStage3DProps) {
+export function KnowledgeStage3D({
+  phase,
+  players,
+  pyramidTraps,
+  powerPlayNotices,
+  pileOnTargetId = null,
+  revealBurstSeq = 0,
+}: KnowledgeStage3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const stateRef = useRef({ phase, players, pyramidTraps });
+  const stateRef = useRef({ phase, players, pyramidTraps, pileOnTargetId });
   const pendingNoticesRef = useRef<PowerPlayNotice[]>([]);
   const lastNoticeIdsRef = useRef<Set<string>>(new Set());
+  const pendingRevealBurstRef = useRef(0);
 
-  stateRef.current = { phase, players, pyramidTraps };
+  stateRef.current = { phase, players, pyramidTraps, pileOnTargetId };
+
+  useEffect(() => {
+    if (revealBurstSeq > 0) pendingRevealBurstRef.current += 1;
+  }, [revealBurstSeq]);
 
   useEffect(() => {
     for (const n of powerPlayNotices) {
@@ -306,25 +320,50 @@ export function KnowledgeStage3D({ phase, players, pyramidTraps, powerPlayNotice
         pm.group.position.y += Math.sin(elapsed * 3.2 + idx) * 0.015;
       });
 
-      // Spawn queued Power Play projectiles
+      // Spawn queued Power Play projectiles (larger meteors with brighter glow!)
       while (pendingNoticesRef.current.length > 0) {
         const n = pendingNoticesRef.current.shift()!;
-        const from = pawns.get(n.fromPlayerId)?.group.position.clone() ?? new THREE.Vector3(-4, 2, 0);
-        const to = pawns.get(n.targetPlayerId)?.group.position.clone() ?? new THREE.Vector3(4, 2, 0);
+        const from = pawns.get(n.fromPlayerId)?.group.position.clone() ?? new THREE.Vector3(-5, 2.2, 0);
+        const to = pawns.get(n.targetPlayerId)?.group.position.clone() ?? new THREE.Vector3(5, 2.2, 0);
         const color = POWER_PLAY_META[n.powerPlay]?.color || '#facc15';
         const proj = new THREE.Mesh(
-          new THREE.IcosahedronGeometry(0.42, 1),
-          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.4 }),
+          new THREE.IcosahedronGeometry(0.62, 1),
+          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.9 }),
         );
         proj.position.copy(from);
         scene.add(proj);
-        projectiles.push({ mesh: proj, start: from.add(new THREE.Vector3(0, 1.4, 0)), end: to.add(new THREE.Vector3(0, 1.2, 0)), t: 0 });
+        projectiles.push({ mesh: proj, start: from.add(new THREE.Vector3(0, 1.6, 0)), end: to.add(new THREE.Vector3(0, 1.4, 0)), t: 0 });
       }
 
-      // Animate projectiles
+      // Trigger emerald-gold spark bursts on dramatic answer reveal!
+      while (pendingRevealBurstRef.current > 0) {
+        pendingRevealBurstRef.current -= 1;
+        const rColors = ['#34d399', '#fde047', '#6ee7b7', '#fbbf24'];
+        for (let k = 0; k < 4; k++) {
+          spawnBurst(
+            new THREE.Vector3((k - 1.5) * 3.2, 4.2 + (k % 2) * 1.4, -1.5),
+            rColors[k % rColors.length],
+          );
+        }
+      }
+
+      // Crimson spotlight flash during pile-on showdown!
+      if (cur.pileOnTargetId && (cur.phase === 'power_play_reveal' || cur.phase === 'pyramid_power_play_reveal')) {
+        rimLeft.color.setHex(0xf43f5e);
+        rimRight.color.setHex(0xfbbf24);
+        rimLeft.intensity = 42 + Math.sin(elapsed * 16) * 18;
+        rimRight.intensity = 40 + Math.cos(elapsed * 16) * 16;
+      } else {
+        rimLeft.color.setHex(0x818cf8);
+        rimRight.color.setHex(0xf472b6);
+        rimLeft.intensity = 28;
+        rimRight.intensity = 26;
+      }
+
+      // Animate projectiles + comet trail sparks
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const pr = projectiles[i];
-        pr.t += dt * 1.45;
+        pr.t += dt * 1.05;
         if (pr.t >= 1) {
           const mat = pr.mesh.material as THREE.MeshStandardMaterial;
           spawnBurst(pr.end, `#${mat.color.getHexString()}`);
@@ -332,9 +371,23 @@ export function KnowledgeStage3D({ phase, players, pyramidTraps, powerPlayNotice
           projectiles.splice(i, 1);
         } else {
           pr.mesh.position.lerpVectors(pr.start, pr.end, pr.t);
-          pr.mesh.position.y += Math.sin(pr.t * Math.PI) * 3.8;
-          pr.mesh.rotation.x += dt * 6;
-          pr.mesh.rotation.y += dt * 6;
+          pr.mesh.position.y += Math.sin(pr.t * Math.PI) * 4.4;
+          pr.mesh.rotation.x += dt * 8;
+          pr.mesh.rotation.y += dt * 8;
+          if (Math.random() < 0.65) {
+            const mat = pr.mesh.material as THREE.MeshStandardMaterial;
+            const spark = new THREE.Mesh(
+              new THREE.SphereGeometry(0.11, 5, 5),
+              new THREE.MeshBasicMaterial({ color: mat.color.getHex(), transparent: true, opacity: 0.9 }),
+            );
+            spark.position.copy(pr.mesh.position);
+            scene.add(spark);
+            bursts.push({
+              mesh: spark,
+              vel: new THREE.Vector3((Math.random() - 0.5) * 1.5, Math.random() * 1.2, (Math.random() - 0.5) * 1.5),
+              life: 0.45,
+            });
+          }
         }
       }
 

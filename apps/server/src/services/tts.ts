@@ -1,71 +1,29 @@
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
-import { shutdownOkurTts, synthesizeWithOkur } from './okurTts.ts';
+import { shutdownPiperTts, synthesizeWithPiper, type PiperVoiceId } from './piperTts.ts';
 
-export type TtsProvider = 'okur' | 'edge';
+export type TtsProvider = 'piper' | 'edge';
+export type TtsVoiceId = PiperVoiceId;
 
-export interface TtsPreset {
-  id: string;
-  voice: string;
-  rate: string;
-  pitch: string;
-  okur: {
-    speed: number;
-    pause: number;
-    temperature: number;
-    seed: number;
-  };
+export interface TtsSynthOptions {
+  voice?: string;
+  speed?: number;
+  provider?: TtsProvider;
 }
 
 export interface TtsAudioResult {
   buffer: Buffer;
   contentType: 'audio/wav' | 'audio/mpeg';
   provider: TtsProvider;
+  voice: TtsVoiceId;
 }
 
-const TTS_PRESETS: Record<string, TtsPreset> = {
-  ahmet: {
-    id: 'ahmet',
-    voice: 'tr-TR-AhmetNeural',
-    rate: '+4%',
-    pitch: '+0Hz',
-    okur: { speed: 1.02, pause: 1.0, temperature: 0.95, seed: 42 },
-  },
-  emel: {
-    id: 'emel',
-    voice: 'tr-TR-EmelNeural',
-    rate: '+4%',
-    pitch: '+0Hz',
-    okur: { speed: 1.0, pause: 1.0, temperature: 0.95, seed: 108 },
-  },
-  dramatic_ahmet: {
-    id: 'dramatic_ahmet',
-    voice: 'tr-TR-AhmetNeural',
-    rate: '-6%',
-    pitch: '-6Hz',
-    okur: { speed: 0.92, pause: 1.25, temperature: 1.0, seed: 77 },
-  },
-  warm_emel: {
-    id: 'warm_emel',
-    voice: 'tr-TR-EmelNeural',
-    rate: '-2%',
-    pitch: '+1Hz',
-    okur: { speed: 0.96, pause: 1.08, temperature: 0.92, seed: 21 },
-  },
-  energetic_ahmet: {
-    id: 'energetic_ahmet',
-    voice: 'tr-TR-AhmetNeural',
-    rate: '+6%',
-    pitch: '+2Hz',
-    okur: { speed: 1.08, pause: 0.9, temperature: 1.02, seed: 13 },
-  },
-  energetic_emel: {
-    id: 'energetic_emel',
-    voice: 'tr-TR-EmelNeural',
-    rate: '+6%',
-    pitch: '+2Hz',
-    okur: { speed: 1.08, pause: 0.9, temperature: 1.02, seed: 99 },
-  },
-};
+interface ResolvedVoice {
+  piperVoice: TtsVoiceId;
+  edgeVoice: string;
+  speed: number;
+  edgeRate: string;
+  edgePitch: string;
+}
 
 const MAX_CACHE_ENTRIES = 200;
 const MAX_TEXT_LENGTH = 380;
@@ -74,8 +32,8 @@ const cache = new Map<string, TtsAudioResult>();
 const inflight = new Map<string, Promise<TtsAudioResult>>();
 
 export function getPreferredTtsProvider(): TtsProvider {
-  const raw = (process.env.TTS_PROVIDER || 'okur').trim().toLowerCase();
-  return raw === 'edge' ? 'edge' : 'okur';
+  const raw = (process.env.TTS_PROVIDER || 'piper').trim().toLowerCase();
+  return raw === 'edge' ? 'edge' : 'piper';
 }
 
 export function sanitizeSpeechText(text: string): string {
@@ -87,13 +45,34 @@ export function sanitizeSpeechText(text: string): string {
     .slice(0, MAX_TEXT_LENGTH);
 }
 
-function resolvePreset(voiceOrPreset?: string): TtsPreset {
+function clamp(n: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, n));
+}
+
+function resolveVoiceAndStyle(voiceOrPreset?: string, speedOverride?: number): ResolvedVoice {
   const key = String(voiceOrPreset || '').trim().toLowerCase();
-  if (key && Object.prototype.hasOwnProperty.call(TTS_PRESETS, key)) {
-    return TTS_PRESETS[key];
+  const isFemale = key === 'antalia' || key.includes('emel');
+  const piperVoice: TtsVoiceId = isFemale ? 'antalia' : 'cem';
+  const edgeVoice = isFemale ? 'tr-TR-EmelNeural' : 'tr-TR-AhmetNeural';
+
+  let defaultSpeed = 1.0;
+  let edgePitch = '+0Hz';
+  if (key === 'dramatic_ahmet') {
+    defaultSpeed = 0.94;
+    edgePitch = '-6Hz';
+  } else if (key === 'warm_emel') {
+    defaultSpeed = 0.98;
+    edgePitch = '+1Hz';
+  } else if (key.startsWith('energetic_')) {
+    defaultSpeed = 1.06;
+    edgePitch = '+2Hz';
   }
-  if (key.includes('emel')) return TTS_PRESETS.emel;
-  return TTS_PRESETS.ahmet;
+
+  const speed = Number.isFinite(speedOverride) ? clamp(Number(speedOverride), 0.75, 1.35) : defaultSpeed;
+  const pct = Math.round((speed - 1) * 100);
+  const edgeRate = `${pct >= 0 ? '+' : ''}${pct}%`;
+
+  return { piperVoice, edgeVoice, speed, edgeRate, edgePitch };
 }
 
 function setCached(key: string, result: TtsAudioResult): void {
@@ -106,16 +85,16 @@ function setCached(key: string, result: TtsAudioResult): void {
   cache.set(key, result);
 }
 
-async function synthesizeWithEdge(clean: string, preset: TtsPreset): Promise<TtsAudioResult> {
+async function synthesizeWithEdge(clean: string, resolved: ResolvedVoice): Promise<TtsAudioResult> {
   const tts = new MsEdgeTTS({
     connectionTimeoutMs: 10_000,
     synthesisTimeoutMs: 12_000,
   });
   try {
-    await tts.setMetadata(preset.voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    await tts.setMetadata(resolved.edgeVoice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
     const { audioStream } = tts.toStream(clean, {
-      rate: preset.rate,
-      pitch: preset.pitch,
+      rate: resolved.edgeRate,
+      pitch: resolved.edgePitch,
     });
 
     const chunks: Buffer[] = [];
@@ -130,21 +109,29 @@ async function synthesizeWithEdge(clean: string, preset: TtsPreset): Promise<Tts
       buffer: audioBuf,
       contentType: 'audio/mpeg',
       provider: 'edge',
+      voice: resolved.piperVoice,
     };
   } finally {
     tts.close();
   }
 }
 
-export async function synthesizeTurkishSpeech(rawText: string, voiceOrPreset?: string): Promise<TtsAudioResult> {
+export async function synthesizeTurkishSpeech(
+  rawText: string,
+  voiceOrOptions?: string | TtsSynthOptions,
+): Promise<TtsAudioResult> {
   const clean = sanitizeSpeechText(rawText);
   if (!clean) {
     throw new Error('Boş metin seslendirilemez.');
   }
 
-  const preset = resolvePreset(voiceOrPreset);
-  const preferred = getPreferredTtsProvider();
-  const cacheKey = `${preferred}|${preset.id}|${clean}`;
+  const opts: TtsSynthOptions =
+    typeof voiceOrOptions === 'string' ? { voice: voiceOrOptions } : voiceOrOptions || {};
+
+  const resolved = resolveVoiceAndStyle(opts.voice, opts.speed);
+  const preferred: TtsProvider =
+    opts.provider === 'edge' || opts.provider === 'piper' ? opts.provider : getPreferredTtsProvider();
+  const cacheKey = `${preferred}|${resolved.piperVoice}|${resolved.speed.toFixed(2)}|${clean}`;
 
   const hit = cache.get(cacheKey);
   if (hit) {
@@ -156,22 +143,29 @@ export async function synthesizeTurkishSpeech(rawText: string, voiceOrPreset?: s
   if (existing) return existing;
 
   const job = (async (): Promise<TtsAudioResult> => {
-    if (preferred === 'okur') {
+    if (preferred === 'piper') {
       try {
-        const res = await synthesizeWithOkur(clean, preset.okur);
+        const res = await synthesizeWithPiper(clean, {
+          voice: resolved.piperVoice,
+          speed: resolved.speed,
+        });
         const result: TtsAudioResult = {
           buffer: res.buffer,
           contentType: 'audio/wav',
-          provider: 'okur',
+          provider: 'piper',
+          voice: res.voice,
         };
         setCached(cacheKey, result);
         return result;
       } catch (err) {
-        console.warn('[tts] Okur-TTS başarısız oldu, msedge-tts yedeğine geçiliyor:', err instanceof Error ? err.message : String(err));
+        console.warn(
+          '[tts] Piper-TTS başarısız oldu, msedge-tts yedeğine geçiliyor:',
+          err instanceof Error ? err.message : String(err),
+        );
       }
     }
 
-    const fallback = await synthesizeWithEdge(clean, preset);
+    const fallback = await synthesizeWithEdge(clean, resolved);
     setCached(cacheKey, fallback);
     return fallback;
   })();
@@ -185,5 +179,5 @@ export async function synthesizeTurkishSpeech(rawText: string, voiceOrPreset?: s
 }
 
 export function shutdownTts(): void {
-  shutdownOkurTts();
+  shutdownPiperTts();
 }

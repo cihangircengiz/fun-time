@@ -37,6 +37,7 @@ export type GamePhase =
   | 'lobby'
   | 'door_vote'
   | 'power_play_pick'
+  | 'power_play_reveal'
   | 'question'
   | 'question_reveal'
   | 'challenge_intro'
@@ -44,6 +45,7 @@ export type GamePhase =
   | 'challenge_reveal'
   | 'pyramid_intro'
   | 'pyramid_power_play'
+  | 'pyramid_power_play_reveal'
   | 'pyramid_question'
   | 'pyramid_climb'
   | 'victory';

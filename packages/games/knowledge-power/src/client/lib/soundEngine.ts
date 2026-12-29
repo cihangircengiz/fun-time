@@ -1,3 +1,5 @@
+import { buildHubTtsUrl, getHubVoiceSettings } from '@fun-time/shared';
+
 type SfxKind =
   | 'doorSelect'
   | 'powerPlayThrow'
@@ -14,7 +16,11 @@ type SfxKind =
   | 'challengeMatch'
   | 'pyramidStep'
   | 'victory'
-  | 'tick';
+  | 'tick'
+  | 'drumroll'
+  | 'heartbeat'
+  | 'pileOnSiren'
+  | 'sabotageBoom';
 
 class KnowledgeSoundEngine {
   private ctx: AudioContext | null = null;
@@ -130,6 +136,36 @@ class KnowledgeSoundEngine {
       case 'tick':
         this.tone(860, 620, 0.04, 'sine', 0.05);
         break;
+      case 'drumroll': {
+        // 1.7s accelerating suspense timpani + snare roll
+        let delay = 0;
+        let step = 120;
+        let idx = 0;
+        while (delay < 1680) {
+          const d = delay;
+          const freq = idx % 2 === 0 ? 115 + d * 0.08 : 165 + d * 0.09;
+          const gain = Math.min(0.16, 0.05 + (d / 1700) * 0.11);
+          window.setTimeout(() => this.tone(freq, freq * 0.72, 0.065, 'triangle', gain), d);
+          delay += step;
+          step = Math.max(42, step * 0.88);
+          idx += 1;
+        }
+        window.setTimeout(() => this.tone(95, 52, 0.22, 'sawtooth', 0.18), 1700);
+        break;
+      }
+      case 'heartbeat':
+        this.tone(78, 42, 0.16, 'sine', 0.24);
+        window.setTimeout(() => this.tone(68, 38, 0.2, 'sine', 0.19), 190);
+        break;
+      case 'pileOnSiren':
+        this.tone(520, 880, 0.22, 'sawtooth', 0.13);
+        window.setTimeout(() => this.tone(880, 520, 0.22, 'sawtooth', 0.13), 210);
+        window.setTimeout(() => this.tone(520, 940, 0.26, 'sawtooth', 0.14), 420);
+        break;
+      case 'sabotageBoom':
+        this.tone(240, 52, 0.28, 'sawtooth', 0.18);
+        window.setTimeout(() => this.tone(620, 180, 0.18, 'triangle', 0.12), 40);
+        break;
     }
   }
 
@@ -142,9 +178,11 @@ class KnowledgeSoundEngine {
   }
 
   speak(text: string): void {
-    if (!this.voiceEnabled || !text.trim() || typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !text.trim()) return;
+    const vs = getHubVoiceSettings();
+    if (!vs.enabled || !this.voiceEnabled) return;
     this.stopSpeech();
-    const url = `/api/tts?preset=ahmet&text=${encodeURIComponent(text.slice(0, 220))}`;
+    const url = buildHubTtsUrl(text.slice(0, 220));
     const audio = new Audio(url);
     this.currentAudio = audio;
     this.duckListener?.(true);

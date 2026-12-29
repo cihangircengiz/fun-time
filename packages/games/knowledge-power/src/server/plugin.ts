@@ -191,7 +191,10 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
   }
 
   private afterPhaseTransition(rt: RoomRuntime): void {
-    if (rt.engine.powerPlayNotices.length > 0 && (rt.engine.phase === 'question' || rt.engine.phase === 'pyramid_question')) {
+    if (
+      rt.engine.powerPlayNotices.length > 0 &&
+      (rt.engine.phase === 'power_play_reveal' || rt.engine.phase === 'pyramid_power_play_reveal')
+    ) {
       this.nsp.to(rt.roomCode).emit(KP_S2C.POWER_PLAY_ANIM, rt.engine.powerPlayNotices);
     }
     this.broadcast(rt);

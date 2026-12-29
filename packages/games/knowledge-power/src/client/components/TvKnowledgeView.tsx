@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Bot,
+  Check,
   FastForward,
   Play,
   RotateCcw,
@@ -10,7 +11,12 @@ import {
   Trophy,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
+import {
+  getHubVoiceSettings,
+  subscribeHubVoiceSettings,
+} from '@fun-time/shared';
 import {
   MATCH_PRESETS,
   PACK_THEME_OPTIONS,
@@ -40,6 +46,7 @@ interface TvKnowledgeViewProps {
 
 const OPT_CLASSES = ['kp-opt-a', 'kp-opt-b', 'kp-opt-c', 'kp-opt-d'];
 const OPT_LETTERS = ['A', 'B', 'C', 'D'];
+const CONFETTI_COLORS = ['#34d399', '#fde047', '#f472b6', '#38bdf8', '#fb923c', '#a78bfa'];
 
 export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub }: TvKnowledgeViewProps) {
   const [snap, setSnap] = useState<KnowledgeSnapshot | null>(null);
@@ -47,13 +54,23 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
   const [hubDockSlot, setHubDockSlot] = useState<HTMLElement | null>(null);
   const [packOpen, setPackOpen] = useState(false);
   const [sfxMuted, setSfxMuted] = useState(() => knowledgeSound.isSfxMuted());
-  const [voiceOn, setVoiceOn] = useState(() => knowledgeSound.isVoiceEnabled());
   const [notice, setNotice] = useState<string | null>(null);
+  const [revealStage, setRevealStage] = useState<'suspense' | 'revealed'>('revealed');
+  const [revealBurstSeq, setRevealBurstSeq] = useState(0);
+  const [confettiSeed, setConfettiSeed] = useState(0);
   const socketRef = useRef<ReturnType<typeof initKnowledgeSocket> | null>(null);
   const prevPhaseRef = useRef<string | null>(null);
+  const revealTimerRef = useRef<number | null>(null);
+  const lastHeartbeatSecRef = useRef<number | null>(null);
+  const snapRef = useRef<KnowledgeSnapshot | null>(null);
+  snapRef.current = snap;
 
   useEffect(() => {
     setHubDockSlot(document.getElementById('ft-hub-dock-slot'));
+    knowledgeSound.setVoiceEnabled(getHubVoiceSettings().enabled);
+    return subscribeHubVoiceSettings((next) => {
+      knowledgeSound.setVoiceEnabled(next.enabled);
+    });
   }, []);
 
   const showNotice = (msg: string) => {
@@ -78,6 +95,7 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
     if (sock.connected) sock.emit(KP_C2S.REQUEST_SYNC);
 
     return () => {
+      if (revealTimerRef.current) window.clearTimeout(revealTimerRef.current);
       knowledgeSound.stopSpeech();
       knowledgeSound.setDuckListener(null);
       sock.off(KP_S2C.STATE, onState);
@@ -88,51 +106,101 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
     };
   }, [roomCode, hostPin, onDuckAudio]);
 
-  // Countdown tick
+  // Countdown tick + last-5-seconds heartbeat tension
   useEffect(() => {
     if (!snap?.phaseEndsAt) {
       setRemainingSec(null);
+      lastHeartbeatSecRef.current = null;
       return;
     }
     const offset = snap.serverNow - Date.now();
     const update = () => {
       const left = Math.max(0, Math.ceil(((snap.phaseEndsAt || 0) - (Date.now() + offset)) / 1000));
       setRemainingSec(left);
+      if (
+        (snap.phase === 'question' || snap.phase === 'pyramid_question') &&
+        left >= 1 &&
+        left <= 5 &&
+        lastHeartbeatSecRef.current !== left
+      ) {
+        lastHeartbeatSecRef.current = left;
+        knowledgeSound.play('heartbeat');
+      }
     };
     update();
-    const id = window.setInterval(update, 250);
+    const id = window.setInterval(update, 200);
     return () => window.clearInterval(id);
-  }, [snap?.phaseEndsAt, snap?.serverNow]);
+  }, [snap?.phaseEndsAt, snap?.serverNow, snap?.phase]);
 
-  // Announcer TTS & SFX on phase change
+  // Announcer TTS, Power Play chaos SFX & 2-stage drumroll answer reveal
   useEffect(() => {
     if (!snap) return;
     if (prevPhaseRef.current === snap.phase) return;
     prevPhaseRef.current = snap.phase;
-    knowledgeSound.setVoiceEnabled(voiceOn && snap.settings.voiceEnabled);
+    knowledgeSound.setVoiceEnabled(getHubVoiceSettings().enabled);
+
+    if (revealTimerRef.current) {
+      window.clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
 
     if (snap.phase === 'door_vote') {
       knowledgeSound.play('doorSelect');
       knowledgeSound.speak(snap.announcement || 'Kapı oylaması başladı!');
     } else if (snap.phase === 'power_play_pick' || snap.phase === 'pyramid_power_play') {
       knowledgeSound.speak('Power Play zamanı! Rakibini seç ve sabotajını fırlat!');
+    } else if (snap.phase === 'power_play_reveal' || snap.phase === 'pyramid_power_play_reveal') {
+      if (snap.pileOnTargetId) {
+        knowledgeSound.play('pileOnSiren');
+        const victim = snap.players.find((p) => p.playerId === snap.pileOnTargetId);
+        knowledgeSound.speak(`Hedef tahtası! Herkes ${victim?.name || 'lidere'} yüklendi!`);
+      } else {
+        snap.powerPlayNotices.slice(0, 4).forEach((_, idx) => {
+          window.setTimeout(() => knowledgeSound.play('sabotageBoom'), idx * 240);
+        });
+        const first = snap.powerPlayNotices[0];
+        if (first) {
+          const meta = POWER_PLAY_META[first.powerPlay];
+          knowledgeSound.speak(`${first.fromName}, ${first.targetName} oyuncusuna ${meta.name} attı!`);
+        }
+      }
     } else if ((snap.phase === 'question' || snap.phase === 'pyramid_question') && snap.currentQuestion) {
+      lastHeartbeatSecRef.current = null;
       knowledgeSound.speak(snap.currentQuestion.prompt);
-    } else if (snap.phase === 'question_reveal' && snap.currentQuestion) {
-      knowledgeSound.play('correct');
-      const correctTxt = snap.currentQuestion.options[snap.currentQuestion.correctIndex ?? 0];
-      knowledgeSound.speak(`Doğru cevap: ${correctTxt}. ${snap.currentQuestion.funFact || ''}`);
+    } else if (snap.phase === 'question_reveal' || snap.phase === 'pyramid_climb') {
+      // Stage A: 1.75s high-tension drumroll before revealing the answer!
+      setRevealStage('suspense');
+      knowledgeSound.play('drumroll');
+      revealTimerRef.current = window.setTimeout(() => {
+        revealTimerRef.current = null;
+        const latest = snapRef.current;
+        setRevealStage('revealed');
+        setRevealBurstSeq((s) => s + 1);
+        setConfettiSeed((s) => s + 1);
+        const anyoneCorrect = latest?.players.some(
+          (p) => p.revealedAnswerIndex === latest.currentQuestion?.correctIndex,
+        );
+        knowledgeSound.play(anyoneCorrect ? 'correct' : 'wrong');
+        if (latest?.phase === 'question_reveal' && latest.currentQuestion) {
+          const correctTxt = latest.currentQuestion.options[latest.currentQuestion.correctIndex ?? 0];
+          knowledgeSound.speak(`Doğru cevap: ${correctTxt}. ${latest.currentQuestion.funFact || ''}`);
+        } else if (latest?.phase === 'pyramid_climb' && latest.announcement) {
+          knowledgeSound.play('pyramidStep');
+          knowledgeSound.speak(latest.announcement);
+        }
+      }, 1750);
     } else if (snap.phase === 'pyramid_intro') {
       knowledgeSound.play('pyramidStep');
       knowledgeSound.speak('Büyük final! Bilgi Piramidi yükseliyor. Onuncu basamağa ilk ulaşan kazanır!');
-    } else if (snap.phase === 'pyramid_climb') {
-      knowledgeSound.play('pyramidStep');
-      if (snap.announcement) knowledgeSound.speak(snap.announcement);
     } else if (snap.phase === 'victory') {
+      setRevealStage('revealed');
+      setConfettiSeed((s) => s + 1);
       knowledgeSound.play('victory');
       if (snap.announcement) knowledgeSound.speak(snap.announcement);
+    } else {
+      setRevealStage('revealed');
     }
-  }, [snap, voiceOn]);
+  }, [snap]);
 
   const emit = (event: string, payload?: unknown) => {
     socketRef.current?.emit(event, payload ?? {}, (res: { ok?: boolean; error?: string }) => {
@@ -155,16 +223,25 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
     );
   }
 
+  const isQuestionActive = snap.phase === 'question' || snap.phase === 'pyramid_question';
+  const isRevealPhase = snap.phase === 'question_reveal' || snap.phase === 'pyramid_climb';
+  const isSuspense = isRevealPhase && revealStage === 'suspense';
+  const isRevealed = isRevealPhase && revealStage === 'revealed';
+  const isUrgent = isQuestionActive && remainingSec !== null && remainingSec <= 5 && remainingSec >= 1;
+  const isPowerShowdown = snap.phase === 'power_play_reveal' || snap.phase === 'pyramid_power_play_reveal';
+
   const phaseLabel =
     snap.phase === 'lobby'
       ? 'Lobi'
-      : snap.phase.startsWith('pyramid')
-        ? `Piramit ${snap.pyramidTurn}/${snap.maxPyramidTurns}`
-        : snap.phase.startsWith('challenge')
-          ? `Mini Oyun ${snap.challengeNumber}/${snap.totalChallenges}`
-          : snap.phase === 'victory'
-            ? 'Final!'
-            : `Tur ${snap.roundIndex}/${snap.totalQuizRounds}`;
+      : isPowerShowdown
+        ? 'Sabotaj Şovu!'
+        : snap.phase.startsWith('pyramid')
+          ? `Piramit ${snap.pyramidTurn}/${snap.maxPyramidTurns}`
+          : snap.phase.startsWith('challenge')
+            ? `Mini Oyun ${snap.challengeNumber}/${snap.totalChallenges}`
+            : snap.phase === 'victory'
+              ? 'Final!'
+              : `Tur ${snap.roundIndex}/${snap.totalQuizRounds}`;
 
   const dockContent = (
     <div className="flex items-center gap-1.5">
@@ -172,22 +249,14 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
         {phaseLabel}
       </span>
       {remainingSec !== null && (
-        <span className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-black whitespace-nowrap ${remainingSec <= 4 ? 'bg-rose-500 text-white' : 'bg-amber-400/25 text-amber-200'}`}>
-          ⏱ {remainingSec}s
+        <span
+          className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-black whitespace-nowrap transition-transform ${
+            isUrgent ? 'scale-110 bg-rose-500 text-white shadow-lg shadow-rose-500/50' : 'bg-amber-400/25 text-amber-200'
+          }`}
+        >
+          {isUrgent ? `🔥 ${remainingSec}s` : `⏱ ${remainingSec}s`}
         </span>
       )}
-      <button
-        type="button"
-        onClick={() => {
-          const next = !voiceOn;
-          setVoiceOn(next);
-          knowledgeSound.setVoiceEnabled(next);
-          updateSettings({ voiceEnabled: next });
-        }}
-        className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold whitespace-nowrap ${voiceOn ? 'bg-emerald-500/25 text-emerald-200' : 'bg-white/10 text-slate-300'}`}
-      >
-        🎙 {voiceOn ? 'Spiker Açık' : 'Spiker Kapalı'}
-      </button>
       <button
         type="button"
         onClick={() => {
@@ -227,7 +296,37 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
         players={snap.players}
         pyramidTraps={snap.pyramidTraps}
         powerPlayNotices={snap.powerPlayNotices}
+        pileOnTargetId={snap.pileOnTargetId}
+        revealBurstSeq={revealBurstSeq}
       />
+
+      {/* Last-5-seconds pulsing crimson heartbeat tension vignette */}
+      {isUrgent && (
+        <div
+          className="kp-tension-vignette pointer-events-none fixed inset-0 z-30"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Celebratory confetti sparks on reveal & victory */}
+      {(isRevealed || snap.phase === 'victory') && confettiSeed > 0 && (
+        <div key={confettiSeed} className="pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, i) => (
+            <span
+              key={i}
+              className="kp-confetti-piece absolute top-0 block rounded-sm"
+              style={{
+                left: `${(i * 4.3 + (confettiSeed % 5)) % 98}%`,
+                width: 8 + (i % 4) * 3,
+                height: 12 + (i % 3) * 4,
+                background: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+                animationDuration: `${1.8 + (i % 5) * 0.35}s`,
+                animationDelay: `${(i % 6) * 0.08}s`,
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {hubDockSlot && createPortal(dockContent, hubDockSlot)}
 
@@ -488,102 +587,281 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
           </div>
         )}
 
-        {/* ==================== QUESTION / PYRAMID QUESTION / REVEAL ==================== */}
-        {(snap.phase === 'question' ||
-          snap.phase === 'question_reveal' ||
-          snap.phase === 'pyramid_question' ||
-          snap.phase === 'pyramid_climb') &&
-          snap.currentQuestion && (
-            <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-between gap-4">
-              {/* Top announcement / pile-on */}
-              {snap.announcement && (
-                <div className={`mx-auto rounded-full border px-5 py-1.5 text-sm font-black shadow-xl ${snap.pileOnTargetId ? 'border-rose-400 bg-rose-950/90 text-rose-100' : 'border-amber-300/45 bg-slate-950/80 text-amber-200'}`}>
-                  {snap.announcement}
-                </div>
-              )}
+        {/* ==================== POWER PLAY CHAOS SHOWDOWN ("KİM KİME NE SALDIRDI!") ==================== */}
+        {isPowerShowdown && (
+          <div className="mx-auto my-auto w-full max-w-5xl space-y-5 text-center">
+            {snap.pileOnTargetId ? (
+              <div className="kp-siren-pulse mx-auto inline-flex items-center gap-3 rounded-3xl border-2 border-rose-400 bg-rose-950/90 px-7 py-3 text-2xl font-black text-amber-200 shadow-2xl sm:text-3xl">
+                🚨 HEDEF TAHTASI! HERKES{' '}
+                <span className="text-white underline decoration-amber-300">
+                  {snap.players.find((p) => p.playerId === snap.pileOnTargetId)?.name?.toUpperCase()}
+                </span>
+                ’E YÜKLENDİ!
+              </div>
+            ) : (
+              <h2 className="kp-clash-slam text-4xl font-black text-amber-200 drop-shadow">
+                💥 SABOTAJ FIRTINASI!
+              </h2>
+            )}
 
-              {/* Question Card */}
-              <div className={`kp-glass kp-gold-rim rounded-3xl p-6 text-center ${snap.phase.startsWith('pyramid') ? 'mt-auto bg-slate-950/78' : ''}`}>
-                <div className="mb-2 text-xs font-black uppercase tracking-widest text-amber-300">
-                  {snap.currentQuestion.categoryEmoji} {snap.currentQuestion.categoryLabel}
-                </div>
-                <h2 className="text-2xl font-black leading-snug text-white sm:text-4xl">
-                  {snap.currentQuestion.prompt}
-                </h2>
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+              {snap.powerPlayNotices.map((n, idx) => {
+                const attacker = snap.players.find((p) => p.playerId === n.fromPlayerId);
+                const victim = snap.players.find((p) => p.playerId === n.targetPlayerId);
+                const meta = POWER_PLAY_META[n.powerPlay];
+                return (
+                  <div
+                    key={n.id}
+                    className={`kp-glass kp-clash-slam flex items-center justify-between gap-3 rounded-3xl border-2 px-5 py-4 shadow-2xl ${
+                      n.isPileOn ? 'border-rose-400 bg-rose-950/55' : 'bg-slate-950/75'
+                    }`}
+                    style={{
+                      borderColor: n.isPileOn ? '#fb7185' : meta.color,
+                      animationDelay: `${idx * 220}ms`,
+                      boxShadow: `0 0 32px ${meta.glow}`,
+                    }}
+                  >
+                    {/* Attacker */}
+                    <div className="flex w-28 shrink-0 flex-col items-center">
+                      {attacker && (
+                        <PlayerPortrait
+                          avatar={attacker.avatar}
+                          selfieDataUrl={attacker.selfieDataUrl}
+                          selfieProp={attacker.selfieProp}
+                          size={58}
+                        />
+                      )}
+                      <span className="mt-1.5 w-full truncate text-xs font-black text-white">{n.fromName}</span>
+                      <span className="text-[10px] font-bold text-slate-300">Saldıran</span>
+                    </div>
 
-                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {snap.currentQuestion.options.map((opt, idx) => {
-                    const isReveal = snap.phase === 'question_reveal' || snap.phase === 'pyramid_climb';
-                    const isCorrect = isReveal && snap.currentQuestion?.correctIndex === idx;
-                    const voters = isReveal
-                      ? snap.players.filter((p) => p.revealedAnswerIndex === idx)
-                      : [];
-                    return (
+                    {/* Flying Beam & Power Play Stamp */}
+                    <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
                       <div
-                        key={idx}
-                        className={`relative flex items-center justify-between rounded-2xl px-5 py-4 text-left shadow-xl transition ${OPT_CLASSES[idx]} ${
-                          isReveal ? (isCorrect ? 'ring-4 ring-yellow-300 scale-[1.02]' : 'opacity-40 grayscale-[50%]') : ''
-                        }`}
+                        className="rounded-full px-3.5 py-1 text-xs font-black text-slate-950 shadow-lg sm:text-sm"
+                        style={{ background: meta.color }}
                       >
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/30 text-lg font-black text-white">
-                            {OPT_LETTERS[idx]}
-                          </span>
-                          <span className="text-lg font-black text-white sm:text-xl">{opt}</span>
+                        {meta.emoji} {meta.name.toUpperCase()}!
+                      </div>
+                      <div
+                        className="kp-beam-track h-2.5 w-full rounded-full"
+                        style={{
+                          backgroundImage: `linear-gradient(90deg, transparent, ${meta.color}, #ffffff, ${meta.color}, transparent)`,
+                        }}
+                      />
+                      {n.appliedEffects.length > 1 && (
+                        <div className="flex flex-wrap justify-center gap-1">
+                          {n.appliedEffects.map((eff) => (
+                            <span
+                              key={eff}
+                              className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-black text-amber-200"
+                            >
+                              {POWER_PLAY_META[eff].emoji} {POWER_PLAY_META[eff].name}
+                            </span>
+                          ))}
                         </div>
-                        {isReveal && (
+                      )}
+                    </div>
+
+                    {/* Victim */}
+                    <div className="kp-impact-hit flex w-28 shrink-0 flex-col items-center" style={{ animationDelay: `${idx * 220 + 260}ms` }}>
+                      <div className="rounded-2xl p-0.5 ring-4 ring-rose-500/80">
+                        {victim && (
+                          <PlayerPortrait
+                            avatar={victim.avatar}
+                            selfieDataUrl={victim.selfieDataUrl}
+                            selfieProp={victim.selfieProp}
+                            size={58}
+                          />
+                        )}
+                      </div>
+                      <span className="mt-1.5 w-full truncate text-xs font-black text-rose-200">{n.targetName}</span>
+                      <span className="text-[10px] font-black text-rose-400">
+                        {n.isPileOn ? '🎯 HEDEF!' : 'Kurban'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== QUESTION / PYRAMID QUESTION / 2-STAGE REVEAL ==================== */}
+        {(isQuestionActive || isRevealPhase) && snap.currentQuestion && (
+          <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-between gap-4">
+            {/* Active chaos ticker strip during question */}
+            {isQuestionActive && snap.powerPlayNotices.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-2">
+                {snap.powerPlayNotices.map((n) => (
+                  <span
+                    key={n.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 text-[11px] font-black text-slate-100 shadow-lg"
+                  >
+                    <span className="text-amber-300">{n.fromName}</span>
+                    <span>→ {POWER_PLAY_META[n.powerPlay].emoji} →</span>
+                    <span className="text-rose-300">{n.targetName}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Top banner: Suspense vs Revealed */}
+            {isSuspense && (
+              <div className="kp-siren-pulse mx-auto rounded-full border-2 border-amber-300 bg-slate-950/90 px-6 py-2 text-base font-black text-amber-200 shadow-2xl">
+                🥁 CEVAPLAR KİLİTLENDİ — DOĞRU CEVAP AÇIKLANIYOR...
+              </div>
+            )}
+            {isRevealed && snap.announcement && (
+              <div className="kp-clash-slam mx-auto rounded-full border-2 border-emerald-400 bg-emerald-950/90 px-6 py-2 text-base font-black text-emerald-100 shadow-2xl">
+                {snap.announcement}
+              </div>
+            )}
+            {isUrgent && (
+              <div className="kp-siren-pulse mx-auto rounded-full border-2 border-rose-400 bg-rose-950/90 px-6 py-1.5 text-lg font-black text-white shadow-2xl">
+                🔥 SON {remainingSec} SANİYE!
+              </div>
+            )}
+
+            {/* Question Card */}
+            <div className={`kp-glass kp-gold-rim rounded-3xl p-6 text-center ${snap.phase.startsWith('pyramid') ? 'mt-auto bg-slate-950/80' : ''}`}>
+              <div className="mb-2 text-xs font-black uppercase tracking-widest text-amber-300">
+                {snap.currentQuestion.categoryEmoji} {snap.currentQuestion.categoryLabel}
+              </div>
+              <h2 className="text-2xl font-black leading-snug text-white sm:text-4xl">
+                {snap.currentQuestion.prompt}
+              </h2>
+
+              <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {snap.currentQuestion.options.map((opt, idx) => {
+                  const isCorrect = isRevealed && snap.currentQuestion?.correctIndex === idx;
+                  const isWrongRevealed = isRevealed && snap.currentQuestion?.correctIndex !== idx;
+                  const voters = isRevealPhase
+                    ? snap.players.filter((p) => p.revealedAnswerIndex === idx)
+                    : [];
+
+                  return (
+                    <div
+                      key={idx}
+                      className={`relative flex min-h-[82px] items-center justify-between gap-2 rounded-2xl px-5 py-4 text-left shadow-xl transition-all duration-300 ${
+                        isCorrect
+                          ? 'kp-correct-pop border-4 border-yellow-300 bg-gradient-to-r from-emerald-500 via-green-400 to-emerald-600'
+                          : isWrongRevealed
+                            ? 'border-2 border-rose-500/35 bg-slate-950/75 opacity-35 grayscale-[70%]'
+                            : isSuspense
+                              ? `${OPT_CLASSES[idx]} kp-suspense-sweep`
+                              : OPT_CLASSES[idx]
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg font-black ${
+                            isCorrect ? 'bg-slate-950 text-emerald-300' : 'bg-black/30 text-white'
+                          }`}
+                        >
+                          {isCorrect ? <Check className="h-6 w-6 stroke-[3.5]" /> : isWrongRevealed ? <X className="h-5 w-5 text-rose-400" /> : OPT_LETTERS[idx]}
+                        </span>
+                        <span className={`text-lg font-black sm:text-xl ${isCorrect ? 'text-slate-950' : 'text-white'}`}>
+                          {opt}
+                        </span>
+                      </div>
+
+                      <div className="flex shrink-0 flex-col items-end gap-1.5">
+                        {isCorrect && (
+                          <span className="rounded-full bg-slate-950/90 px-3 py-0.5 text-[11px] font-black text-emerald-300 shadow">
+                            ✅ DOĞRU CEVAP!
+                          </span>
+                        )}
+                        {isWrongRevealed && (
+                          <span className="rounded-full bg-rose-950/90 px-2.5 py-0.5 text-[10px] font-black text-rose-300">
+                            ✗ YANLIŞ
+                          </span>
+                        )}
+                        {voters.length > 0 && (
                           <div className="flex -space-x-2">
                             {voters.slice(0, 5).map((v) => (
-                              <PlayerPortrait key={v.playerId} avatar={v.avatar} selfieDataUrl={v.selfieDataUrl} selfieProp={v.selfieProp} size={30} />
+                              <div
+                                key={v.playerId}
+                                className={`relative rounded-full ${isCorrect ? 'ring-2 ring-yellow-200' : isWrongRevealed ? 'opacity-70 grayscale' : 'ring-2 ring-white'}`}
+                              >
+                                <PlayerPortrait avatar={v.avatar} selfieDataUrl={v.selfieDataUrl} selfieProp={v.selfieProp} size={32} />
+                                {isWrongRevealed && (
+                                  <span className="absolute -bottom-1 -right-1 rounded-full bg-rose-600 px-1 text-[8px] font-black text-white">✗</span>
+                                )}
+                              </div>
                             ))}
                           </div>
                         )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {(snap.phase === 'question_reveal' || snap.phase === 'pyramid_climb') && snap.currentQuestion.funFact && (
-                  <div className="mt-4 rounded-2xl border border-emerald-400/35 bg-emerald-950/55 px-4 py-2.5 text-sm font-bold text-emerald-100">
-                    💡 {snap.currentQuestion.funFact}
-                  </div>
-                )}
-              </div>
-
-              {/* Live Player Status Strip */}
-              <div className="flex flex-wrap justify-center gap-2.5">
-                {snap.players.map((p) => {
-                  const activeSab = p.incomingPowerPlays[0];
-                  const sabMeta = activeSab && !p.sabotageCleared ? POWER_PLAY_META[activeSab.type] : null;
-                  return (
-                    <div
-                      key={p.playerId}
-                      className={`kp-glass flex items-center gap-2.5 rounded-2xl px-3 py-2 ${
-                        p.playerId === snap.fastestPlayerId ? 'ring-2 ring-amber-300' : ''
-                      }`}
-                    >
-                      <PlayerPortrait avatar={p.avatar} selfieDataUrl={p.selfieDataUrl} selfieProp={p.selfieProp} size={38} />
-                      <div className="text-left leading-tight">
-                        <div className="text-xs font-black text-white">{p.name}</div>
-                        <div className="text-[11px] font-bold text-amber-300">
-                          {snap.phase.startsWith('pyramid')
-                            ? `Adım ${p.pyramidStep}/${PYRAMID_APEX_STEP}${p.lastStepDelta > 0 && snap.phase === 'pyramid_climb' ? ` (+${p.lastStepDelta})` : ''}`
-                            : `${p.score} p${p.lastScoreDelta > 0 && snap.phase === 'question_reveal' ? ` (+${p.lastScoreDelta})` : ''}`}
-                        </div>
-                        <div className="text-[10px] font-bold text-sky-200">
-                          {p.hasAnswered
-                            ? `✅ ${((p.currentAnswerMs || 0) / 1000).toFixed(1)}s`
-                            : sabMeta
-                              ? `${sabMeta.emoji} ${sabMeta.name}...`
-                              : '🤔 Düşünüyor'}
-                        </div>
                       </div>
                     </div>
                   );
                 })}
               </div>
+
+              {isRevealed && snap.currentQuestion.funFact && (
+                <div className="kp-clash-slam mt-4 rounded-2xl border border-emerald-400/45 bg-emerald-950/65 px-4 py-2.5 text-sm font-bold text-emerald-100">
+                  💡 {snap.currentQuestion.funFact}
+                </div>
+              )}
             </div>
-          )}
+
+            {/* Live Player Status Strip with Sabotage & Floating Score Delta */}
+            <div className="flex flex-wrap justify-center gap-2.5">
+              {snap.players.map((p) => {
+                const activeSab = p.incomingPowerPlays[0];
+                const sabMeta = activeSab && !p.sabotageCleared ? POWER_PLAY_META[activeSab.type] : null;
+                const wonThis = isRevealed && p.revealedAnswerIndex === snap.currentQuestion?.correctIndex;
+                const lostThis = isRevealed && p.revealedAnswerIndex !== snap.currentQuestion?.correctIndex;
+                return (
+                  <div
+                    key={p.playerId}
+                    className={`kp-glass relative flex items-center gap-2.5 rounded-2xl border px-3 py-2 transition-all ${
+                      wonThis
+                        ? 'scale-105 border-emerald-400 bg-emerald-950/65 ring-2 ring-emerald-300'
+                        : lostThis
+                          ? 'border-rose-500/45 opacity-75'
+                          : sabMeta
+                            ? 'border-rose-400/60 bg-rose-950/35'
+                            : 'border-white/15'
+                    }`}
+                  >
+                    {/* Floating score / step popup on reveal */}
+                    {isRevealed && (p.lastScoreDelta > 0 || p.lastStepDelta > 0) && (
+                      <span className="kp-score-float pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-slate-950 shadow-xl">
+                        {snap.phase === 'pyramid_climb' ? `🚀 +${p.lastStepDelta} BASAMAK!` : `+${p.lastScoreDelta}p!`}
+                      </span>
+                    )}
+
+                    <PlayerPortrait avatar={p.avatar} selfieDataUrl={p.selfieDataUrl} selfieProp={p.selfieProp} size={40} />
+                    <div className="text-left leading-tight">
+                      <div className="text-xs font-black text-white">{p.name}</div>
+                      <div className="text-[11px] font-bold text-amber-300">
+                        {snap.phase.startsWith('pyramid')
+                          ? `Adım ${p.pyramidStep}/${PYRAMID_APEX_STEP}`
+                          : `${p.score} p`}
+                        {p.playerId === snap.fastestPlayerId && isRevealed && ' · ⚡ HIZLI'}
+                        {p.streak >= 2 && isRevealed && ` · 🔥x${p.streak}`}
+                      </div>
+                      <div className="text-[10px] font-bold text-sky-200">
+                        {wonThis
+                          ? '✅ Doğru!'
+                          : lostThis
+                            ? '❌ Yanlış'
+                            : p.hasAnswered
+                              ? `🔒 ${((p.currentAnswerMs || 0) / 1000).toFixed(1)}s`
+                              : sabMeta
+                                ? `${sabMeta.emoji} ${activeSab.fromName} ${sabMeta.name}`
+                                : activeSab && p.sabotageCleared
+                                  ? '💥 Sabotajı kırdı!'
+                                  : '🤔 Düşünüyor'}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* ==================== CHALLENGE INTRO / PLAY / REVEAL ==================== */}
         {snap.phase.startsWith('challenge') && (

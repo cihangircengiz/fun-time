@@ -1,15 +1,17 @@
-import { Award, Camera, Home, Radio, Snowflake, Trophy } from 'lucide-react';
-import { GAME_BY_ID, type GameId } from '@fun-time/shared';
+import { Award, Camera, Home, Mic, MicOff, Radio, Snowflake, Trophy } from 'lucide-react';
+import { GAME_BY_ID, type GameId, type HubVoiceSettings } from '@fun-time/shared';
 import type { RadioState } from '../platform/radioManager.ts';
 
 interface HubDockProps {
   roomCode: string;
   activeGame?: GameId | null;
   radio: RadioState;
+  voiceSettings: HubVoiceSettings;
   newYearMode: boolean;
   photoCount: number;
   onReturnToLobby: () => void;
   onOpenRadio: () => void;
+  onOpenVoice: () => void;
   onToggleNewYear: () => void;
   onOpenPhotos: () => void;
   onOpenLeaderboard: () => void;
@@ -20,10 +22,12 @@ export function HubDock({
   roomCode,
   activeGame,
   radio,
+  voiceSettings,
   newYearMode,
   photoCount,
   onReturnToLobby,
   onOpenRadio,
+  onOpenVoice,
   onToggleNewYear,
   onOpenPhotos,
   onOpenLeaderboard,
@@ -81,6 +85,21 @@ export function HubDock({
         >
           <Radio className="h-3.5 w-3.5" />
           <span className="hidden lg:inline">{radio.playing ? radio.station.name : 'Radyo'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenVoice}
+          title="Seslendirme Ayarları (Tüm Oyunlar)"
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold transition whitespace-nowrap ${
+            voiceSettings.enabled
+              ? 'bg-emerald-500/25 text-emerald-100 hover:bg-emerald-500/35'
+              : 'bg-white/10 text-slate-400 hover:bg-white/20'
+          }`}
+        >
+          {voiceSettings.enabled ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
+          <span className="hidden lg:inline">
+            {voiceSettings.enabled ? (voiceSettings.voiceId === 'antalia' ? 'Antalia' : 'Cem') : 'Ses Kapalı'}
+          </span>
         </button>
         <button
           type="button"

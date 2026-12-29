@@ -234,12 +234,14 @@ export const DOOR_CATEGORIES: DoorCategoryMeta[] = [
 export const PHASE_DURATIONS_MS = {
   door_vote: 12_000,
   power_play_pick: 9_000,
-  question_reveal: 6_500,
+  power_play_reveal: 5_200,
+  question_reveal: 8_200,
   challenge_intro: 4_500,
   challenge_play: 30_000,
   challenge_reveal: 6_500,
   pyramid_intro: 5_500,
   pyramid_power_play: 7_500,
+  pyramid_power_play_reveal: 4_400,
   pyramid_question: 14_000,
-  pyramid_climb: 5_000,
+  pyramid_climb: 6_800,
 } as const;

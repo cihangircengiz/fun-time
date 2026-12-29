@@ -33,9 +33,13 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
   const [remoteBarOpen, setRemoteBarOpen] = useState(false);
   const [pickedPowerPlay, setPickedPowerPlay] = useState<PowerPlayId | null>(null);
   const [lockedAnswer, setLockedAnswer] = useState<number | null>(null);
+  const [revealStage, setRevealStage] = useState<'suspense' | 'revealed'>('revealed');
   const [toast, setToast] = useState<string | null>(null);
   const socketRef = useRef<ReturnType<typeof initKnowledgeSocket> | null>(null);
   const lastPhaseRef = useRef<string | null>(null);
+  const revealTimerRef = useRef<number | null>(null);
+  const snapRef = useRef<KnowledgeSnapshot | null>(null);
+  snapRef.current = snap;
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -50,8 +54,40 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
       setSnap(next);
       if (lastPhaseRef.current !== next.phase) {
         lastPhaseRef.current = next.phase;
-        setPickedPowerPlay(null);
-        setLockedAnswer(null);
+        if (revealTimerRef.current) {
+          window.clearTimeout(revealTimerRef.current);
+          revealTimerRef.current = null;
+        }
+        if (next.phase === 'power_play_pick' || next.phase === 'pyramid_power_play') {
+          setPickedPowerPlay(null);
+        }
+        if (next.phase === 'question' || next.phase === 'pyramid_question' || next.phase === 'door_vote') {
+          setLockedAnswer(null);
+        }
+        if (next.phase === 'power_play_reveal' || next.phase === 'pyramid_power_play_reveal') {
+          const meNow = next.players.find((p) => p.playerId === playerId);
+          if (meNow && meNow.incomingPowerPlays.length > 0) {
+            navigator.vibrate?.([100, 50, 120]);
+          }
+        }
+        if (next.phase === 'question_reveal' || next.phase === 'pyramid_climb') {
+          setRevealStage('suspense');
+          revealTimerRef.current = window.setTimeout(() => {
+            revealTimerRef.current = null;
+            setRevealStage('revealed');
+            const latest = snapRef.current;
+            const meNow = latest?.players.find((p) => p.playerId === playerId);
+            if (meNow && latest?.currentQuestion?.correctIndex !== undefined) {
+              if (meNow.revealedAnswerIndex === latest.currentQuestion.correctIndex) {
+                navigator.vibrate?.([50, 30, 80]);
+              } else {
+                navigator.vibrate?.(180);
+              }
+            }
+          }, 1750);
+        } else {
+          setRevealStage('revealed');
+        }
       }
     };
     const onError = (p: { message?: string }) => {
@@ -63,6 +99,7 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
     if (sock.connected) sock.emit(KP_C2S.REQUEST_SYNC);
 
     return () => {
+      if (revealTimerRef.current) window.clearTimeout(revealTimerRef.current);
       sock.off(KP_S2C.STATE, onState);
       sock.off(KP_S2C.ERROR, onError);
       disposeKnowledgeSocket();
@@ -98,6 +135,11 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
   const me = snap.players.find((p) => p.playerId === playerId) || null;
   const rivals = snap.players.filter((p) => p.playerId !== playerId);
   const canRemote = Boolean(isRemoteHost || hostPin);
+  const isPowerShowdown = snap.phase === 'power_play_reveal' || snap.phase === 'pyramid_power_play_reveal';
+  const myAttacks = snap.powerPlayNotices.filter((n) => n.fromPlayerId === playerId);
+  const isRevealPhase = snap.phase === 'question_reveal' || snap.phase === 'pyramid_climb';
+  const correctIdx = snap.currentQuestion?.correctIndex;
+  const didIWin = isRevealPhase && me && correctIdx !== undefined && me.revealedAnswerIndex === correctIdx;
 
   return (
     <div className="ft-scope-knowledge fixed inset-0 flex flex-col overflow-auto pb-24">
@@ -284,6 +326,51 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
           </div>
         )}
 
+        {/* ---- POWER PLAY SHOWDOWN ALERT (PHONE) ---- */}
+        {isPowerShowdown && me && (
+          <div className="space-y-3 text-center">
+            {me.incomingPowerPlays.length > 0 ? (
+              <div className="kp-siren-pulse kp-clash-slam space-y-3 rounded-3xl border-2 border-rose-400 bg-rose-950/85 p-6 shadow-2xl">
+                <div className="text-5xl">😱</div>
+                <div className="text-2xl font-black text-amber-200">
+                  {snap.pileOnTargetId === playerId ? '🎯 HEDEF TAHTASI OLDUN!' : 'SALDIRI ALTINDASIN!'}
+                </div>
+                <div className="space-y-2">
+                  {me.incomingPowerPlays.map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex items-center justify-center gap-2 rounded-2xl bg-slate-950/75 px-4 py-2.5 text-sm font-black text-white"
+                    >
+                      <span className="text-2xl">{POWER_PLAY_META[s.type].emoji}</span>
+                      <span>
+                        <span className="text-rose-300">{s.fromName}</span> sana{' '}
+                        <span style={{ color: POWER_PLAY_META[s.type].color }}>{POWER_PLAY_META[s.type].name}</span> attı!
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="text-xs font-bold text-amber-100">Birazdan soru ekranında temizlemeye hazırlan!</div>
+              </div>
+            ) : (
+              <div className="kp-glass kp-clash-slam space-y-3 rounded-3xl border-2 border-emerald-400/70 bg-emerald-950/50 p-6">
+                <div className="text-5xl">😎</div>
+                <div className="text-2xl font-black text-emerald-200">GÜVENDESİN!</div>
+                <div className="text-xs font-bold text-slate-200">Kimse seni hedef almadı — rahat rahat cevapla!</div>
+              </div>
+            )}
+
+            {myAttacks.length > 0 && (
+              <div className="kp-glass rounded-2xl p-3 text-xs font-black text-amber-200">
+                {myAttacks.map((a) => (
+                  <div key={a.id}>
+                    🚀 {a.targetName} hedefine {POWER_PLAY_META[a.powerPlay].emoji} {POWER_PLAY_META[a.powerPlay].name} fırlattın!
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* ---- QUESTION / PYRAMID QUESTION ---- */}
         {(snap.phase === 'question' || snap.phase === 'pyramid_question') && snap.currentQuestion && me && (
           <div className="space-y-3">
@@ -296,8 +383,10 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
 
             {me.hasAnswered || lockedAnswer !== null ? (
               <div className="kp-glass kp-gold-rim rounded-3xl p-8 text-center">
-                <div className="text-4xl">✅</div>
-                <div className="mt-2 text-lg font-black text-emerald-300">Cevabın Kilitlendi!</div>
+                <div className="text-4xl">🔒</div>
+                <div className="mt-2 text-lg font-black text-amber-200">
+                  {lockedAnswer !== null ? `${OPT_LETTERS[lockedAnswer]} Şıkkı Kilitlendi!` : 'Cevabın Kilitlendi!'}
+                </div>
                 <div className="mt-1 text-xs font-bold text-slate-300">Sonuçlar TV ekranında açıklanıyor...</div>
               </div>
             ) : (
@@ -357,26 +446,60 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
           />
         )}
 
-        {/* ---- REVEAL / CLIMB / INTRO ---- */}
-        {(snap.phase === 'question_reveal' || snap.phase === 'challenge_reveal' || snap.phase === 'pyramid_climb' || snap.phase === 'pyramid_intro') && me && (
-          <div className="kp-glass kp-gold-rim rounded-3xl p-7 text-center space-y-2">
-            <div className="text-5xl">
-              {snap.phase === 'pyramid_intro'
-                ? '🏔️'
-                : me.lastScoreDelta > 0 || me.lastStepDelta > 0
-                  ? '🎉'
-                  : '😅'}
+        {/* ---- SYNCED 2-STAGE QUESTION / PYRAMID REVEAL ---- */}
+        {isRevealPhase && me && (
+          revealStage === 'suspense' ? (
+            <div className="kp-glass kp-siren-pulse rounded-3xl border-2 border-amber-300 p-8 text-center space-y-3">
+              <div className="text-5xl">🥁</div>
+              <div className="text-xl font-black text-amber-200">Doğru cevap açıklanıyor...</div>
+              {lockedAnswer !== null && (
+                <div className="inline-block rounded-full bg-white/10 px-4 py-1 text-xs font-black text-white">
+                  Seçimin: {OPT_LETTERS[lockedAnswer]}
+                </div>
+              )}
             </div>
+          ) : didIWin ? (
+            <div className="kp-correct-pop rounded-3xl border-4 border-yellow-300 bg-gradient-to-br from-emerald-500 to-green-700 p-7 text-center space-y-2 shadow-2xl">
+              <div className="text-6xl">🎉</div>
+              <div className="text-3xl font-black text-slate-950">DOĞRU BİLDİN!</div>
+              <div className="text-xl font-black text-white">
+                {snap.phase === 'pyramid_climb'
+                  ? `🚀 +${me.lastStepDelta} Basamak Tırmandın!`
+                  : `+${me.lastScoreDelta} Puan!`}
+              </div>
+              {snap.fastestPlayerId === playerId && (
+                <div className="inline-block rounded-full bg-slate-950/80 px-3 py-1 text-xs font-black text-amber-300">
+                  ⚡ En hızlı cevap senindi!
+                </div>
+              )}
+              {me.incomingPowerPlays.length > 0 && (
+                <div className="inline-block rounded-full bg-slate-950/80 px-3 py-1 text-xs font-black text-emerald-300">
+                  🛡️ Sabotaja rağmen bildin!
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="kp-clash-slam rounded-3xl border-2 border-rose-400 bg-gradient-to-br from-rose-900/95 to-slate-950 p-7 text-center space-y-3 shadow-2xl">
+              <div className="text-5xl">💥</div>
+              <div className="text-2xl font-black text-rose-200">YANLIŞ CEVAP!</div>
+              {snap.currentQuestion && correctIdx !== undefined && (
+                <div className="rounded-2xl border border-emerald-400/55 bg-emerald-950/80 px-4 py-3 text-sm font-black text-emerald-200">
+                  ✅ Doğru cevap: {OPT_LETTERS[correctIdx]} — {snap.currentQuestion.options[correctIdx]}
+                </div>
+              )}
+              <div className="text-xs font-bold text-slate-300">Pes etme, bir sonraki turda telafi edebilirsin!</div>
+            </div>
+          )
+        )}
+
+        {/* ---- CHALLENGE REVEAL / PYRAMID INTRO ---- */}
+        {(snap.phase === 'challenge_reveal' || snap.phase === 'pyramid_intro') && me && (
+          <div className="kp-glass kp-gold-rim rounded-3xl p-7 text-center space-y-2">
+            <div className="text-5xl">{snap.phase === 'pyramid_intro' ? '🏔️' : '🎉'}</div>
             <div className="text-2xl font-black text-white">
               {snap.phase === 'pyramid_intro'
                 ? `Başlangıç: Adım ${me.pyramidStep}/${PYRAMID_APEX_STEP}`
-                : snap.phase === 'pyramid_climb'
-                  ? me.lastStepDelta > 0
-                    ? `+${me.lastStepDelta} Basamak Tırmandın!`
-                    : 'Bu soruda yerinde kaldın!'
-                  : me.lastScoreDelta > 0
-                    ? `+${me.lastScoreDelta} Puan!`
-                    : 'Bir sonraki soruda yakalarsın!'}
+                : `+${me.lastScoreDelta} Puan!`}
             </div>
             <div className="text-sm font-bold text-amber-300">TV ekranını takip et!</div>
           </div>

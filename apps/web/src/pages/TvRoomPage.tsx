@@ -8,6 +8,8 @@ import {
   EyeOff,
   Home,
   Maximize2,
+  Mic,
+  MicOff,
   Play,
   QrCode,
   Radio,
@@ -23,12 +25,15 @@ import {
   GAME_CATALOG,
   HUB_C2S,
   HUB_S2C,
+  getHubVoiceSettings,
+  subscribeHubVoiceSettings,
   type GameId,
   type HubAck,
   type HubNetworkInfo,
   type HubRadioState,
   type HubReactionEvent,
   type HubRoomSnapshot,
+  type HubVoiceSettings,
   type PartyPhoto,
 } from '@fun-time/shared';
 import { AvatarBadge, HirsizvarTvView } from '@fun-time/game-hirsizvar/client';
@@ -46,6 +51,7 @@ import { PhotoAlbumModal } from '../components/PhotoAlbumModal.tsx';
 import { PhotoWallOverlay } from '../components/PhotoWallOverlay.tsx';
 import { RadioModal } from '../components/RadioModal.tsx';
 import { ThreeReactionStage } from '../components/ThreeReactionStage.tsx';
+import { VoiceSettingsModal } from '../components/VoiceSettingsModal.tsx';
 import { audioBus } from '../platform/audioBus.ts';
 import { getHubSocket, loadTvSession, saveTvSession } from '../platform/hubSocket.ts';
 import { radioManager, type RadioState } from '../platform/radioManager.ts';
@@ -82,6 +88,8 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
   const [showPin, setShowPin] = useState(false);
   const [qrExpanded, setQrExpanded] = useState(false);
   const [radioOpen, setRadioOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceSettings, setVoiceSettings] = useState<HubVoiceSettings>(() => getHubVoiceSettings());
   const [photosOpen, setPhotosOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [reactions, setReactions] = useState<HubReactionEvent[]>([]);
@@ -108,6 +116,7 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
   }, []);
 
   useEffect(() => radioManager.subscribe(setRadio), []);
+  useEffect(() => subscribeHubVoiceSettings(setVoiceSettings), []);
 
   useEffect(() => {
     if (!qrExpanded) return;
@@ -323,10 +332,12 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
             roomCode={room.roomCode}
             activeGame={room.activeGame}
             radio={radio}
+            voiceSettings={voiceSettings}
             newYearMode={room.newYearMode}
             photoCount={room.photoCount}
             onReturnToLobby={() => emitAck(HUB_C2S.RETURN_TO_LOBBY)}
             onOpenRadio={() => setRadioOpen(true)}
+            onOpenVoice={() => setVoiceOpen(true)}
             onToggleNewYear={() => emitAck(HUB_C2S.TOGGLE_NEW_YEAR)}
             onOpenPhotos={() => setPhotosOpen(true)}
             onOpenLeaderboard={() => setLeaderboardOpen(true)}
@@ -388,6 +399,23 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
                 >
                   <Radio className="h-4 w-4" />
                   <span>{radio.playing ? radio.station.name : 'Radyo'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setVoiceOpen(true)}
+                  className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition ${
+                    voiceSettings.enabled
+                      ? 'bg-emerald-500/25 text-emerald-100 hover:bg-emerald-500/35'
+                      : 'bg-white/10 text-slate-300 hover:bg-white/20'
+                  }`}
+                >
+                  {voiceSettings.enabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+                  <span>
+                    {voiceSettings.enabled
+                      ? `Ses: ${voiceSettings.voiceId === 'antalia' ? 'Antalia' : 'Cem'}`
+                      : 'Ses: Kapalı'}
+                  </span>
                 </button>
 
                 <button
@@ -584,7 +612,7 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
                 </div>
               </aside>
 
-              {/* Right Column: Open Framed 3D Showcase Window + Compact Luminous 5-Game Grid */}
+              {/* Right Column: Open Framed 3D Showcase Window + Balanced 3x2 6-Game Grid */}
               <main className="flex flex-col justify-between space-y-4 lg:col-span-8">
                 {/* Scenic Open Glass Frame letting HubStage3D shine right through! */}
                 <div className="relative flex h-[200px] flex-col justify-between rounded-3xl border border-white/15 p-3.5 shadow-[inset_0_0_40px_rgba(255,255,255,0.04)] sm:h-[245px]">
@@ -628,16 +656,14 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
                   )}
                 </div>
 
-                {/* Compact Luminous 5-Game Grid */}
-                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-                  {GAME_CATALOG.map((g, idx) => (
+                {/* Balanced Luminous 6-Game Grid (3x2 on desktop, 2x3 on tablet) */}
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+                  {GAME_CATALOG.map((g) => (
                     <div
                       key={g.id}
                       onMouseEnter={() => setHoveredAccent(g.accentFrom)}
                       onMouseLeave={() => setHoveredAccent('#f59e0b')}
-                      className={`ft-glass flex flex-col justify-between rounded-3xl p-4 transition hover:-translate-y-0.5 hover:border-amber-300/60 ${
-                        idx === 4 ? 'md:col-span-2 xl:col-span-2' : ''
-                      }`}
+                      className="ft-glass flex flex-col justify-between rounded-3xl p-4 transition hover:-translate-y-0.5 hover:border-amber-300/60"
                       style={{
                         backgroundImage: `linear-gradient(135deg, ${g.accentFrom}42, ${g.accentTo}26)`,
                       }}
@@ -722,6 +748,8 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
           emitAck(HUB_C2S.RADIO_COMMAND, { action: 'set_volume', volume: vol });
         }}
       />
+
+      <VoiceSettingsModal open={voiceOpen} onClose={() => setVoiceOpen(false)} />
 
       <PhotoAlbumModal
         open={photosOpen}

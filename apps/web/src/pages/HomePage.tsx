@@ -39,7 +39,7 @@ export function HomePage({ onOpenTv, onJoinPhone }: HomePageProps) {
         {/* Compact Glowing Hero Title */}
         <header className="text-center space-y-2.5">
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-amber-300/45 bg-slate-950/45 px-4 py-1.5 text-[11px] font-extrabold tracking-widest text-amber-200 uppercase backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" /> 5 Oyun · Tek Lobi · 14 3D Avatar · Kesintisiz Parti
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" /> 6 Oyun · Tek Lobi · 14 3D Avatar · Kesintisiz Parti
           </div>
           <h1
             className="text-5xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl"
@@ -47,8 +47,8 @@ export function HomePage({ onOpenTv, onJoinPhone }: HomePageProps) {
           >
             Fun-<span className="bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent">Time</span>
           </h1>
-          <p className="mx-auto max-w-xl text-xs font-semibold text-slate-200/90 sm:text-sm">
-            QR ile bir kez katıl, 3D avatarını yarat; Hırsız Var, Sıcak Patates, Buzzer, Tabubu ve Tombalak arasında kopmadan geç!
+          <p className="mx-auto max-w-2xl text-xs font-semibold text-slate-200/90 sm:text-sm">
+            QR ile bir kez katıl, 3D avatarını yarat; Hırsız Var, Sıcak Patates, Buzzer, Tabubu, Tombalak ve Bilgi Güçtür arasında kopmadan geç!
           </p>
         </header>
 
@@ -126,8 +126,8 @@ export function HomePage({ onOpenTv, onJoinPhone }: HomePageProps) {
             </form>
           </div>
 
-          {/* Interactive 5-Game Bottom Showcase Strip (hover shifts live 3D arena spotlight!) */}
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          {/* Interactive 6-Game Bottom Showcase Strip (hover shifts live 3D arena spotlight!) */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {GAME_CATALOG.map((g) => (
               <div
                 key={g.id}

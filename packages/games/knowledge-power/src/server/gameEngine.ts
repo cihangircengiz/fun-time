@@ -614,7 +614,12 @@ export class KnowledgeGameEngine {
     }
 
     this.powerPlayNotices = notices;
-    if (isPyramid) {
+    if (notices.length > 0) {
+      this.setPhase(
+        isPyramid ? 'pyramid_power_play_reveal' : 'power_play_reveal',
+        isPyramid ? PHASE_DURATIONS_MS.pyramid_power_play_reveal : PHASE_DURATIONS_MS.power_play_reveal,
+      );
+    } else if (isPyramid) {
       this.startPyramidQuestionPhase();
     } else {
       this.startQuestionPhase();
@@ -1169,6 +1174,12 @@ export class KnowledgeGameEngine {
       case 'power_play_pick':
       case 'pyramid_power_play':
         this.resolvePowerPlays();
+        break;
+      case 'power_play_reveal':
+        this.startQuestionPhase();
+        break;
+      case 'pyramid_power_play_reveal':
+        this.startPyramidQuestionPhase();
         break;
       case 'question':
         this.resolveQuestion();

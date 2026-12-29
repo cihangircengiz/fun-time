@@ -287,33 +287,6 @@ export function DisplayView({
             </button>
           )}
 
-          <div className="inline-flex shrink-0 overflow-hidden rounded-full border border-white/15 bg-white/10">
-            <button
-              type="button"
-              onClick={onToggleVoice}
-              className={`inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1 text-xs font-extrabold transition ${
-                voiceEnabled
-                  ? 'bg-amber-400/25 text-amber-100 hover:bg-amber-400/35'
-                  : 'text-slate-300 hover:bg-white/15'
-              }`}
-              title="Türkçe Sesli Moderatörü aç/kapat"
-            >
-              {voiceEnabled ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
-              Spiker
-              {voiceEnabled && voiceSpeaking && (
-                <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-amber-300" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setVoiceMenuOpen((v) => !v)}
-              className="border-l border-white/15 px-2 py-1 text-[11px] font-bold text-slate-200 hover:bg-white/20"
-              title="Spiker sesi seç"
-            >
-              ▾
-            </button>
-          </div>
-
           <button
             type="button"
             onClick={onToggleMute}
@@ -560,8 +533,8 @@ export function DisplayView({
       </header>
       )}
 
-      {/* Floating Voice Selector Panel (outside header so it is never clipped) */}
-      {voiceMenuOpen && (
+      {/* Floating Voice Selector Panel (standalone only; unified in Hub VoiceSettingsModal) */}
+      {!embeddedInHub && voiceMenuOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/25"
           onClick={() => setVoiceMenuOpen(false)}
@@ -753,14 +726,16 @@ export function DisplayView({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setVoiceMenuOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-400/15 px-3 py-1.5 text-xs font-bold text-amber-100 hover:bg-amber-400/25"
-                >
-                  <Mic className="h-3.5 w-3.5" />
-                  Spiker Sesi Seç
-                </button>
+                {!embeddedInHub && (
+                  <button
+                    type="button"
+                    onClick={() => setVoiceMenuOpen((v) => !v)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-400/15 px-3 py-1.5 text-xs font-bold text-amber-100 hover:bg-amber-400/25"
+                  >
+                    <Mic className="h-3.5 w-3.5" />
+                    Spiker Sesi Seç
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onOpenRules}
@@ -849,9 +824,11 @@ export function DisplayView({
               <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1">
                 ❄️ Sürpriz: {snapshot.surpriseEventsEnabled ? 'Açık' : 'Kapalı'}
               </span>
-              <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1">
-                🎙️ Spiker: {voiceEnabled ? 'Açık' : 'Kapalı'}
-              </span>
+              {!embeddedInHub && (
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1">
+                  🎙️ Spiker: {voiceEnabled ? 'Açık' : 'Kapalı'}
+                </span>
+              )}
             </div>
 
             <button

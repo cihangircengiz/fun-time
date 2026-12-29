@@ -38,8 +38,8 @@ export function getTessdataDir(): string {
   return path.join(getAssetsDir(), 'tessdata');
 }
 
-export function getOkurModelDir(): string {
-  return (process.env.OKUR_MODEL_DIR || '').trim() || path.join(getAssetsDir(), 'okur-tts');
+export function getPiperDir(): string {
+  return (process.env.PIPER_DIR || '').trim() || path.join(getAssetsDir(), 'piper-tts');
 }
 
 export function getWebDistDir(): string {

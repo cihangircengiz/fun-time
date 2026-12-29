@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Award, Volume2, X } from 'lucide-react';
-import type { NightScoreEntry } from '@fun-time/shared';
+import { buildHubTtsUrl, getHubVoiceSettings, type NightScoreEntry } from '@fun-time/shared';
 import { AvatarBadge } from '@fun-time/game-hirsizvar/client';
 import { audioBus } from '../platform/audioBus.ts';
 
@@ -13,12 +13,14 @@ interface ClosingCeremonyModalProps {
 export function ClosingCeremonyModal({ open, leaderboard, onClose }: ClosingCeremonyModalProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const speakWinner = () => {
+  const speakWinner = (force = false) => {
     const champ = leaderboard[0];
     if (!champ) return;
+    const vs = getHubVoiceSettings();
+    if (!force && !vs.enabled) return;
     const text = `Ve gecenin büyük şampiyonu! ${champ.totalPoints} puan ve ${champ.trophies} kupa ile ${champ.name}! Tebrikler!`;
     audioBus.acquire('ceremony-tts', 'duck');
-    const url = `/api/tts?voice=energetic_ahmet&text=${encodeURIComponent(text)}`;
+    const url = buildHubTtsUrl(text, force ? { enabled: true } : undefined);
     const el = new Audio(url);
     audioRef.current = el;
     const done = () => audioBus.release('ceremony-tts');
@@ -103,7 +105,7 @@ export function ClosingCeremonyModal({ open, leaderboard, onClose }: ClosingCere
           {top3.length > 0 && (
             <button
               type="button"
-              onClick={speakWinner}
+              onClick={() => speakWinner(true)}
               className="flex items-center gap-2 rounded-2xl bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950 hover:bg-amber-300"
             >
               <Volume2 className="h-4 w-4" /> Tekrar Anons Et

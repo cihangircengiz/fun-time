@@ -1,4 +1,10 @@
 import {
+  buildHubTtsUrl,
+  getHubVoiceSettings,
+  setHubVoiceSettings,
+  subscribeHubVoiceSettings,
+} from '@fun-time/shared';
+import {
   DEFAULT_VOICE_PRESET_ID,
   VOICE_PRESETS,
   VOICE_PRESET_LIST,
@@ -59,20 +65,28 @@ class VoiceAnnouncer {
 
   constructor() {
     let initialPreset: VoicePresetId = DEFAULT_VOICE_PRESET_ID;
+    const hubVoice = getHubVoiceSettings();
+    this.enabled = hubVoice.enabled;
+    this.hasExplicitPref = true;
     try {
-      const savedEnabled = localStorage.getItem(VOICE_ENABLED_KEY);
-      this.hasExplicitPref = savedEnabled !== null;
-      this.enabled = savedEnabled === '1';
-
       const savedPreset = localStorage.getItem(VOICE_PRESET_KEY);
       if (savedPreset && Object.prototype.hasOwnProperty.call(VOICE_PRESETS, savedPreset)) {
         initialPreset = savedPreset as VoicePresetId;
       }
     } catch {
-      this.enabled = true;
-      this.hasExplicitPref = false;
+      // ignore
     }
     this.selectedPresetId = initialPreset;
+
+    if (typeof window !== 'undefined') {
+      subscribeHubVoiceSettings((next) => {
+        if (this.enabled !== next.enabled) {
+          this.enabled = next.enabled;
+          if (!next.enabled) this.cancel();
+        }
+        this.emit();
+      });
+    }
   }
 
   public init(): void {
@@ -140,6 +154,7 @@ class VoiceAnnouncer {
     } catch {
       // ignore
     }
+    setHubVoiceSettings({ enabled: this.enabled });
     if (!this.enabled) {
       this.cancel();
     }
@@ -284,12 +299,7 @@ class VoiceAnnouncer {
 
     const controller = new AbortController();
     this.abortController = controller;
-    const preset = this.getSelectedPreset();
-
-    const params = new URLSearchParams({
-      preset: preset.id,
-      text: item.text,
-    });
+    const ttsUrl = buildHubTtsUrl(item.text);
 
     this.setSpeaking(true);
     this.duckFallbackTimer = window.setTimeout(
@@ -297,7 +307,7 @@ class VoiceAnnouncer {
       Math.max(12_000, item.text.length * 180),
     );
 
-    fetch(`/api/tts?${params.toString()}`, { signal: controller.signal })
+    fetch(ttsUrl, { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
         return res.blob();

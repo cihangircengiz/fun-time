@@ -46,19 +46,23 @@ npm run dev
 | `PUBLIC_URL` | VPS/HTTPS domaininiz (ör. `https://oyun.siteniz.com`). QR kodlar bu URL ile üretilir. |
 | `NVIDIA_API_KEY` | Opsiyonel. Girilmezse AI özellikleri yerleşik Türkçe şablonlarla sorunsuz çalışır. |
 | `ROOM_TTL_HOURS` | Boşta kalan odaların temizlenme süresi (varsayılan `6` saat) |
-| `TTS_PROVIDER` | Seslendirme motoru: `okur` (varsayılan, yerel offline 48 kHz ONNX + `msedge-tts` yedeği) veya `edge` |
+| `TTS_PROVIDER` | Seslendirme motoru: `piper` (varsayılan, yerel offline Türkçe ONNX + `msedge-tts` yedeği) veya `edge` |
 
 ---
 
-## 🎙️ Yerel Offline Türkçe TTS (Okur-TTS)
+## 🎙️ Yerel Offline Türkçe TTS (Piper)
 
-Fun-Time varsayılan olarak **[Okur-TTS](https://huggingface.co/ahakan/okur-tts)** (Ahmet Hakan Beşel — kod Apache-2.0, ağırlıklar CC BY 4.0) ONNX modelini `onnxruntime-node` ile tamamen yerel CPU üzerinde çalıştırır (~23.2 MB, 48 kHz WAV). Model ilk kullanımda otomatik indirilir; dilerseniz önceden indirebilirsiniz:
+Fun-Time varsayılan olarak **Piper TTS** motorunu tamamen yerel CPU üzerinde çalıştırır ve iki Türkçe ses profili sunar:
+- **Cem (Erkek · High 24 kHz)**: [`dcx514ai/piper-tr-turkish-tts-high`](https://huggingface.co/dcx514ai/piper-tr-turkish-tts-high) (`last.onnx` ~81 MB, MIT lisansı)
+- **Antalia (Kadın · Medium 22 kHz)**: [`ozgurguler/piper-tr-antalia-medium`](https://huggingface.co/ozgurguler/piper-tr-antalia-medium) (`tr_TR-antalia-medium.onnx` ~63.5 MB, CC-BY-4.0 lisansı)
+
+Piper binary ve her iki Türkçe modeli indirmek için:
 
 ```bash
-npm run tts:download-okur
+npm run tts:download-piper
 ```
 
-Okur-TTS erişilemezse veya `TTS_PROVIDER=edge` ayarlanırsa sistem otomatik olarak `msedge-tts` motoruna düşer.
+Tüm oyunların seslendirme ayarları (açık/kapalı, spiker seçimi, konuşma hızı ve motor) lobi ve üst çubuktaki tek **Seslendirme** penceresinden merkezi olarak yönetilir. Piper kurulu değilse veya `TTS_PROVIDER=edge` seçilirse sistem otomatik olarak `msedge-tts` motoruna düşer.
 
 ---
 

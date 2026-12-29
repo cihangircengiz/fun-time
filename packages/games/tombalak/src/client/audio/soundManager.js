@@ -1,3 +1,4 @@
+import { buildHubTtsUrl, getHubVoiceSettings, subscribeHubVoiceSettings } from '@fun-time/shared';
 import { getNumberRhyme, getNumberWord } from '../../shared/rhymes.js';
 function waitMs(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -28,6 +29,27 @@ class SoundManager {
     this._processing = false;
     this._activeKind = null;
     this._speakingListeners = new Set();
+    this._hubVoiceMode = false;
+    if (typeof window !== 'undefined') {
+      const initial = getHubVoiceSettings();
+      this.voiceEnabled = initial.enabled;
+      this.voiceProfile = initial.voiceId === 'antalia' ? 'emel' : 'ahmet';
+      this._hubUnsub = subscribeHubVoiceSettings((next) => {
+        if (!this._hubVoiceMode) return;
+        this.voiceEnabled = next.enabled;
+        this.voiceProfile = next.voiceId === 'antalia' ? 'emel' : 'ahmet';
+        if (!next.enabled) this.stopVoice?.();
+      });
+    }
+  }
+
+  setHubVoiceMode(enabled) {
+    this._hubVoiceMode = Boolean(enabled);
+    if (this._hubVoiceMode && typeof window !== 'undefined') {
+      const s = getHubVoiceSettings();
+      this.voiceEnabled = s.enabled;
+      this.voiceProfile = s.voiceId === 'antalia' ? 'emel' : 'ahmet';
+    }
   }
 
   subscribeSpeaking(fn) {
@@ -59,10 +81,12 @@ class SoundManager {
       this.soundEnabled = soundEnabled;
       if (!soundEnabled) this.setTensionHeartbeat(false);
     }
-    if (typeof voiceEnabled === 'boolean') this.voiceEnabled = voiceEnabled;
     if (typeof rhymesEnabled === 'boolean') this.rhymesEnabled = rhymesEnabled;
-    if (voiceProfile === 'ahmet' || voiceProfile === 'emel') {
-      this.voiceProfile = voiceProfile;
+    if (!this._hubVoiceMode) {
+      if (typeof voiceEnabled === 'boolean') this.voiceEnabled = voiceEnabled;
+      if (voiceProfile === 'ahmet' || voiceProfile === 'emel') {
+        this.voiceProfile = voiceProfile;
+      }
     }
   }
 
@@ -412,17 +436,22 @@ class SoundManager {
     });
   }
 
+  _buildTtsUrl(text) {
+    if (this._hubVoiceMode) {
+      return buildHubTtsUrl(text);
+    }
+    const profile = this.voiceProfile || 'ahmet';
+    return `/api/tts?voice=${encodeURIComponent(profile)}&text=${encodeURIComponent(text)}`;
+  }
+
   prefetchSpeech(text) {
     if (!this.voiceEnabled || !text) return;
-    const profile = this.voiceProfile || 'ahmet';
-    const url = `/api/tts?voice=${encodeURIComponent(profile)}&text=${encodeURIComponent(text)}`;
-    fetch(url).catch(() => {});
+    fetch(this._buildTtsUrl(text)).catch(() => {});
   }
 
   speakDynamicText(text, { interrupt = true } = {}) {
     if (!this.voiceEnabled || !text) return Promise.resolve(false);
-    const profile = this.voiceProfile || 'ahmet';
-    const ttsUrl = `/api/tts?voice=${encodeURIComponent(profile)}&text=${encodeURIComponent(text)}`;
+    const ttsUrl = this._buildTtsUrl(text);
     this.prefetchSpeech(text);
     return new Promise((resolve) => {
       this._enqueue(
@@ -444,8 +473,7 @@ class SoundManager {
 
   queueCommentary(text) {
     if (!this.voiceEnabled || !text) return;
-    const profile = this.voiceProfile || 'ahmet';
-    const ttsUrl = `/api/tts?voice=${encodeURIComponent(profile)}&text=${encodeURIComponent(text)}`;
+    const ttsUrl = this._buildTtsUrl(text);
     this.prefetchSpeech(text);
     this._enqueue(
       {
@@ -464,8 +492,7 @@ class SoundManager {
 
   queueRoast(text) {
     if (!this.voiceEnabled || !text) return;
-    const profile = this.voiceProfile || 'ahmet';
-    const ttsUrl = `/api/tts?voice=${encodeURIComponent(profile)}&text=${encodeURIComponent(text)}`;
+    const ttsUrl = this._buildTtsUrl(text);
     this.prefetchSpeech(text);
     this._enqueue(
       {
@@ -504,9 +531,7 @@ class SoundManager {
             if (token !== this.speechToken) return false;
             let okRhyme = false;
             if (rhymeIsAi && rhymeText) {
-              const profile = this.voiceProfile || 'ahmet';
-              const ttsUrl = `/api/tts?voice=${encodeURIComponent(profile)}&text=${encodeURIComponent(rhymeText)}`;
-              okRhyme = await this._playMp3(ttsUrl, token);
+              okRhyme = await this._playMp3(this._buildTtsUrl(rhymeText), token);
             }
             if (!okRhyme && token === this.speechToken) {
               okRhyme = await this._playProfileFile(`r${num}.mp3`, token);
@@ -519,9 +544,7 @@ class SoundManager {
           if (commentaryText && token === this.speechToken) {
             await waitMs(200);
             if (token !== this.speechToken) return false;
-            const profile = this.voiceProfile || 'ahmet';
-            const ttsUrl = `/api/tts?voice=${encodeURIComponent(profile)}&text=${encodeURIComponent(commentaryText)}`;
-            const okCom = await this._playMp3(ttsUrl, token);
+            const okCom = await this._playMp3(this._buildTtsUrl(commentaryText), token);
             if (!okCom && token === this.speechToken) {
               await this._speakFallback(commentaryText, token);
             }
@@ -586,17 +609,14 @@ class SoundManager {
   prefetchCelebration(celebration) {
     if (!this.voiceEnabled || !celebration) return;
     const phrase = this.buildCelebrationSpeech(celebration);
-    const profile = this.voiceProfile || 'ahmet';
-    const url = `/api/tts?voice=${encodeURIComponent(profile)}&text=${encodeURIComponent(phrase)}`;
-    fetch(url).catch(() => {});
+    fetch(this._buildTtsUrl(phrase)).catch(() => {});
   }
 
   announceCelebration(celebration) {
     if (!this.voiceEnabled || !celebration) return;
-    const profile = this.voiceProfile || 'ahmet';
     const names = this.formatTurkishNameList(celebration.entries || []);
     const phrase = this.buildCelebrationSpeech(celebration);
-    const ttsUrl = `/api/tts?voice=${encodeURIComponent(profile)}&text=${encodeURIComponent(phrase)}`;
+    const ttsUrl = this._buildTtsUrl(phrase);
     this.prefetchCelebration(celebration);
 
     this._enqueue(

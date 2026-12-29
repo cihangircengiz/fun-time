@@ -67,6 +67,13 @@ export default function MainScreen({
   const [hubDockSlot, setHubDockSlot] = useState(null);
 
   useEffect(() => {
+    soundManager.setHubVoiceMode(embeddedInHub);
+    return () => {
+      if (embeddedInHub) soundManager.setHubVoiceMode(false);
+    };
+  }, [embeddedInHub]);
+
+  useEffect(() => {
     if (!embeddedInHub) {
       setHubDockSlot(null);
       return;
@@ -459,10 +466,14 @@ export default function MainScreen({
       } else if (e.key === 'a' || e.key === 'A') {
         if (s.phase === 'playing') handleToggleAuto();
       } else if (e.key === 'm' || e.key === 'M') {
-        handleUpdateSettings({
-          voiceEnabled: !(s.settings.voiceEnabled && s.settings.soundEnabled),
-          soundEnabled: !(s.settings.voiceEnabled && s.settings.soundEnabled),
-        });
+        if (embeddedInHub) {
+          handleUpdateSettings({ soundEnabled: !s.settings.soundEnabled });
+        } else {
+          handleUpdateSettings({
+            voiceEnabled: !(s.settings.voiceEnabled && s.settings.soundEnabled),
+            soundEnabled: !(s.settings.voiceEnabled && s.settings.soundEnabled),
+          });
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -630,20 +641,19 @@ export default function MainScreen({
             </button>
             <button
               type="button"
-              title="Sesi aç/kapat [M]"
+              title="Efekt seslerini aç/kapat [M]"
               onClick={() =>
                 handleUpdateSettings({
-                  voiceEnabled: mutedAll,
-                  soundEnabled: mutedAll,
+                  soundEnabled: !gameState.settings.soundEnabled,
                 })
               }
               className={`shrink-0 rounded-full p-1.5 transition ${
-                mutedAll
+                !gameState.settings.soundEnabled
                   ? 'bg-rose-500/25 text-rose-200 hover:bg-rose-500/35'
                   : 'bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
               }`}
             >
-              {mutedAll ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              {!gameState.settings.soundEnabled ? <VolumeX size={14} /> : <Volume2 size={14} />}
             </button>
             {gameState.phase === 'finished' && (
               <button
@@ -957,18 +967,20 @@ export default function MainScreen({
                   Hızlı Oyun Ayarları
                 </div>
                 <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className={`btn-glass ${gameState.settings.voiceProfile === 'emel' ? 'active' : ''}`}
-                    style={{ flex: 1, justifyContent: 'center', fontSize: '0.8rem' }}
-                    onClick={() =>
-                      handleUpdateSettings({
-                        voiceProfile: gameState.settings.voiceProfile === 'emel' ? 'ahmet' : 'emel',
-                      })
-                    }
-                  >
-                    <Volume2 size={14} /> Ses: {gameState.settings.voiceProfile === 'emel' ? 'Emel' : 'Ahmet'}
-                  </button>
+                  {!embeddedInHub && (
+                    <button
+                      type="button"
+                      className={`btn-glass ${gameState.settings.voiceProfile === 'emel' ? 'active' : ''}`}
+                      style={{ flex: 1, justifyContent: 'center', fontSize: '0.8rem' }}
+                      onClick={() =>
+                        handleUpdateSettings({
+                          voiceProfile: gameState.settings.voiceProfile === 'emel' ? 'ahmet' : 'emel',
+                        })
+                      }
+                    >
+                      <Volume2 size={14} /> Ses: {gameState.settings.voiceProfile === 'emel' ? 'Emel' : 'Ahmet'}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={`btn-glass ${gameState.settings.rhymesEnabled ? 'active' : ''}`}
@@ -1273,6 +1285,7 @@ export default function MainScreen({
         <HostSettingsModal
           settings={gameState.settings}
           network={network}
+          embeddedInHub={embeddedInHub}
           onUpdateSettings={handleUpdateSettings}
           onSelectIp={(ip) => emitHost('host:selectIp', { ip })}
           onTriggerMidnightTest={() => emitHost('host:triggerMidnightTest')}

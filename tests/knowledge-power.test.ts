@@ -85,6 +85,10 @@ describe('Knowledge is Power (Bilgi Güçtür) engine', () => {
         expect(engine.castPowerPlay('p2', p2.handPowerPlays[0], 'p1').ok).toBe(true);
         engine.runBotsForCurrentPhase();
         engine.advancePhase();
+        expect(engine.phase).toBe('power_play_reveal');
+        expect(engine.powerPlayNotices.length).toBeGreaterThanOrEqual(2);
+        engine.advancePhase();
+        expect(engine.phase).toBe('question');
       } else if (engine.phase === 'question') {
         const snapHidden = engine.buildSnapshot('p1');
         expect(snapHidden.currentQuestion?.correctIndex).toBeUndefined();
@@ -129,6 +133,9 @@ describe('Knowledge is Power (Bilgi Güçtür) engine', () => {
         engine.castPowerPlay('p1', p1.handPowerPlays[0], 'p2');
         engine.runBotsForCurrentPhase();
         engine.advancePhase();
+        expect(engine.phase).toBe('pyramid_power_play_reveal');
+        engine.advancePhase();
+        expect(engine.phase).toBe('pyramid_question');
       } else if (engine.phase === 'pyramid_question') {
         engine.submitAnswer('p1', engine.currentQuestion!.correctIndex);
         engine.runBotsForCurrentPhase();

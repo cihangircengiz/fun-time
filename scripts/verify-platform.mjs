@@ -96,6 +96,10 @@ async function run() {
     const health = await waitForHealth();
     assert.equal(health.ok, true);
     assert.equal(health.service, 'fun-time');
+    assert.equal(health.ttsProvider, 'piper');
+    assert.equal(health.piper?.installed, true);
+    assert.equal(health.piper?.voices?.cem, true);
+    assert.equal(health.piper?.voices?.antalia, true);
     console.log('[HTTP OK] /api/health', health);
 
     // Check SPA routes + Tombalak audio asset + network QR
@@ -127,15 +131,24 @@ async function run() {
     assert.ok(audioBuf.byteLength > 1000);
     console.log(`[HTTP OK] /audio/tr/n1.mp3 (${audioBuf.byteLength} bytes)`);
 
-    // Verify local offline Okur-TTS 48 kHz WAV synthesis via /api/tts
-    const ttsRes = await fetch(`${BASE_URL}/api/tts?preset=energetic_ahmet&text=${encodeURIComponent('Merhaba parti hazır!')}`);
-    assert.equal(ttsRes.status, 200);
-    assert.equal(ttsRes.headers.get('x-tts-provider'), 'okur');
-    assert.equal(ttsRes.headers.get('content-type'), 'audio/wav');
-    const ttsBuf = Buffer.from(await ttsRes.arrayBuffer());
-    assert.equal(ttsBuf.subarray(0, 4).toString('ascii'), 'RIFF');
-    assert.ok(ttsBuf.length > 10000);
-    console.log(`[TTS OK] /api/tts served Okur-TTS 48kHz WAV (${(ttsBuf.length / 1024).toFixed(1)} KB)`);
+    // Verify local offline Piper Turkish TTS WAV synthesis for BOTH voices (cem & antalia)
+    for (const [voiceId, expectedRate] of [
+      ['cem', 24000],
+      ['antalia', 22050],
+    ]) {
+      const ttsRes = await fetch(
+        `${BASE_URL}/api/tts?voice=${voiceId}&provider=piper&text=${encodeURIComponent('Merhaba parti hazır!')}`,
+      );
+      assert.equal(ttsRes.status, 200);
+      assert.equal(ttsRes.headers.get('x-tts-provider'), 'piper');
+      assert.equal(ttsRes.headers.get('x-tts-voice'), voiceId);
+      assert.equal(ttsRes.headers.get('content-type'), 'audio/wav');
+      const ttsBuf = Buffer.from(await ttsRes.arrayBuffer());
+      assert.equal(ttsBuf.subarray(0, 4).toString('ascii'), 'RIFF');
+      assert.equal(ttsBuf.readUInt32LE(24), expectedRate);
+      assert.ok(ttsBuf.length > 10000);
+      console.log(`[TTS OK] /api/tts (${voiceId}) served Piper ${expectedRate}Hz WAV (${(ttsBuf.length / 1024).toFixed(1)} KB)`);
+    }
 
     // Socket E2E: Hub create room + 4 players + Host PIN auth
     const tvSock = await connectSocket('/', {});

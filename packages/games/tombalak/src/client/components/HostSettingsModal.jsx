@@ -6,6 +6,7 @@ import { soundManager } from '../audio/soundManager.js';
 export default function HostSettingsModal({
   settings,
   network,
+  embeddedInHub = false,
   onUpdateSettings,
   onSelectIp,
   onTriggerMidnightTest,
@@ -30,13 +31,14 @@ export default function HostSettingsModal({
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 className="modal-title">Ayarlar, Seslendirici &amp; AI</h2>
+          <h2 className="modal-title">{embeddedInHub ? 'Tombalak Ayarları & AI' : 'Ayarlar, Seslendirici & AI'}</h2>
           <button type="button" className="icon-btn" onClick={onClose}>
             <X size={18} />
           </button>
         </div>
 
-        {/* Voice Announcer Profile Selector */}
+        {/* Voice Announcer Profile Selector (Standalone only; unified in Hub VoiceSettingsModal) */}
+        {!embeddedInHub && (
         <div className="glass-card" style={{ marginBottom: '0.9rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.6rem', flexWrap: 'wrap', gap: '0.4rem' }}>
             <h3 style={{ margin: 0, fontSize: '0.96rem', color: 'var(--gold)' }}>Seslendirici (Okuyucu) Sesi</h3>
@@ -74,18 +76,21 @@ export default function HostSettingsModal({
             })}
           </div>
         </div>
+        )}
 
         {/* Audio & Draw Settings */}
         <div className="glass-card" style={{ marginBottom: '0.9rem' }}>
           <h3 style={{ margin: '0 0 0.7rem', fontSize: '0.96rem', color: 'var(--gold)' }}>Oyun ve Ses Ayarları</h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.8rem' }}>
-            <button
-              type="button"
-              className={`btn-glass ${settings.voiceEnabled ? 'active' : ''}`}
-              onClick={() => onUpdateSettings({ voiceEnabled: !settings.voiceEnabled })}
-            >
-              Türkçe Sesli Okuma: {settings.voiceEnabled ? 'Açık' : 'Kapalı'}
-            </button>
+            {!embeddedInHub && (
+              <button
+                type="button"
+                className={`btn-glass ${settings.voiceEnabled ? 'active' : ''}`}
+                onClick={() => onUpdateSettings({ voiceEnabled: !settings.voiceEnabled })}
+              >
+                Türkçe Sesli Okuma: {settings.voiceEnabled ? 'Açık' : 'Kapalı'}
+              </button>
+            )}
             <button
               type="button"
               className={`btn-glass ${settings.rhymesEnabled ? 'active' : ''}`}
