@@ -1,0 +1,93 @@
+import type { CategoryItem } from './types';
+
+export const TURKISH_CATEGORIES: CategoryItem[] = [
+  // Kullanıcının özellikle istediği örnekler
+  { id: 'cat-01', text: 'Galatasaray ile ilgili bir şey' },
+  { id: 'cat-02', text: 'İzmir semtleri' },
+  { id: 'cat-03', text: "İçinde 'su' geçen deyimler" },
+  { id: 'cat-04', text: 'Tek heceli fiiller' },
+  { id: 'cat-05', text: "90'lar dizileri" },
+
+  // Spor & Şehir & Kültür
+  { id: 'cat-06', text: 'Fenerbahçe ile ilgili bir şey' },
+  { id: 'cat-07', text: 'Beşiktaş ile ilgili bir şey' },
+  { id: 'cat-08', text: 'İstanbul’un Avrupa Yakası semtleri' },
+  { id: 'cat-09', text: 'Ankara ile özdeşleşmiş şeyler' },
+  { id: 'cat-10', text: 'Plaka kodu çift olan iller' },
+  { id: 'cat-11', text: 'Denize kıyısı olmayan Türkiye illeri' },
+  { id: 'cat-12', text: 'Ege bölgesine özgü yemekler' },
+  { id: 'cat-13', text: 'Karadeniz deyince akla gelenler' },
+  { id: 'cat-14', text: 'Tarihi Türk hükümdarları veya komutanlar' },
+  { id: 'cat-15', text: 'Ünlü Türk müzeler veya ören yerleri' },
+
+  // Mutfak, Yemek & Kahvaltı
+  { id: 'cat-16', text: 'Pazar kahvaltısında masada olanlar' },
+  { id: 'cat-17', text: 'Sokak lezzetleri' },
+  { id: 'cat-18', text: 'Fırında yapılan yemekler' },
+  { id: 'cat-19', text: 'İçinde sarımsak kullanılan yemekler' },
+  { id: 'cat-20', text: 'Sütlü tatlılar' },
+  { id: 'cat-21', text: 'Çayın yanında en iyi gidenler' },
+  { id: 'cat-22', text: 'Mutfak çekmecesinde mutlaka bulunanlar' },
+  { id: 'cat-23', text: 'Piknik sepetine konan şeyler' },
+  { id: 'cat-24', text: 'Acılı yenilen yiyecekler' },
+  { id: 'cat-25', text: 'Kebap veya köfte çeşitleri' },
+  { id: 'cat-26', text: 'Patatesle yapılan yemekler' },
+  { id: 'cat-27', text: 'Çocukken bakkaldan alınan abur cuburlar' },
+
+  // Pop Kültür, Sinema, TV & Müzik
+  { id: 'cat-28', text: 'Yeşilçam oyuncuları' },
+  { id: 'cat-29', text: 'Kemal Sunal filmleri' },
+  { id: 'cat-30', text: 'Türkçe rock grupları' },
+  { id: 'cat-31', text: '90’lar Türkçe pop şarkıcıları' },
+  { id: 'cat-32', text: 'Çocukluk çizgi filmleri' },
+  { id: 'cat-33', text: 'İzlenme rekoru kıran Türk dizileri' },
+  { id: 'cat-34', text: 'Unutulmayan TV reklam sloganları' },
+  { id: 'cat-35', text: 'Düğünde mutlaka çalınan şarkılar' },
+  { id: 'cat-36', text: 'Süper kahraman isimleri' },
+  { id: 'cat-37', text: 'Popüler video oyunları' },
+  { id: 'cat-38', text: 'Korku filmi klişeleri' },
+  { id: 'cat-39', text: 'Türk edebiyatından ünlü romanlar' },
+
+  // Dil, Kelime Oyunları & Deyimler
+  { id: 'cat-40', text: "İçinde 'göz' geçen deyimler" },
+  { id: 'cat-41', text: "İçinde 'el' geçen deyimler" },
+  { id: 'cat-42', text: "İçinde 'ateş' veya 'yanmak' geçen ifadeler" },
+  { id: 'cat-43', text: "'K' harfiyle başlayan şehirler" },
+  { id: 'cat-44', text: "'S' harfiyle başlayan meyve veya sebzeler" },
+  { id: 'cat-45', text: 'Sondan başa aynı okunan kelimeler (palindrom)' },
+  { id: 'cat-46', text: 'Kulağa komik gelen Türkçe kelimeler' },
+  { id: 'cat-47', text: 'Türkçede yaygın kullanılan atasözleri' },
+  { id: 'cat-48', text: 'Anneanneden / babaanneden duyulan sözler' },
+  { id: 'cat-49', text: "'T' harfiyle biten isimler" },
+  { id: 'cat-50', text: 'İkilemeler (mavi mavi, apar topar gibi)' },
+
+  // Gündelik Hayat, Komik & Absürt
+  { id: 'cat-51', text: 'Buzdolabında unutulup bozulan şeyler' },
+  { id: 'cat-52', text: 'İşe / okula geç kalma bahaneleri' },
+  { id: 'cat-53', text: 'Trafikte şoförlerin yaptığı hareketler' },
+  { id: 'cat-54', text: 'Komşudan ödünç istenen şeyler' },
+  { id: 'cat-55', text: 'Evde kaybolan ve asla bulunamayan eşyalar' },
+  { id: 'cat-56', text: 'Bayram ziyaretlerinde konuşulan konular' },
+  { id: 'cat-57', text: 'Düğünlerde mutlaka yaşanan olaylar' },
+  { id: 'cat-58', text: 'Yazlıkçıların olmazsa olmaz eşyaları' },
+  { id: 'cat-59', text: 'Otobüste / metroda yapılan gıcık hareketler' },
+  { id: 'cat-60', text: 'Telefon şarjı %1 iken yapılanlar' },
+  { id: 'cat-61', text: 'Berberde / kuaförde duyulan cümleler' },
+  { id: 'cat-62', text: 'Esnafların klasik lafları' },
+  { id: 'cat-63', text: 'Spor salonuna yazılma bahaneleri' },
+  { id: 'cat-64', text: 'Çocuklukta sokakta oynanan oyunlar' },
+
+  // Doğa, Bilim, Nesneler & Zeka
+  { id: 'cat-65', text: 'Sadece gece aktif olan hayvanlar' },
+  { id: 'cat-66', text: 'Uçamayan kuş türleri' },
+  { id: 'cat-67', text: 'Rengi kırmızı olan doğal şeyler' },
+  { id: 'cat-68', text: 'Banyoda bulunan eşyalar' },
+  { id: 'cat-69', text: 'Çivi veya vida gerektiren eşyalar' },
+  { id: 'cat-70', text: 'Sıcak yaz gününde insanı ferahlatan şeyler' },
+  { id: 'cat-71', text: 'Kamp çantasına konan malzemeler' },
+  { id: 'cat-72', text: 'Gezegenden başka uzayda bulunan şeyler' },
+  { id: 'cat-73', text: 'Elektrik kesilince yapılan aktiviteler' },
+  { id: 'cat-74', text: 'İki tekerlekli araçlar' },
+  { id: 'cat-75', text: 'Yumuşak dokulu nesneler' },
+  { id: 'cat-76', text: 'Çok ses çıkaran ev aletleri' },
+];

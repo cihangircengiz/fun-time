@@ -1,0 +1,5135 @@
+[
+  {
+    "id": "tr-pop-01",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Tarkan — Şımarık",
+    "year": 1997,
+    "hint": "90'ların sonuna damga vuran, öpücük sesiyle akıllara kazınan Türkçe pop hiti!",
+    "musicQuery": "Tarkan Şımarık",
+    "youtubeId": "cpp69ghR1IM",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "💋",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-02",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Tarkan — Kuzu Kuzu",
+    "year": 2001,
+    "hint": "Parmak şıklatma ve darbuka ritmiyle başlayan 2000'ler klasiği.",
+    "musicQuery": "Tarkan Kuzu Kuzu",
+    "youtubeId": "NAHRpEqgcL4",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🐑",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-03",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Tarkan — Dudu",
+    "year": 2003,
+    "hint": "Karlı ormanda çekilen klibiyle 2000'lerin en sevilen Tarkan hiti.",
+    "musicQuery": "Tarkan Dudu",
+    "youtubeId": "SCZgGVqVsbY",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "❄️",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-04",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Tarkan — Ölürüm Sana",
+    "year": 1997,
+    "hint": "Tarkan'ın 90'lar albümünün enerjik ve ikonik çıkış şarkısı!",
+    "musicQuery": "Tarkan Ölürüm Sana",
+    "posterEmoji": "🔥",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-05",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Mustafa Sandal — Araba",
+    "year": 1996,
+    "hint": "90'lar mahalle düğünleri ve kasetçalarların vazgeçilmez yaz hiti!",
+    "musicQuery": "Mustafa Sandal Araba",
+    "youtubeId": "v1KcIVLdPas",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🚗",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-06",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Mustafa Sandal — Aya Benzer",
+    "year": 1998,
+    "hint": "90'lar sonunun dans pistlerini dolduran unutulmaz nakaratı!",
+    "musicQuery": "Mustafa Sandal Aya Benzer",
+    "posterEmoji": "🌙",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-07",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Mustafa Sandal — İsyankar",
+    "year": 2004,
+    "hint": "2000'lerin başında tüm radyoları sallayan tempolu pop şarkısı.",
+    "musicQuery": "Mustafa Sandal İsyankar",
+    "posterEmoji": "⚡",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-08",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Serdar Ortaç — Karabiberim",
+    "year": 1994,
+    "hint": "90'lar kliplerinin en unutulmaz göbekten zeytin yeme sahneli şarkısı!",
+    "musicQuery": "Serdar Ortaç Karabiberim",
+    "youtubeId": "t16srxaO3X8",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🫒",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-09",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Serdar Ortaç — Dansöz",
+    "year": 2006,
+    "hint": "Yaz akşamlarının ve parti listelerinin vazgeçilmez kıvrak ritmi!",
+    "musicQuery": "Serdar Ortaç Dansöz",
+    "posterEmoji": "💃",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-10",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Serdar Ortaç — Poşet",
+    "year": 2010,
+    "hint": "'Atacağım seni poşete' sözleriyle hafızalara kazınan şarkı!",
+    "musicQuery": "Serdar Ortaç Poşet",
+    "posterEmoji": "🛍️",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-11",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Mirkelam — Her Gece",
+    "year": 1995,
+    "hint": "Koşarak klip çeken bıyıklı şarkıcının fırtına gibi esen parçası!",
+    "musicQuery": "Mirkelam Her Gece",
+    "youtubeId": "S44DIbm0DtA",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🏃",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-12",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Yonca Evcimik — Abone",
+    "year": 1991,
+    "hint": "90'lar Türkçe pop patlamasını başlatan dans koreografili efsane!",
+    "musicQuery": "Yonca Evcimik Abone",
+    "youtubeId": "N_E9abZ8nyA",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📞",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-13",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Levent Yüksel — Med Cezir",
+    "year": 1993,
+    "hint": "90'ların en güçlü vokallerinden biri; saksafon ve gitarla açılır.",
+    "musicQuery": "Levent Yüksel Med Cezir",
+    "youtubeId": "69VJnj9k3N4",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🌊",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-14",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Levent Yüksel — Zalim",
+    "year": 1996,
+    "hint": "'Zalim, oyunbozan...' Sezen Aksu imzalı unutulmaz 90'lar klasiği.",
+    "musicQuery": "Levent Yüksel Zalim",
+    "posterEmoji": "💔",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-15",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Burak Kut — Benimle Oynama",
+    "year": 1994,
+    "hint": "90'ların 'Bebeto' lakaplı genç pop yıldızının en bilinen şarkısı!",
+    "musicQuery": "Burak Kut Benimle Oynama",
+    "youtubeId": "vgqHhAwlYmg",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎲",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-16",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Sezen Aksu — Hadi Bakalım",
+    "year": 1991,
+    "hint": "Minik Serçe'nin 90'lara damga vuran enerji dolu dans parçası.",
+    "musicQuery": "Sezen Aksu Hadi Bakalım",
+    "youtubeId": "MW4pH15Fpd4",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "✨",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-17",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Sezen Aksu — Tükeneceğiz",
+    "year": 1984,
+    "hint": "Türkçe popun en duygusal piyano girişlerinden biri.",
+    "musicQuery": "Sezen Aksu Tükeneceğiz",
+    "youtubeId": "Eg6gKLXA30U",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎹",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-18",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Sezen Aksu — Gülümse",
+    "year": 1991,
+    "hint": "90'lar Türk popunun en ikonik albümüne adını veren başyapıt.",
+    "musicQuery": "Sezen Aksu Gülümse",
+    "posterEmoji": "😊",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-19",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Sezen Aksu — Şinanay",
+    "year": 1989,
+    "hint": "Ada vapuru ve yaz akşamlarını hatırlatan neşeli İstanbul şarkısı!",
+    "musicQuery": "Sezen Aksu Şinanay",
+    "posterEmoji": "⛴️",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-20",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Barış Manço — Gülpembe",
+    "year": 1981,
+    "hint": "Anadolu rock efsanesinin babaannesi için yazdığı duygusal başyapıt.",
+    "musicQuery": "Barış Manço Gülpembe",
+    "youtubeId": "zd8IFDgQCUc",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🌹",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-21",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Barış Manço — Alla Beni Pulla Beni",
+    "year": 1983,
+    "hint": "Neşeli synth ve bas girişiyle herkesi oynatan klasik parça.",
+    "musicQuery": "Barış Manço Alla Beni Pulla Beni",
+    "youtubeId": "HdVrUZ1RixM",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎉",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-22",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Barış Manço — Dağlar Dağlar",
+    "year": 1970,
+    "hint": "Türkiye'de 7'den 77'ye herkesin ezbere bildiği Barış Manço marşı.",
+    "musicQuery": "Barış Manço Dağlar Dağlar",
+    "posterEmoji": "⛰️",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-23",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Kenan Doğulu — Yaparım Bilirsin",
+    "year": 1993,
+    "hint": "90'ların en enerjik çıkış şarkılarından biri!",
+    "musicQuery": "Kenan Doğulu Yaparım Bilirsin",
+    "posterEmoji": "🕶️",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-24",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Kenan Doğulu — Çakkıdı",
+    "year": 2006,
+    "hint": "Düğünlerin ve partilerin olmazsa olmaz tempo yükselticisi!",
+    "musicQuery": "Kenan Doğulu Çakkıdı",
+    "posterEmoji": "🥁",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-25",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Kenan Doğulu — Tutamıyorum Zamanı",
+    "year": 2001,
+    "hint": "2000'lerin başından duygusal ve unutulmaz bir Kenan Doğulu hiti.",
+    "musicQuery": "Kenan Doğulu Tutamıyorum Zamanı",
+    "posterEmoji": "⏳",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-26",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Sertab Erener — Everyway That I Can",
+    "year": 2003,
+    "hint": "Türkiye'ye tarihindeki ilk Eurovision birinciliğini getiren şarkı!",
+    "musicQuery": "Sertab Erener Everyway That I Can",
+    "youtubeId": "sVRavssWRWY",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🏆",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-27",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Sertab Erener — Rengarenk",
+    "year": 2010,
+    "hint": "Yaz mevsimini ve pozitif enerjiyi getiren kıpır kıpır pop hiti.",
+    "musicQuery": "Sertab Erener Rengarenk",
+    "posterEmoji": "🌈",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-28",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Hakan Peker — Karam",
+    "year": 2000,
+    "hint": "2000'e girerken her yerde çalan ikonik dans şarkısı!",
+    "musicQuery": "Hakan Peker Karam",
+    "posterEmoji": "💃",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-29",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Hakan Peker — Ateşini Yolla Bana",
+    "year": 1995,
+    "hint": "90'lar ortasının en ateşli Türkçe pop nakaratı!",
+    "musicQuery": "Hakan Peker Ateşini Yolla Bana",
+    "posterEmoji": "🔥",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-30",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Çelik — Hercai",
+    "year": 1995,
+    "hint": "90'ların romantik slow klasiği; ilk akordan tanınır!",
+    "musicQuery": "Çelik Hercai",
+    "posterEmoji": "💐",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-31",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Çelik — Ateşteyim",
+    "year": 1994,
+    "hint": "'Ateşteyim ateşte...' 90'lar kasetlerinin vazgeçilmez parçası.",
+    "musicQuery": "Çelik Ateşteyim",
+    "posterEmoji": "🔥",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-32",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Yıldız Tilbe — Delikanlım",
+    "year": 1994,
+    "hint": "90'ların en duygusal, her ortamda hep bir ağızdan söylenen efsanesi!",
+    "musicQuery": "Yıldız Tilbe Delikanlım",
+    "posterEmoji": "🎤",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-33",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Hande Yener — Kırmızı",
+    "year": 2004,
+    "hint": "'Sana kırmızı çok yakışıyor...' 2000'ler pop klasiği!",
+    "musicQuery": "Hande Yener Kırmızı",
+    "posterEmoji": "❤️",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-34",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Hande Yener — Romeo",
+    "year": 2007,
+    "hint": "Elektronik pop döneminin en popüler Hande Yener hiti.",
+    "musicQuery": "Hande Yener Romeo",
+    "posterEmoji": "💘",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-35",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Demet Akalın — Afedersin",
+    "year": 2006,
+    "hint": "2000'lerin ortasında listeleri altüst eden atarlı pop şarkısı!",
+    "musicQuery": "Demet Akalın Afedersin",
+    "posterEmoji": "👑",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-36",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Gülşen — Of Of",
+    "year": 2004,
+    "hint": "Nazan Öncel imzalı, 2000'lerin unutulmaz dans hiti!",
+    "musicQuery": "Gülşen Of Of",
+    "posterEmoji": "🌟",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-37",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Gülşen — Bangır Bangır",
+    "year": 2015,
+    "hint": "Yaz aylarını kasıp kavuran yüksek enerjili pop marşı.",
+    "musicQuery": "Gülşen Bangır Bangır",
+    "posterEmoji": "📢",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-38",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Ajda Pekkan — Yakar Geçerim",
+    "year": 2011,
+    "hint": "Süperstar'ın Tarkan imzalı modern pop klasiği!",
+    "musicQuery": "Ajda Pekkan Yakar Geçerim",
+    "posterEmoji": "💎",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-39",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Nil Karaibrahimgil — XL",
+    "year": 2002,
+    "hint": "Eğlenceli sözleriyle 2000'lerin en özgün pop şarkılarından biri.",
+    "musicQuery": "Nil Karaibrahimgil XL",
+    "posterEmoji": "🎈",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-40",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Yalın — Zalim",
+    "year": 2004,
+    "hint": "'Ellerine sağlık...' 2000'ler romantik popunun simge şarkısı.",
+    "musicQuery": "Yalın Zalim",
+    "posterEmoji": "🎸",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-41",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Teoman — Papatya",
+    "year": 1998,
+    "hint": "90'lar sonu Türkçe rock kuşağının 'seviyor, sevmiyor' marşı!",
+    "musicQuery": "Teoman Papatya",
+    "youtubeId": "iue9CHaqtoY",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🌼",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-42",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Teoman — Paramparça",
+    "year": 2000,
+    "hint": "Türkçe rock tarihinin en çok söylenen duygusal klasiği.",
+    "musicQuery": "Teoman Paramparça",
+    "posterEmoji": "🎸",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-43",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Duman — Senden Daha Güzel",
+    "year": 2009,
+    "hint": "Elektro gitar açılışından saniyesinde tanınan Türk rock marşı!",
+    "musicQuery": "Duman Senden Daha Güzel",
+    "youtubeId": "3bfkyXtuIXk",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎸",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-44",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Duman — Her Şeyi Yak",
+    "year": 2002,
+    "hint": "Sezen Aksu cover'ı ile rock konserlerinin vazgeçilmez finali!",
+    "musicQuery": "Duman Her Şeyi Yak",
+    "posterEmoji": "🔥",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-45",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Mor ve Ötesi — Bir Derdim Var",
+    "year": 2004,
+    "hint": "'Dünya Yalan Söylüyor' albümünün unutulmaz hit şarkısı.",
+    "musicQuery": "Mor ve Ötesi Bir Derdim Var",
+    "youtubeId": "7RW8n4iXZbA",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎤",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-46",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Mor ve Ötesi — Cambaz",
+    "year": 2004,
+    "hint": "Sert gitar riff'i ve eleştirel sözleriyle 2000'ler rock efsanesi.",
+    "musicQuery": "Mor ve Ötesi Cambaz",
+    "posterEmoji": "🎪",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-47",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "maNga — Bir Kadın Çizeceksin",
+    "year": 2004,
+    "hint": "FIFA oyununda bile çalan, gençlik yıllarının nu-metal klasiği!",
+    "musicQuery": "maNga Bir Kadın Çizeceksin",
+    "posterEmoji": "🎧",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-48",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Athena — Holigan",
+    "year": 1998,
+    "hint": "90'lar sonu ska-punk enerjisini patlatan tribün marşı!",
+    "musicQuery": "Athena Holigan",
+    "posterEmoji": "⚽",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-49",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Şebnem Ferah — Sil Baştan",
+    "year": 2001,
+    "hint": "Güçlü vokaliyle herkesin eşlik ettiği unutulmaz rock baladı.",
+    "musicQuery": "Şebnem Ferah Sil Baştan",
+    "posterEmoji": "🎼",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-50",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "MFÖ — Ele Güne Karşı",
+    "year": 1984,
+    "hint": "Mazhar-Fuat-Özkan üçlüsünün her neslin ezbere bildiği klasiği.",
+    "musicQuery": "MFÖ Ele Güne Karşı",
+    "youtubeId": "4DZbURvoDEc",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎶",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-51",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "MFÖ — Sarı Laleler",
+    "year": 2006,
+    "hint": "2000'lerin en neşeli MFÖ klasiği!",
+    "musicQuery": "MFÖ Sarı Laleler",
+    "posterEmoji": "🌷",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-52",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Cem Karaca — Tamirci Çırağı",
+    "year": 1975,
+    "hint": "'İşçisin sen işçi kal, giy dedi tulumları!' — Anadolu rock efsanesi.",
+    "musicQuery": "Cem Karaca Tamirci Çırağı",
+    "youtubeId": "JUYzogoz9Mk",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🔧",
+    "tags": [
+      "Türkçe Müzik",
+      "90'lar"
+    ]
+  },
+  {
+    "id": "tr-pop-53",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Müslüm Gürses — Affet",
+    "year": 2006,
+    "hint": "Müslüm Baba'nın rock düzenlemesiyle herkesi mest eden eseri.",
+    "musicQuery": "Müslüm Gürses Affet",
+    "posterEmoji": "🎙️",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-54",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Ceza — Holocaust",
+    "year": 2004,
+    "hint": "Türkçe rap tarihinin en hızlı ve en ikonik nakaratlarından biri!",
+    "musicQuery": "Ceza Holocaust",
+    "posterEmoji": "⚡",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-pop-55",
+    "type": "music",
+    "category": "tr_pop",
+    "title": "Simge — Aşkın Olayım",
+    "year": 2018,
+    "hint": "Son yılların stadyumlara bile taşınan dev Türkçe pop hiti!",
+    "musicQuery": "Simge Aşkın Olayım",
+    "posterEmoji": "🏟️",
+    "tags": [
+      "Türkçe Müzik",
+      "2000'ler+"
+    ]
+  },
+  {
+    "id": "tr-flm-01",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "Hababam Sınıfı — Mahmut Hoca (Okul Her Yerdir)",
+    "year": 1975,
+    "hint": "Münir Özkul'un eğitim üzerine gözleri dolduran efsane konuşması.",
+    "youtubeId": "7pbOfkCd5GM",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 30,
+    "posterEmoji": "🏫",
+    "tags": [
+      "Yeşilçam",
+      "Replik",
+      "Hababam"
+    ]
+  },
+  {
+    "id": "tr-flm-02",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "G.O.R.A. — Ateş, Su, Toprak, Tahta",
+    "year": 2004,
+    "hint": "Cem Yılmaz'ın uzay gemisindeki unutulmaz dört element teorisi!",
+    "youtubeId": "VaH554I36gY",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "👽",
+    "tags": [
+      "Türk Sineması",
+      "Komedi",
+      "G.O.R.A."
+    ]
+  },
+  {
+    "id": "tr-flm-03",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "G.O.R.A. — Komutan Logar, Bir Cisim Yaklaşıyor!",
+    "year": 2004,
+    "hint": "Köprüdeki nöbetçinin uzay gemisi ekranına bakıp verdiği meşhur alarm.",
+    "youtubeId": "xUTLmCMQCQ4",
+    "backupYoutubeIds": [
+      "bytwhNZjUSg"
+    ],
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "🛸",
+    "tags": [
+      "Türk Sineması",
+      "Komedi",
+      "G.O.R.A."
+    ]
+  },
+  {
+    "id": "tr-flm-04",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "Vizontele — Zeki Müren de Bizi Görecek Mi?",
+    "year": 2001,
+    "hint": "Kasabaya ilk televizyon geldiğinde sorulan o masum soru!",
+    "youtubeId": "wJm_qRAwsPA",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "📺",
+    "tags": [
+      "Türk Sineması",
+      "Komedi"
+    ]
+  },
+  {
+    "id": "tr-flm-05",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "Neşeli Günler — Turşu Suyu Kavgası",
+    "year": 1978,
+    "hint": "Limonla mı yapılır sirkeyle mi? Türk sinemasının en meşhur tartışması!",
+    "youtubeId": "SHKwzicmghY",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🥒",
+    "tags": [
+      "Yeşilçam",
+      "Aile",
+      "Komedi"
+    ]
+  },
+  {
+    "id": "tr-flm-06",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "Selvi Boylum Al Yazmalım — Sevgi Neydi?",
+    "year": 1977,
+    "hint": "'Sevgi iyilikti, dostluktu, sevgi emekti' repliğinin geçtiği final sahnesi.",
+    "youtubeId": "EhzNJP-gRuY",
+    "youtubeStartSec": 5,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 35,
+    "posterEmoji": "🧣",
+    "tags": [
+      "Yeşilçam",
+      "Dram"
+    ]
+  },
+  {
+    "id": "tr-flm-07",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "Süt Kardeşler — Gulyabani Benim!",
+    "year": 1976,
+    "hint": "Konağı birbirine katan, Şaban'ın korkulu rüyası olan sahne!",
+    "youtubeId": "Vd9WVDCc7po",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "👻",
+    "tags": [
+      "Yeşilçam",
+      "Kemal Sunal"
+    ]
+  },
+  {
+    "id": "tr-flm-08",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "Kibar Feyzo — Faşo Ağa",
+    "year": 1978,
+    "hint": "Kemal Sunal ve Şener Şen'in efsane 'Faşo' sorgusu!",
+    "youtubeId": "-8BpV7DQy4E",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "🧱",
+    "tags": [
+      "Yeşilçam",
+      "Kemal Sunal"
+    ]
+  },
+  {
+    "id": "tr-flm-09",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "Tosun Paşa — Yeşil Vadi Kavgası",
+    "year": 1976,
+    "hint": "Tellioğulları ile Seferoğulları arasındaki efsane Yeşil Vadi mücadelesi!",
+    "youtubeId": "pQcz0allV4A",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 30,
+    "posterEmoji": "🏜️",
+    "tags": [
+      "Yeşilçam",
+      "Kemal Sunal",
+      "Şener Şen"
+    ]
+  },
+  {
+    "id": "tr-flm-10",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "Çöpçüler Kralı — Islatmışlar Amir Bey",
+    "year": 1977,
+    "hint": "Apti Şakrak'ın zabıta amiriyle mahalledeki unutulmaz diyaloğu!",
+    "youtubeId": "VQDKjNPqSpg",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "🧹",
+    "tags": [
+      "Yeşilçam",
+      "Kemal Sunal"
+    ]
+  },
+  {
+    "id": "tr-flm-11",
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "title": "Babam ve Oğlum — Ona Bir Oda Ver Baba!",
+    "year": 2005,
+    "hint": "Sinema salonlarını gözyaşına boğan unutulmaz Çağan Irmak sahnesi.",
+    "youtubeId": "wC-Im8GO_jI",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "😢",
+    "tags": [
+      "Türk Sineması",
+      "Dram"
+    ]
+  },
+  {
+    "id": "tr-dzi-01",
+    "type": "scene",
+    "category": "tr_diziler",
+    "title": "Süper Baba — Bana Bir Masal Anlat Baba",
+    "year": 1993,
+    "hint": "90'larda Çengelköy sokaklarını ve Fiko'yu hatırlatan unutulmaz dizi şarkısı!",
+    "musicQuery": "Yeni Türkü Bana Bir Masal Anlat Baba",
+    "youtubeId": "zQrwstE9UHA",
+    "backupYoutubeIds": [
+      "728j1NkGBL0"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🏘️",
+    "tags": [
+      "90'lar Dizi",
+      "Yeni Türkü"
+    ]
+  },
+  {
+    "id": "tr-dzi-02",
+    "type": "scene",
+    "category": "tr_diziler",
+    "title": "Kurtlar Vadisi — Cendere",
+    "year": 2003,
+    "hint": "Perşembe akşamlarını durduran, ilk notasıyla tüyleri diken diken eden jenerik!",
+    "musicQuery": "Gökhan Kırdar Cendere",
+    "youtubeId": "Fh7FwaZPnHw",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 28,
+    "posterEmoji": "🐺",
+    "tags": [
+      "Dizi Müziği",
+      "Cendere"
+    ]
+  },
+  {
+    "id": "tr-dzi-03",
+    "type": "scene",
+    "category": "tr_diziler",
+    "title": "Avrupa Yakası — 1. Sezon Jenerik",
+    "year": 2004,
+    "hint": "Nişantaşı, Burhan Altıntop ve Gaffur'lu Çarşamba kahkahalarının açılışı!",
+    "youtubeId": "hUxCD1uw-3U",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 28,
+    "posterEmoji": "☕",
+    "tags": [
+      "Dizi Müziği",
+      "Komedi"
+    ]
+  },
+  {
+    "id": "tr-dzi-04",
+    "type": "scene",
+    "category": "tr_diziler",
+    "title": "Ezel — Jenerik Müziği (Toygar Işıklı)",
+    "year": 2009,
+    "hint": "Ömer'in intikam hikayesi ve Ramiz Dayı'yı hatırlatan ikonik tema!",
+    "musicQuery": "Toygar Işıklı Ezel",
+    "posterEmoji": "🃏",
+    "tags": [
+      "Dizi Müziği",
+      "Toygar Işıklı"
+    ]
+  },
+  {
+    "id": "tr-dzi-05",
+    "type": "scene",
+    "category": "tr_diziler",
+    "title": "Aşk-ı Memnu — Jenerik Müziği",
+    "year": 2008,
+    "hint": "Bihter, Behlül ve Ziyagil yalısını saniyesinde akla getiren piyano!",
+    "musicQuery": "Toygar Işıklı Aşk-ı Memnu",
+    "posterEmoji": "🎹",
+    "tags": [
+      "Dizi Müziği",
+      "Aşk-ı Memnu"
+    ]
+  },
+  {
+    "id": "tr-dzi-06",
+    "type": "scene",
+    "category": "tr_diziler",
+    "title": "Yaprak Dökümü — Jenerik Müziği",
+    "year": 2006,
+    "hint": "'Aman Ali Rıza Bey tadımız kaçmasın!' dizisinin hüzünlü jeneriği.",
+    "musicQuery": "Toygar Işıklı Yaprak Dökümü",
+    "posterEmoji": "🍂",
+    "tags": [
+      "Dizi Müziği",
+      "Dram"
+    ]
+  },
+  {
+    "id": "tr-dzi-07",
+    "type": "scene",
+    "category": "tr_diziler",
+    "title": "Behzat Ç. — Olsun (Pilli Bebek)",
+    "year": 2010,
+    "hint": "Ankara geceleri ve cinayet büro ekibinin unutulmaz rock parçası!",
+    "musicQuery": "Pilli Bebek Olsun",
+    "posterEmoji": "🚓",
+    "tags": [
+      "Dizi Müziği",
+      "Ankara"
+    ]
+  },
+  {
+    "id": "tr-dzi-08",
+    "type": "scene",
+    "category": "tr_diziler",
+    "title": "Leyla ile Mecnun — Eksik Bir Şey Mi Var",
+    "year": 2011,
+    "hint": "Kireçburnu sahili, İsmail Abi ve Mecnun'u hatırlatan efsane şarkı!",
+    "musicQuery": "Ezginin Günlüğü Eksik Bir Şey",
+    "posterEmoji": "🚢",
+    "tags": [
+      "Dizi Müziği",
+      "Komedi"
+    ]
+  },
+  {
+    "id": "tr-mag-01",
+    "type": "quote",
+    "category": "magazin_tv",
+    "title": "Fatih Terim — \"What Can I Do Sometimes?\"",
+    "year": 2008,
+    "hint": "Türk futbol tarihinin en ikonik İngilizce basın toplantısı repliği!",
+    "youtubeId": "GE7bsD6TOZY",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 26,
+    "posterEmoji": "⚽",
+    "tags": [
+      "Magazin & TV",
+      "Futbol",
+      "Viral"
+    ]
+  },
+  {
+    "id": "tr-mag-02",
+    "type": "scene",
+    "category": "magazin_tv",
+    "title": "Ajdar — Çikita Muz (Dünya Hiperstarı)",
+    "year": 2006,
+    "hint": "2000'ler Türk televizyon ve pop tarihinin en absürt viral fenomeni!",
+    "youtubeId": "wvQDIL5BrBY",
+    "youtubeStartSec": 12,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 36,
+    "posterEmoji": "🍌",
+    "tags": [
+      "Magazin & TV",
+      "Viral",
+      "Komik"
+    ]
+  },
+  {
+    "id": "tr-mag-03",
+    "type": "quote",
+    "category": "magazin_tv",
+    "title": "İbrahim Tatlıses — \"Oxford Vardı da Biz mi Gitmedik?\"",
+    "year": 1998,
+    "hint": "İmparator'un yıllardır caps ve espri konusu olan efsane çıkışı!",
+    "youtubeId": "ARHetXT8E5Y",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "🎓",
+    "tags": [
+      "Magazin & TV",
+      "İbo Show"
+    ]
+  },
+  {
+    "id": "tr-mag-04",
+    "type": "quote",
+    "category": "magazin_tv",
+    "title": "Mahmut Tuncer — \"Mantık A'dan B'ye, Halay Her Yere!\"",
+    "year": 2014,
+    "hint": "Einstein'a meydan okuyan unutulmaz canlı yayın felsefesi!",
+    "youtubeId": "5HmlMbIqx64",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "🕺",
+    "tags": [
+      "Magazin & TV",
+      "Komik",
+      "Viral"
+    ]
+  },
+  {
+    "id": "tr-mag-05",
+    "type": "quote",
+    "category": "magazin_tv",
+    "title": "Bülent Ersoy — \"Dordurma\" Sahnesi",
+    "year": 2012,
+    "hint": "Diva'nın telaffuzu ve mimikleriyle stüdyoyu kırıp geçirdiği an!",
+    "youtubeId": "69XCvNlmaGk",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 26,
+    "posterEmoji": "🍦",
+    "tags": [
+      "Magazin & TV",
+      "Diva"
+    ]
+  },
+  {
+    "id": "tr-mag-06",
+    "type": "quote",
+    "category": "magazin_tv",
+    "title": "Yıldız Tilbe — Muhabirle Efsane Röportaj",
+    "year": 2015,
+    "hint": "Yıldız Tilbe'nin magazin muhabirine verdiği filtresiz tepki!",
+    "youtubeId": "VNK198BaXAU",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "Magazin & TV",
+      "Röportaj"
+    ]
+  },
+  {
+    "id": "tr-mag-07",
+    "type": "quote",
+    "category": "magazin_tv",
+    "title": "Banu Alkan — \"Sen Ormanların Kralıysan Ben de Afrodit'im!\"",
+    "year": 2017,
+    "hint": "Afrodit'in şaka programında verdiği unutulmaz özgüven dersi!",
+    "youtubeId": "5WQkshzgyzE",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 28,
+    "posterEmoji": "👑",
+    "tags": [
+      "Magazin & TV",
+      "Afrodit"
+    ]
+  },
+  {
+    "id": "tr-mag-08",
+    "type": "quote",
+    "category": "magazin_tv",
+    "title": "Yılmaz Vural — Hakem Odası Baskını Anısı",
+    "year": 2016,
+    "hint": "Türk futbolunun en renkli hocasının kahkaha garantili soyunma odası anısı!",
+    "youtubeId": "NLlKQ8Te1c8",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 30,
+    "posterEmoji": "🗣️",
+    "tags": [
+      "Magazin & TV",
+      "Futbol"
+    ]
+  },
+  {
+    "id": "tr-mag-09",
+    "type": "quote",
+    "category": "magazin_tv",
+    "title": "Ahmet Çakar — Beyaz Futbol Efsane Anılar",
+    "year": 2018,
+    "hint": "Pazar gecelerinin kaotik futbol tartışma programından kahkaha anı!",
+    "youtubeId": "XEtsFEpEAAw",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 30,
+    "posterEmoji": "📺",
+    "tags": [
+      "Magazin & TV",
+      "Beyaz Futbol"
+    ]
+  },
+  {
+    "id": "tr-mag-10",
+    "type": "scene",
+    "category": "magazin_tv",
+    "title": "Kaptan Tsubasa — 90'lar TV Açılış Jeneriği",
+    "year": 1995,
+    "hint": "90'larda sabah kuşağında herkesi ekran başına kilitleyen bitmeyen saha!",
+    "musicQuery": "Moete Hero Captain Tsubasa",
+    "youtubeId": "1S8jS3wn4QY",
+    "youtubeStartSec": 0,
+    "youtubeIntroSec": 6,
+    "youtubeEndSec": 28,
+    "posterEmoji": "⚽",
+    "tags": [
+      "90'lar TV",
+      "Çizgi Film"
+    ]
+  },
+  {
+    "id": "tr-pop-056",
+    "title": "Tarkan — Kış Güneşi",
+    "year": 1994,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Megastar’ın duygusal 90’lar klasiği",
+    "musicQuery": "Tarkan Kış Güneşi",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-057",
+    "title": "Tarkan — Hüp",
+    "year": 2001,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Karma albümünün en enerjik hiti",
+    "musicQuery": "Tarkan Hüp",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-058",
+    "title": "Tarkan — Yolla",
+    "year": 2017,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "10 albümünün çıkış şarkısı",
+    "musicQuery": "Tarkan Yolla",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Pop",
+      "Hit"
+    ]
+  },
+  {
+    "id": "tr-pop-059",
+    "title": "Tarkan — Hepsi Senin Mi?",
+    "year": 1994,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Aacayipsin albümünün efsanesi",
+    "musicQuery": "Tarkan Hepsi Senin Mi",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-060",
+    "title": "Sezen Aksu — Kaybolan Yıllar",
+    "year": 1977,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Minik Serçe’nin zamansız klasiği",
+    "musicQuery": "Sezen Aksu Kaybolan Yıllar",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Klasik",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-061",
+    "title": "Sezen Aksu — Firuze",
+    "year": 1982,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Aysel Gürel sözleriyle efsane şarkı",
+    "musicQuery": "Sezen Aksu Firuze",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "80ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-062",
+    "title": "Sezen Aksu — Tutuklu",
+    "year": 1998,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Adı Bende Saklı albümünden",
+    "musicQuery": "Sezen Aksu Tutuklu",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-063",
+    "title": "Sezen Aksu — Gidiyorum",
+    "year": 1986,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Git albümünün unutulmaz vedası",
+    "musicQuery": "Sezen Aksu Gidiyorum",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "80ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-064",
+    "title": "Sezen Aksu — Rakkas",
+    "year": 1995,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Işık Doğudan Yükselir’in hareketli hiti",
+    "musicQuery": "Sezen Aksu Rakkas",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-065",
+    "title": "Mustafa Sandal — Jest Oldu",
+    "year": 1996,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Gölgede Aynı albümünün klasiği",
+    "musicQuery": "Mustafa Sandal Jest Oldu",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-066",
+    "title": "Mustafa Sandal — Pazara Kadar",
+    "year": 2000,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Pazara kadar değil mezara kadar!",
+    "musicQuery": "Mustafa Sandal Pazara Kadar",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-067",
+    "title": "Serdar Ortaç — Bilsem Ki",
+    "year": 1999,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "90’lar sonunun en çok çalınan slow hiti",
+    "musicQuery": "Serdar Ortaç Bilsem Ki",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-068",
+    "title": "Serdar Ortaç — Mesafe",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2006 yazının vazgeçilmezi",
+    "musicQuery": "Serdar Ortaç Mesafe",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-069",
+    "title": "Serdar Ortaç — Şeytan",
+    "year": 2008,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Nefes albümünün baş tacı",
+    "musicQuery": "Serdar Ortaç Şeytan",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-070",
+    "title": "Kenan Doğulu — Baş Harfi Ben",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Festival albümünün aşk şarkısı",
+    "musicQuery": "Kenan Doğulu Baş Harfi Ben",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-071",
+    "title": "Kenan Doğulu — Kurşun Adres Sormaz Ki",
+    "year": 1994,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sımsıkı Sıkı Sıkı albümünden",
+    "musicQuery": "Kenan Doğulu Kurşun Adres Sormaz Ki",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-072",
+    "title": "Kenan Doğulu — Aşk Oyunu",
+    "year": 2003,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Demedi Deme albümünden hit",
+    "musicQuery": "Kenan Doğulu Aşk Oyunu",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-073",
+    "title": "Sertab Erener — Yanarım",
+    "year": 1999,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sertab albümünün efsane nakaratı",
+    "musicQuery": "Sertab Erener Yanarım",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-074",
+    "title": "Sertab Erener & Voice Male — Zor Kadin",
+    "year": 1999,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Güçlü vokalli 90’lar klasiği",
+    "musicQuery": "Sertab Erener Zor Kadın",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-075",
+    "title": "Sertab Erener — Olsun",
+    "year": 2016,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Kırık Kalpler Albümü’nden",
+    "musicQuery": "Sertab Erener Olsun",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Pop",
+      "Slow"
+    ]
+  },
+  {
+    "id": "tr-pop-076",
+    "title": "Hande Yener — Acı Veriyor",
+    "year": 2004,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Aşk Kadın Ruhundan Anlamıyor’dan",
+    "musicQuery": "Hande Yener Acı Veriyor",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-077",
+    "title": "Hande Yener — Acele Etme",
+    "year": 2004,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2004 yaz hitlerinden",
+    "musicQuery": "Hande Yener Acele Etme",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-078",
+    "title": "Hande Yener — Sebastian",
+    "year": 2015,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Söyle ona... ile başlayan viral hit",
+    "musicQuery": "Hande Yener Sebastian",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-079",
+    "title": "Demet Akalın — Türkan",
+    "year": 2012,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Türkan Şoray’a selam gönderen hit",
+    "musicQuery": "Demet Akalın Türkan",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-080",
+    "title": "Demet Akalın — Çalkala",
+    "year": 2012,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Giderli 16 albümünün hareketli parçası",
+    "musicQuery": "Demet Akalın Çalkala",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-081",
+    "title": "Demet Akalın — Bebek",
+    "year": 2008,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Dans Et albümünden",
+    "musicQuery": "Demet Akalın Bebek",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-082",
+    "title": "Gülşen — Yatcaz Kalkcaz Ordayım",
+    "year": 2013,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Beni Durdursan Mı albümünün bombası",
+    "musicQuery": "Gülşen Yatcaz Kalkcaz Ordayım",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-083",
+    "title": "Gülşen — Dan Dan",
+    "year": 2015,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Bangır Bangır albümünden",
+    "musicQuery": "Gülşen Dan Dan",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-084",
+    "title": "Gülşen — Yurtta Aşk Cihanda Aşk (Dance Version)",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2006’nın en enerjik pop şarkısı",
+    "musicQuery": "Gülşen Yurtta Aşk Cihanda Aşk",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-085",
+    "title": "Ajda Pekkan — Uykusuz Her Gece",
+    "year": 1983,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Süperstar’ın 80’ler efsanesi",
+    "musicQuery": "Ajda Pekkan Uykusuz Her Gece",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "80ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-086",
+    "title": "Ajda Pekkan — Bambaşka Biri",
+    "year": 1979,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "I Will Survive’ın Türkçe efsanesi",
+    "musicQuery": "Ajda Pekkan Bambaşka Biri",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "70ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-087",
+    "title": "Ajda Pekkan — Resim (By Volga Tamöz)",
+    "year": 2009,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Serdar Ortaç imzalı hit",
+    "musicQuery": "Ajda Pekkan Resim",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-088",
+    "title": "Nil Karaibrahimgil — Kek",
+    "year": 2002,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Nil Dünyası albümünün eğlenceli hiti",
+    "musicQuery": "Nil Karaibrahimgil Kek",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-089",
+    "title": "Nil Karaibrahimgil — Pirlanta",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Tek Taşımı Kendim Aldım albümünden",
+    "musicQuery": "Nil Karaibrahimgil Pırlanta",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-090",
+    "title": "Nil Karaibrahimgil — Kanatlarım Var Ruhumda",
+    "year": 2014,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Bi Küçük Eylül Meselesi şarkısı",
+    "musicQuery": "Nil Karaibrahimgil Kanatlarım Var Ruhumda",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-091",
+    "title": "Yalın — Küçücüğüm",
+    "year": 2005,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Bir Bakmışsın albümünün romantik hiti",
+    "musicQuery": "Yalın Küçücüğüm",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-092",
+    "title": "Yalın — Cumhuriyet",
+    "year": 2007,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Her Şey Sensin albümünden",
+    "musicQuery": "Yalın Cumhuriyet",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-093",
+    "title": "Yalın — Ki Sen",
+    "year": 2009,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Ben Bugün albümünün hiti",
+    "musicQuery": "Yalın Ki Sen",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-094",
+    "title": "Hadise — Düm Tek Tek",
+    "year": 2009,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2009 Eurovision 4.sü şarkımız",
+    "musicQuery": "Hadise Düm Tek Tek",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Eurovision",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-095",
+    "title": "Hadise — Aşk Kaç Beden Giyer",
+    "year": 2011,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2011 yazının en çok çalınan hiti",
+    "musicQuery": "Hadise Aşk Kaç Beden Giyer",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-096",
+    "title": "Hadise — Prenses",
+    "year": 2014,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Tavsiye albümünden",
+    "musicQuery": "Hadise Prenses",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-097",
+    "title": "Murat Boz — Janti",
+    "year": 2016,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Aynı adlı albümün çıkış parçası",
+    "musicQuery": "Murat Boz Janti",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-098",
+    "title": "Murat Boz — Özledim",
+    "year": 2009,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Şans albümünün slow klasiği",
+    "musicQuery": "Murat Boz Özledim",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-099",
+    "title": "Murat Boz — Adını Bilen Yazsın",
+    "year": 2016,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Janti albümünün en sevilenlerinden",
+    "musicQuery": "Murat Boz Adını Bilen Yazsın",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-100",
+    "title": "Sıla — Yan Benimle",
+    "year": 2016,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Mürekkep albümünden",
+    "musicQuery": "Sıla Yan Benimle",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-101",
+    "title": "Sıla — Vur Kadehi Ustam",
+    "year": 2014,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Yeni Ay albümünün efsanesi",
+    "musicQuery": "Sıla Vur Kadehi Ustam",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-102",
+    "title": "Sıla — ...dan sonra",
+    "year": 2007,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Kenan Doğulu düetiyle çıkış şarkısı",
+    "musicQuery": "Sıla Dan Sonra",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-103",
+    "title": "Mabel Matiz — Öyle Kolaysa",
+    "year": 2018,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Maya albümünün başyapıtı",
+    "musicQuery": "Mabel Matiz Öyle Kolaysa",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-104",
+    "title": "Mabel Matiz — Fırtınadayım",
+    "year": 2018,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Maya albümünden duygusal hit",
+    "musicQuery": "Mabel Matiz Fırtınadayım",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-105",
+    "title": "Edis — Martılar",
+    "year": 2021,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2021 yazının en büyük pop hiti",
+    "musicQuery": "Edis Martılar",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2020ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-106",
+    "title": "EDIS — Çok Çok",
+    "year": 2017,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "An albümünün yıldızı",
+    "musicQuery": "Edis Çok Çok",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-107",
+    "title": "Edis — Benim Ol",
+    "year": 2014,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Çıkış şarkısı",
+    "musicQuery": "Edis Benim Ol",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-108",
+    "title": "Zeynep Bastık — Lan",
+    "year": 2024,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Mabel Matiz imzalı 2024 fenomeni",
+    "musicQuery": "Zeynep Bastık Lan",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2020ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-109",
+    "title": "Semicenk — Unutmak Öyle Kolay Mı Sandın",
+    "year": 2022,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2022-2023’ün en çok dinlenenlerinden",
+    "musicQuery": "Semicenk Unutmak Öyle Kolay Mı Sandın",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2020ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-110",
+    "title": "Semicenk & Doğu Swag — Pişman Değilim",
+    "year": 2023,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Doğu Swag düetiyle viral hit",
+    "musicQuery": "Semicenk Doğu Swag Pişman Değilim",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2020ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-111",
+    "title": "Mert Demir — Ateşe Düştüm",
+    "year": 2023,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2023’ün rekor kıran slow hiti",
+    "musicQuery": "Mert Demir Ateşe Düştüm",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2020ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-112",
+    "title": "Simge — Miş Miş",
+    "year": 2015,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Çıkış yapan büyük yaz hiti",
+    "musicQuery": "Simge Miş Miş",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-113",
+    "title": "Simge — Üzülmedin mi?",
+    "year": 2017,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Ben Bazen albümünden",
+    "musicQuery": "Simge Üzülmedin Mi",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-114",
+    "title": "İrem Derici — Kalbimin Tek Sahibine",
+    "year": 2014,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Düğünlerin vazgeçilmez ilk dans şarkısı",
+    "musicQuery": "İrem Derici Kalbimin Tek Sahibine",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-115",
+    "title": "İrem Derici — Dantel",
+    "year": 2016,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Hareketli pop hiti",
+    "musicQuery": "İrem Derici Dantel",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-116",
+    "title": "Buray — İstersen",
+    "year": 2015,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "1 Şişe Aşk albümünün hiti",
+    "musicQuery": "Buray İstersen",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-117",
+    "title": "Buray — Sen Sevda Mısın",
+    "year": 2015,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Akustik ve romantik hit",
+    "musicQuery": "Buray Sen Sevda Mısın",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-118",
+    "title": "Oğuzhan Koç — Aşk Beni Yendi",
+    "year": 2013,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Ben Hala Rüyada albümünden",
+    "musicQuery": "Oğuzhan Koç Aşk Beni Yendi",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-119",
+    "title": "Oğuzhan Koç — Küsme Aşka",
+    "year": 2017,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Ünlü konuklu klibiyle hit",
+    "musicQuery": "Oğuzhan Koç Küsme Aşka",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-120",
+    "title": "Mustafa Ceceli — Limon Çiçekleri",
+    "year": 2009,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2009’un en çok sevilen aşk şarkısı",
+    "musicQuery": "Mustafa Ceceli Limon Çiçekleri",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-121",
+    "title": "Mustafa Ceceli & Elvan Günaydın — Eksik",
+    "year": 2010,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Elvan Günaydın düeti",
+    "musicQuery": "Mustafa Ceceli Elvan Günaydın Eksik",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-122",
+    "title": "Gökhan Türkmen — Büyük İnsan",
+    "year": 2008,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "İnternetten patlayan efsane şarkı",
+    "musicQuery": "Gökhan Türkmen Büyük İnsan",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-123",
+    "title": "Gökhan Türkmen — Çatı Katı",
+    "year": 2014,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "En Baştan albümünden",
+    "musicQuery": "Gökhan Türkmen Çatı Katı",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-124",
+    "title": "Emre Aydın — Afili Yalnızlık",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2006’nın rekor kıran rock-pop hiti",
+    "musicQuery": "Emre Aydın Afili Yalnızlık",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-125",
+    "title": "Emre Aydın — Hoşçakal",
+    "year": 2010,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Kağıt Evler albümünün duygusal klasiği",
+    "musicQuery": "Emre Aydın Hoşçakal",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-126",
+    "title": "Emre Aydın — Soğuk Odalar (Hüseyin Karadayı & Serdar Ayyıldız Remix)",
+    "year": 2012,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Gülden düetiyle hit",
+    "musicQuery": "Emre Aydın Gülden Soğuk Odalar",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-127",
+    "title": "Rafet El Roman — Seni Seviyorum",
+    "year": 1995,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Gençliğin Gözyaşı albümünden",
+    "musicQuery": "Rafet El Roman Seni Seviyorum",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-128",
+    "title": "Candan Erçetin — Yalan",
+    "year": 1997,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Çapkın albümünün efsanesi",
+    "musicQuery": "Candan Erçetin Yalan",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-129",
+    "title": "Candan Erçetin — Elbette",
+    "year": 1999,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Umut dolu 90’lar sonu klasiği",
+    "musicQuery": "Candan Erçetin Elbette",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-130",
+    "title": "Candan Erçetin — Gamsız Hayat",
+    "year": 2002,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Neden albümünden",
+    "musicQuery": "Candan Erçetin Gamsız Hayat",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-131",
+    "title": "Göksel — Depresyondayım",
+    "year": 2001,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Körebe albümünün kült şarkısı",
+    "musicQuery": "Göksel Depresyondayım",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-132",
+    "title": "Göksel — Sabır",
+    "year": 1997,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Yollar albümünün çıkış şarkısı",
+    "musicQuery": "Göksel Sabır",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-133",
+    "title": "Göksel — Acıyor",
+    "year": 2012,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Bende Bi’ Aşk Var albümünden",
+    "musicQuery": "Göksel Acıyor",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-134",
+    "title": "Nilüfer — Son Arzum",
+    "year": 1978,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Türk popunun en duygusal klasiklerinden",
+    "musicQuery": "Nilüfer Son Arzum",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "70ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-135",
+    "title": "Nilüfer — Şov Yapma",
+    "year": 1992,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Yine Yeni Yeniden albümünden",
+    "musicQuery": "Nilüfer Show Yapma",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-136",
+    "title": "Nilüfer — Haram Geceler",
+    "year": 1992,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "90’ların unutulmaz slow hiti",
+    "musicQuery": "Nilüfer Haram Geceler",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-137",
+    "title": "Kayahan — Yemin Ettim",
+    "year": 1991,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Usta sanatçının ölümsüz eseri",
+    "musicQuery": "Kayahan Yemin Ettim",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-138",
+    "title": "Kayahan — Atın Beni Denizlere",
+    "year": 1995,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Benim Penceremden albümünden",
+    "musicQuery": "Kayahan Atın Beni Denizlere",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-139",
+    "title": "Nazan Öncel — Gitme Kal Bu Şehirde",
+    "year": 1991,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Bir Hadise Var albümünün klasiği",
+    "musicQuery": "Nazan Öncel Gitme Kal Bu Şehirde",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-140",
+    "title": "Nazan Öncel — Erkekler De Yanar",
+    "year": 1996,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sokak Kızı albümünden",
+    "musicQuery": "Nazan Öncel Erkekler de Yanar",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-141",
+    "title": "Aşkın Nur Yengi — Ay İnanmıyorum",
+    "year": 1994,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Kara Çiçeğim albümünün efsanesi",
+    "musicQuery": "Aşkın Nur Yengi Ay İnanmıyorum",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-142",
+    "title": "Aşkın Nur Yengi — Yazık",
+    "year": 1990,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sevgiliye albümünden",
+    "musicQuery": "Aşkın Nur Yengi Yazık",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-143",
+    "title": "İzel — Hasretim",
+    "year": 1995,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Adak albümünün unutulmaz hiti",
+    "musicQuery": "İzel Hasretim",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-144",
+    "title": "İzel — Bebek",
+    "year": 2001,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2001’in en çok çalınanlarından",
+    "musicQuery": "İzel Bebek",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-145",
+    "title": "Yaşar — Kumralım",
+    "year": 1996,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Divane albümünün efsanesi",
+    "musicQuery": "Yaşar Kumralım",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-146",
+    "title": "Yaşar — Divane",
+    "year": 1996,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "90’ların en romantik şarkılarından",
+    "musicQuery": "Yaşar Divane",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-147",
+    "title": "Harun Kolçak — Gir Kanıma",
+    "year": 1991,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Beni Affet albümünün efsanesi",
+    "musicQuery": "Harun Kolçak Gir Kanıma",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-148",
+    "title": "Harun Kolçak — Yanımda Kal",
+    "year": 1991,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "90’lar popunun incisi",
+    "musicQuery": "Harun Kolçak Yanımda Kal",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-149",
+    "title": "Levent Yüksel — Tuana",
+    "year": 1993,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Med Cezir albümünün büyülü şarkısı",
+    "musicQuery": "Levent Yüksel Tuana",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-150",
+    "title": "Levent Yüksel — Dedikodu",
+    "year": 1993,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Hareketli 90’lar klasiği",
+    "musicQuery": "Levent Yüksel Dedikodu",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-151",
+    "title": "Emel Müftüoğlu — Hovarda",
+    "year": 1995,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sezen Aksu imzalı 90’lar bombası",
+    "musicQuery": "Emel Müftüoğlu Hovarda",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-152",
+    "title": "Bendeniz — Ya Sen Ya Hiç",
+    "year": 1993,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "90’ların ikonik çıkış şarkısı",
+    "musicQuery": "Bendeniz Ya Sen Ya Hiç",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-153",
+    "title": "Reyhan Karaca — Sevdik Sevdalandık",
+    "year": 1997,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "97 yazının vazgeçilmezi",
+    "musicQuery": "Reyhan Karaca Sevdik Sevdalandık",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-154",
+    "title": "Demet Sağıroğlu — Arnavut Kaldırımı",
+    "year": 1994,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Kınalı Bebek albümünün şaheseri",
+    "musicQuery": "Demet Sağıroğlu Arnavut Kaldırımı",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-155",
+    "title": "Deniz Seki — Aşk",
+    "year": 2001,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Şeffaf albümünün slow hiti",
+    "musicQuery": "Deniz Seki Aşk",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-156",
+    "title": "Bengü — Korkma Kalbim (Klip Versiyon)",
+    "year": 2007,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Serdar Ortaç düetiyle 2007 hiti",
+    "musicQuery": "Bengü Serdar Ortaç Korkma Kalbim",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-157",
+    "title": "Hepsi — Olmaz Oğlan",
+    "year": 2005,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2000’lerin efsane kız grubu",
+    "musicQuery": "Hepsi Olmaz Oğlan",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-158",
+    "title": "Gülben Ergen — Kandıramazsın Beni (Selam Yalnızlık)",
+    "year": 2004,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Uçacaksın albümünden",
+    "musicQuery": "Gülben Ergen Kandıramazsın Beni",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-159",
+    "title": "Gökhan Özen — Aramazsan Arama",
+    "year": 2001,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Duman Gözlüm albümünün hit şarkısı",
+    "musicQuery": "Gökhan Özen Aramazsan Arama",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-160",
+    "title": "Emre Altuğ — Sıcak",
+    "year": 2003,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sıcak albümünden yaz klasiği",
+    "musicQuery": "Emre Altuğ Sıcak",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-161",
+    "title": "Mirkelam — Tavla",
+    "year": 1995,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Koşan adamın 90’lar klasiği",
+    "musicQuery": "Mirkelam Tavla",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-162",
+    "title": "Mirkelam — Unutulmaz",
+    "year": 2001,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2000’ler başı hiti",
+    "musicQuery": "Mirkelam Unutulmaz",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-163",
+    "title": "Mazhar Alanson — Yandım",
+    "year": 2002,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Türk Lokumuyla Tatlı Rüyalar’dan",
+    "musicQuery": "Mazhar Alanson Yandım",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-164",
+    "title": "MFÖ — Ali Desidero",
+    "year": 1990,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Geldiler albümünün eğlenceli klasiği",
+    "musicQuery": "MFÖ Ali Desidero",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-165",
+    "title": "MFÖ — Güllerin İçinden",
+    "year": 1985,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Peki Peki Anladık albümünden",
+    "musicQuery": "MFÖ Güllerin İçinden",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "80ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-166",
+    "title": "Özdemir Erdoğan — Gurbet",
+    "year": 1972,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Türk müziğinin ölümsüz klasiği",
+    "musicQuery": "Özdemir Erdoğan Gurbet",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "70ler",
+      "Klasik"
+    ]
+  },
+  {
+    "id": "tr-pop-167",
+    "title": "Fikret Kizilok — Gönül",
+    "year": 1991,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Yadigar albümünün incisi",
+    "musicQuery": "Fikret Kızılok Gönül",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Klasik"
+    ]
+  },
+  {
+    "id": "tr-pop-168",
+    "title": "Zeki Müren — Şimdi Uzaklardasın",
+    "year": 1966,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sanat Güneşi’nin en sevilen eseri",
+    "musicQuery": "Zeki Müren Şimdi Uzaklardasın",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "TSM",
+      "Klasik"
+    ]
+  },
+  {
+    "id": "tr-pop-169",
+    "title": "Zeki Müren — Gitme Sana Muhtacim",
+    "year": 1986,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sanat Güneşi’nden ölümsüz klasik",
+    "musicQuery": "Zeki Müren Gitme Sana Muhtacım",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "TSM",
+      "Klasik"
+    ]
+  },
+  {
+    "id": "tr-pop-170",
+    "title": "Tanju Okan — Öyle Sarhoş Olsam ki",
+    "year": 1973,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Efsane bariton sesin klasiği",
+    "musicQuery": "Tanju Okan Öyle Sarhoş Olsam Ki",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "70ler",
+      "Klasik"
+    ]
+  },
+  {
+    "id": "tr-pop-171",
+    "title": "Alpay — Fabrika Kızı",
+    "year": 1970,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Yeşilçam tadında 70’ler klasiği",
+    "musicQuery": "Alpay Fabrika Kızı",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "70ler",
+      "Klasik"
+    ]
+  },
+  {
+    "id": "tr-pop-172",
+    "title": "Erol Evgin — Sevdan Olmasa",
+    "year": 1978,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "70’lerin en zarif aşk şarkısı",
+    "musicQuery": "Erol Evgin Sevdan Olmasa",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "70ler",
+      "Pop"
+    ]
+  },
+  {
+    "id": "tr-pop-173",
+    "title": "Barış Manço — Sarı Çizmeli Mehmet Ağa",
+    "year": 1979,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Yeni Bir Gün albümünün efsanesi",
+    "musicQuery": "Barış Manço Sarı Çizmeli Mehmet Ağa",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "70ler"
+    ]
+  },
+  {
+    "id": "tr-pop-174",
+    "title": "Barış Manço — Dönence",
+    "year": 1981,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sözüm Meclisten Dışarı’nın başyapıtı",
+    "musicQuery": "Barış Manço Dönence",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "80ler"
+    ]
+  },
+  {
+    "id": "tr-pop-175",
+    "title": "Barış Manço — Kol Düğmeleri",
+    "year": 1967,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "İlk büyük Barış Manço klasiği",
+    "musicQuery": "Barış Manço Kol Düğmeleri",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "60lar"
+    ]
+  },
+  {
+    "id": "tr-pop-176",
+    "title": "Cem Karaca — Resimdeki Gözyaşları",
+    "year": 1968,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Anadolu rock’ın en dokunaklı eseri",
+    "musicQuery": "Cem Karaca Resimdeki Gözyaşları",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "60lar"
+    ]
+  },
+  {
+    "id": "tr-pop-177",
+    "title": "Cem Karaca — Islak Islak",
+    "year": 1992,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Nerede Kalmıştık albümünün efsanesi",
+    "musicQuery": "Cem Karaca Islak Islak",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "90lar"
+    ]
+  },
+  {
+    "id": "tr-pop-178",
+    "title": "Cem Karaca — Ceviz Ağacı",
+    "year": 1990,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Nazım Hikmet şiirinden ölümsüz şarkı",
+    "musicQuery": "Cem Karaca Ceviz Ağacı",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "90lar"
+    ]
+  },
+  {
+    "id": "tr-pop-179",
+    "title": "Erkin Koray — Fesuphanallah",
+    "year": 1974,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Elektronik Türküler döneminin efsanesi",
+    "musicQuery": "Erkin Koray Fesuphanallah",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "70ler"
+    ]
+  },
+  {
+    "id": "tr-pop-180",
+    "title": "Erkin Koray — Çöpçüler",
+    "year": 1977,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Aşkımız Bitecek böyle giderse...",
+    "musicQuery": "Erkin Koray Çöpçüler",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "70ler"
+    ]
+  },
+  {
+    "id": "tr-pop-181",
+    "title": "Erkin Koray — Şaşkın",
+    "year": 1974,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Baba Erkin Koray’ın unutulmaz hiti",
+    "musicQuery": "Erkin Koray Şaşkın",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "70ler"
+    ]
+  },
+  {
+    "id": "tr-pop-182",
+    "title": "Edip Akbayram — Aldırma Gönül",
+    "year": 1977,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sabahattin Ali şiirinden başyapıt",
+    "musicQuery": "Edip Akbayram Aldırma Gönül",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "70ler"
+    ]
+  },
+  {
+    "id": "tr-pop-183",
+    "title": "Edip Akbayram — Hasretinle Yandı Gönlüm",
+    "year": 1979,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Türk müziğinin en güçlü yorumlarından",
+    "musicQuery": "Edip Akbayram Hasretinle Yandı Gönlüm",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "70ler"
+    ]
+  },
+  {
+    "id": "tr-pop-184",
+    "title": "Selda Bagcan — Adaletin Bu mu Dünya",
+    "year": 1976,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Dünya çapında tanınan Anadolu rock klasiği",
+    "musicQuery": "Selda Bağcan Adaletin Bu Mu Dünya",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Anadolu Rock",
+      "70ler"
+    ]
+  },
+  {
+    "id": "tr-pop-185",
+    "title": "Haluk LEVENT — Akdeniz Akşamları",
+    "year": 1993,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sahil gitarlarının vazgeçilmezi",
+    "musicQuery": "Haluk Levent Akdeniz Akşamları",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-186",
+    "title": "Haluk Levent — Elfida",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Akşam Üstü albümünün efsanesi",
+    "musicQuery": "Haluk Levent Elfida",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-187",
+    "title": "Duman — Yürek",
+    "year": 2013,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Darmaduman albümünün hit şarkısı",
+    "musicQuery": "Duman Yürek",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-188",
+    "title": "Duman — Elleri Ellerime",
+    "year": 2009,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Duman II albümünün sevilen parçası",
+    "musicQuery": "Duman Elleri Ellerime",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-189",
+    "title": "Duman — Bu Akşam",
+    "year": 2002,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Belki Alışman Lazım albümünden",
+    "musicQuery": "Duman Bu Akşam",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-190",
+    "title": "Duman — Köprüaltı",
+    "year": 1999,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Eski Köprünün Altında albümünden",
+    "musicQuery": "Duman Köprüaltı",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-191",
+    "title": "Mor ve Ötesi — Deli",
+    "year": 2008,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2008 Eurovision temsilcimiz",
+    "musicQuery": "Mor ve Ötesi Deli",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Eurovision",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-192",
+    "title": "Mor ve Ötesi — Oyunbozan",
+    "year": 2004,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Dünya Yalan Söylüyor albümünden",
+    "musicQuery": "Mor ve Ötesi Oyunbozan",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-193",
+    "title": "maNga — We Could Be The Same (Istanbul)",
+    "year": 2010,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2010 Eurovision 2.si efsane şarkı",
+    "musicQuery": "maNga We Could Be the Same",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Eurovision",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-194",
+    "title": "maNga — Cevapsız Sorular",
+    "year": 2009,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Şehr-i Hüzün albümünün incisi",
+    "musicQuery": "maNga Cevapsız Sorular",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-195",
+    "title": "Teoman — İstanbul'da Sonbahar",
+    "year": 2001,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Gönülçelen albümünün başyapıtı",
+    "musicQuery": "Teoman İstanbulda Sonbahar",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-196",
+    "title": "Teoman — Kupa Kızı Ve Sinek Valesi",
+    "year": 2003,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Teoman albümünden efsane",
+    "musicQuery": "Teoman Kupa Kızı ve Sinek Valesi",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-197",
+    "title": "Şebnem Ferah — Yağmurlar",
+    "year": 1996,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Kadın albümünün güçlü klasiği",
+    "musicQuery": "Şebnem Ferah Yağmurlar",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-198",
+    "title": "Şebnem Ferah — Can Kırıkları",
+    "year": 2005,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2005 rock efsanesi",
+    "musicQuery": "Şebnem Ferah Can Kırıkları",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-199",
+    "title": "Athena — For Real",
+    "year": 2004,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2004 Eurovision 4.sü ska-punk hiti",
+    "musicQuery": "Athena For Real",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Eurovision",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-200",
+    "title": "Athena — Kafama Göre",
+    "year": 2010,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Pis albümünün enerjik hiti",
+    "musicQuery": "Athena Kafama Göre",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-201",
+    "title": "Yüksek Sadakat — Belki Üstümüzden Bir Kuş Geçer",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2006’nın unutulmaz rock klasiği",
+    "musicQuery": "Yüksek Sadakat Belki Üstümüzden Bir Kuş Geçer",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-202",
+    "title": "Yüksek Sadakat — Haydi Gel İçelim",
+    "year": 2008,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Katil & Maktûl albümünden",
+    "musicQuery": "Yüksek Sadakat Haydi Gel İçelim",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-203",
+    "title": "Gripin — Aşk Nereden Nereye",
+    "year": 2012,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Yalnızlığın Çaresini Bulmuşlar’dan",
+    "musicQuery": "Gripin Aşk Nerden Nereye",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-204",
+    "title": "Gripin — Böyle Kahpedir Dünya",
+    "year": 2007,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2007 rock hiti",
+    "musicQuery": "Gripin Böyle Kahpedir Dünya",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-205",
+    "title": "Seksendört — Ölürüm Hasretinle",
+    "year": 2005,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2000’lerin efsane rock şarkısı",
+    "musicQuery": "Seksendört Ölürüm Hasretinle",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-206",
+    "title": "Seksendört — Söyle",
+    "year": 2011,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Akıyor Zaman albümünden",
+    "musicQuery": "Seksendört Söyle",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-207",
+    "title": "Pinhani — Hele Bi Gel",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Kavak Yelleri döneminin efsanesi",
+    "musicQuery": "Pinhani Hele Bi Gel",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-208",
+    "title": "Pinhani — Beni Sen İnandır",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "İnandığın Masallar albümünden",
+    "musicQuery": "Pinhani Beni Sen İnandır",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-209",
+    "title": "Hayko Cepkin — Fırtınam",
+    "year": 2005,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sakin Olmam Lazım albümünden",
+    "musicQuery": "Hayko Cepkin Fırtınam",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-210",
+    "title": "Yüzyüzeyken Konuşuruz — Dinle Beni Bi'",
+    "year": 2018,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Yeni nesil indie rock hiti",
+    "musicQuery": "Yüzyüzeyken Konuşuruz Dinle Beni Bi",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Indie"
+    ]
+  },
+  {
+    "id": "tr-pop-211",
+    "title": "Dolu Kadehi Ters Tut — Yapma N'olursun",
+    "year": 2017,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Indie rock’ın sevilen şarkısı",
+    "musicQuery": "Dolu Kadehi Ters Tut Yapma Nolursun",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Indie"
+    ]
+  },
+  {
+    "id": "tr-pop-212",
+    "title": "Madrigal — Seni Dert Etmeler",
+    "year": 2020,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2020’lerin en büyük indie rock hiti",
+    "musicQuery": "Madrigal Seni Dert Etmeler",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2020ler",
+      "Indie"
+    ]
+  },
+  {
+    "id": "tr-pop-213",
+    "title": "Canozan — Sar Bu Şehri (Akustik)",
+    "year": 2018,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Akustik indie klasiği",
+    "musicQuery": "Can Ozan Sar Bu Şehri",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2010lar",
+      "Indie"
+    ]
+  },
+  {
+    "id": "tr-pop-214",
+    "title": "Dedublüman — Belki",
+    "year": 2022,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2022’nin rekor kıran alternatif rock hiti",
+    "musicQuery": "Dedublüman Belki",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2020ler",
+      "Rock"
+    ]
+  },
+  {
+    "id": "tr-pop-215",
+    "title": "İbrahim Tatlıses — Haydi Söyle",
+    "year": 1994,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "90’ların en sevilen arabesk hiti",
+    "musicQuery": "İbrahim Tatlıses Haydi Söyle",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Arabesk",
+      "90lar"
+    ]
+  },
+  {
+    "id": "tr-pop-216",
+    "title": "İbrahim Tatlıses — Dom Dom Kurşunu",
+    "year": 1979,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Türkü-arabesk efsanesi",
+    "musicQuery": "İbrahim Tatlıses Dom Dom Kurşunu",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Arabesk",
+      "Türkü"
+    ]
+  },
+  {
+    "id": "tr-pop-217",
+    "title": "Bergen — Sen Affetsen",
+    "year": 1986,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Acıların Kadını’nın unutulmaz eseri",
+    "musicQuery": "Bergen Sen Affetsen Ben Affetmem",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Arabesk",
+      "80ler"
+    ]
+  },
+  {
+    "id": "tr-pop-218",
+    "title": "Ebru Gündes — Fırtınalar",
+    "year": 1995,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Ben Daha Büyümedim albümünden",
+    "musicQuery": "Ebru Gündeş Fırtınalar",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Fantezi",
+      "90lar"
+    ]
+  },
+  {
+    "id": "tr-pop-219",
+    "title": "Ebru Gündes — Çingenem",
+    "year": 1999,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Dön Ne Olur albümünün hiti",
+    "musicQuery": "Ebru Gündeş Çingenem",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Fantezi",
+      "90lar"
+    ]
+  },
+  {
+    "id": "tr-pop-220",
+    "title": "Yıldız Tilbe — Vazgeçtim",
+    "year": 1995,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sezen Aksu bestesi, Yıldız Tilbe yorumu",
+    "musicQuery": "Yıldız Tilbe Vazgeçtim",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "90lar",
+      "Fantezi"
+    ]
+  },
+  {
+    "id": "tr-pop-221",
+    "title": "Yıldız Tilbe — Ama Evlisin",
+    "year": 2002,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Haberi Olsun albümünün fenomeni",
+    "musicQuery": "Yıldız Tilbe Ama Evlisin",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "2000ler",
+      "Fantezi"
+    ]
+  },
+  {
+    "id": "tr-pop-222",
+    "title": "Cengiz Kurtoglu — Liselim",
+    "year": 1986,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Taverna müziğinin kralından klasik",
+    "musicQuery": "Cengiz Kurtoğlu Liselim",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Taverna",
+      "80ler"
+    ]
+  },
+  {
+    "id": "tr-pop-223",
+    "title": "Ümit Besen — Nikah Masası",
+    "year": 1981,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Taverna tarihinin en bilinen şarkısı",
+    "musicQuery": "Ümit Besen Nikah Masası",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Taverna",
+      "80ler"
+    ]
+  },
+  {
+    "id": "tr-pop-224",
+    "title": "Güllü — Sabah Olmadan",
+    "year": 1996,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "90’lar fantezi-arabesk klasiği",
+    "musicQuery": "Güllü Sabah Olmadan",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Arabesk",
+      "90lar"
+    ]
+  },
+  {
+    "id": "tr-pop-225",
+    "title": "Azer Bülbül — Duygularım",
+    "year": 1996,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Titreyen sesin efsane parçası",
+    "musicQuery": "Azer Bülbül Duygularım",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Arabesk",
+      "90lar"
+    ]
+  },
+  {
+    "id": "tr-pop-226",
+    "title": "Ceza — Suspus",
+    "year": 2015,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Aynı adlı albümün efsane çıkış şarkısı",
+    "musicQuery": "Ceza Suspus",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Rap",
+      "2010lar"
+    ]
+  },
+  {
+    "id": "tr-pop-227",
+    "title": "Ceza — Yerli Plaka",
+    "year": 2006,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Türkçe rapin marşı",
+    "musicQuery": "Ceza Yerli Plaka",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Rap",
+      "2000ler"
+    ]
+  },
+  {
+    "id": "tr-pop-228",
+    "title": "Ceza — Neyim Var Ki (feat. Sagopa K)",
+    "year": 2004,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Sagopa Kajmer ile efsane düet",
+    "musicQuery": "Ceza Sagopa Kajmer Neyim Var Ki",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Rap",
+      "2000ler"
+    ]
+  },
+  {
+    "id": "tr-pop-229",
+    "title": "Sagopa Kajmer — Galiba (Orijinal Rap Versiyon)",
+    "year": 2010,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Melankolik rapin başyapıtı",
+    "musicQuery": "Sagopa Kajmer Galiba",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Rap",
+      "2010lar"
+    ]
+  },
+  {
+    "id": "tr-pop-230",
+    "title": "Sagopa Kajmer — Baytar",
+    "year": 2005,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Romantizma albümünden klasik",
+    "musicQuery": "Sagopa Kajmer Baytar",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Rap",
+      "2000ler"
+    ]
+  },
+  {
+    "id": "tr-pop-231",
+    "title": "Sagopa Kajmer — 366.Gün",
+    "year": 2016,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "En çok dinlenen Sagopa şarkılarından",
+    "musicQuery": "Sagopa Kajmer 366. Gün",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Rap",
+      "2010lar"
+    ]
+  },
+  {
+    "id": "tr-pop-232",
+    "title": "Ezhel — Geceler",
+    "year": 2017,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "Müptezhel albümünün efsanesi",
+    "musicQuery": "Ezhel Geceler",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Rap",
+      "2010lar"
+    ]
+  },
+  {
+    "id": "tr-pop-233",
+    "title": "Ezhel — Felaket",
+    "year": 2019,
+    "type": "music",
+    "category": "tr_pop",
+    "hint": "2019’un en çok dinlenen rap hiti",
+    "musicQuery": "Ezhel Felaket",
+    "youtubeStartSec": 18,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 46,
+    "posterEmoji": "🎵",
+    "tags": [
+      "Rap",
+      "2010lar"
+    ]
+  },
+  {
+    "id": "tr-flm-12",
+    "title": "A.R.O.G. — Taş Devri Futbol Maçı",
+    "year": 2008,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Cem Yılmaz’ın taş devrinde ofsayt anlattığı sahne",
+    "youtubeId": "wKx9V8DAWls",
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Gol değil hocam ofsayt!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Komedi",
+      "Cem Yılmaz"
+    ]
+  },
+  {
+    "id": "tr-flm-13",
+    "title": "Yahşi Batı — İngilizce Pazarlık Sahnesi",
+    "year": 2010,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Vahşi Batı’da iki Osmanlı memuru",
+    "youtubeId": "jZvPQUchevc",
+    "backupYoutubeIds": [
+      "k34uHi9Tdh8"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Are you cola? Are you disco?",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Komedi",
+      "Cem Yılmaz"
+    ]
+  },
+  {
+    "id": "tr-flm-14",
+    "title": "Kolpaçino — Sabri Abi & Özgür Sahnesi",
+    "year": 2009,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Şafak Sezer ve Aydemir Akbaş klasiği",
+    "youtubeId": "NHnBoaCuW3Y",
+    "backupYoutubeIds": [
+      "XwIhDIO3kTA"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Bana bak Sabri, beni delirtme!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Komedi",
+      "Kült"
+    ]
+  },
+  {
+    "id": "tr-flm-15",
+    "title": "Recep İvedik — Agresifim Kompleksliyim",
+    "year": 2008,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Şahan Gökbakar’ın meşhur repliği",
+    "youtubeId": "GBGVbm91cCU",
+    "backupYoutubeIds": [
+      "8qzASSkcFvA"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Agresifim, kompleksliyim ama perdelerimi kaldırdığımda kedi gibi insanım!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Komedi",
+      "2000ler"
+    ]
+  },
+  {
+    "id": "tr-flm-16",
+    "title": "Eşkıya — Baran & Keje (Film Müziği)",
+    "year": 1996,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Şener Şen’in başrolünde olduğu 90’lar başyapıtı",
+    "youtubeId": "76seyGAetDs",
+    "backupYoutubeIds": [
+      "UpBg0uoZ0II"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Korkma, sadece toprağa gideceksin...",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Dram",
+      "90lar"
+    ]
+  },
+  {
+    "id": "tr-flm-17",
+    "title": "Organize İşler — Süperman Samet",
+    "year": 2005,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Yılmaz Erdoğan filmi, tabut sahnesi",
+    "youtubeId": "eyoptYteMdU",
+    "backupYoutubeIds": [
+      "kDccVU6W5Ag"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Senin bu araba çalıntı mı?",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Komedi",
+      "2000ler"
+    ]
+  },
+  {
+    "id": "tr-flm-18",
+    "title": "Pardon — Biz Suçsuzuz Abi!",
+    "year": 2005,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Ferhan Şensoy’un kara mizah başyapıtı",
+    "youtubeId": "Lf9N3rMnYbY",
+    "backupYoutubeIds": [
+      "9ES4R_N5AZs"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Pardon, yanlışlık olmuş!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Komedi",
+      "Kült"
+    ]
+  },
+  {
+    "id": "tr-flm-19",
+    "title": "Korkusuz Korkak — Bombacı Mülayim",
+    "year": 1979,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Kemal Sunal’ın 6 ay ömrü kaldığını sandığı film",
+    "youtubeId": "UQRc5I6jeSA",
+    "backupYoutubeIds": [
+      "a6dwdmZPQWw"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Gaddar Kerim, sıkıyorsa gel!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Yeşilçam",
+      "Kemal Sunal"
+    ]
+  },
+  {
+    "id": "tr-flm-20",
+    "title": "Şabanoğlu Şaban — Kumandan Hüsamettin",
+    "year": 1977,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Kemal Sunal ve Şener Şen’in askerlik macerası",
+    "youtubeId": "ZDoLID8feBU",
+    "backupYoutubeIds": [
+      "PcsG1248EzE"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Kumandanım ben gizli polisim!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Yeşilçam",
+      "Kemal Sunal"
+    ]
+  },
+  {
+    "id": "tr-flm-21",
+    "title": "Kapıcılar Kralı — Seyit Efendi",
+    "year": 1976,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Apartmanın gerçek patronu Seyit!",
+    "youtubeId": "aNIYYDKkc4w",
+    "backupYoutubeIds": [
+      "o1lLnQhQcgA"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "posterEmoji": "🎬",
+    "tags": [
+      "Türk Sineması"
+    ]
+  },
+  {
+    "id": "tr-flm-22",
+    "title": "Mavi Boncuk — Emel Sayın’ı Halıya Sarıp Kaçırma",
+    "year": 1974,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "6 arkadaşın gazino hesabına isyanı",
+    "youtubeId": "F_t3XH2Wfqs",
+    "backupYoutubeIds": [
+      "0aPemUexAk4"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Mavi boncuk kimdeyse benim gönlüm ondadır!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Yeşilçam",
+      "70ler"
+    ]
+  },
+  {
+    "id": "tr-flm-23",
+    "title": "Köyden İndim Şehire — Altın Sayma Sahnesi",
+    "year": 1974,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Zeki Alasya, Metin Akpınar, Kemal Sunal, Halit Akçatepe",
+    "youtubeId": "3wyfe1-WZ64",
+    "backupYoutubeIds": [
+      "RIzkjnibBBc"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Himmet ağabey kaç altın oldu?",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Yeşilçam",
+      "70ler"
+    ]
+  },
+  {
+    "id": "tr-flm-24",
+    "title": "Sakar Şakir — Gardrop Fuat",
+    "year": 1977,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Yanıyorum Fuat abi!",
+    "youtubeId": "1j-8hRxMFXs",
+    "backupYoutubeIds": [
+      "UpAm_xnjleg"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Yanıyorum Fuat abi!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Yeşilçam",
+      "Kemal Sunal"
+    ]
+  },
+  {
+    "id": "tr-flm-25",
+    "title": "Züğürt Ağa — Domates Satma Sahnesi",
+    "year": 1985,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Şener Şen’in Haraptar köyünden İstanbul’a göçü",
+    "youtubeId": "VnwZFRGOgLI",
+    "backupYoutubeIds": [
+      "1WEYHITSQJw"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Domates, biber, patlıcan... Ağa domates satıyor!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Yeşilçam",
+      "Şener Şen"
+    ]
+  },
+  {
+    "id": "tr-flm-26",
+    "title": "Düğün Dernek — Tüpçü Fikret & İsmail",
+    "year": 2013,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Sivas’ta imece usulü düğün!",
+    "youtubeId": "6eqaCqQBzdk",
+    "backupYoutubeIds": [
+      "eUxeNbk8JDI"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Oğlumuza düğün yapacağız!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Komedi",
+      "2010lar"
+    ]
+  },
+  {
+    "id": "tr-flm-27",
+    "title": "Issız Adam — Anlamazdın (Film Müziği)",
+    "year": 2008,
+    "type": "scene",
+    "category": "yesilcam_tr_film",
+    "hint": "Çağan Irmak’ın 2008’i sallayan filmi",
+    "musicQuery": "Ayla Dikmen Anlamazdın",
+    "youtubeId": "tNjZndIA6F8",
+    "backupYoutubeIds": [
+      "KQxnMV5dbbo"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Ayla Dikmen’in yeniden patlayan 70’ler şarkısı",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Dram",
+      "2000ler"
+    ]
+  },
+  {
+    "id": "tr-flm-28",
+    "title": "Kaybedenler Kulübü — Radyo Yayını",
+    "year": 2011,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Nejat İşler ve Yiğit Özşener’in kült filmi",
+    "youtubeId": "0nCEgshT0nA",
+    "backupYoutubeIds": [
+      "jNX7bDTxWEY"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Sayın dinleyen, iyi geceler...",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Kült",
+      "2010lar"
+    ]
+  },
+  {
+    "id": "tr-flm-29",
+    "title": "Hokkabaz — İskender & Maradona",
+    "year": 2006,
+    "type": "quote",
+    "category": "yesilcam_tr_film",
+    "hint": "Cem Yılmaz ve Mazhar Alanson’un turne hikayesi",
+    "youtubeId": "y4FRNpZ6kNA",
+    "backupYoutubeIds": [
+      "rHjA8CAKXCE"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Baba ben sihirbazım!",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Komedi",
+      "Dram"
+    ]
+  },
+  {
+    "id": "tr-flm-30",
+    "title": "Hababam Sınıfı — Film Müziği (Melih Kibar)",
+    "year": 1975,
+    "type": "scene",
+    "category": "yesilcam_tr_film",
+    "hint": "Türkiye’nin en bilinen film müziği!",
+    "musicQuery": "Melih Kibar Hababam Sınıfı",
+    "youtubeId": "VCkVyDNZek8",
+    "backupYoutubeIds": [
+      "JcGoxFZe_T4"
+    ],
+    "youtubeStartSec": 4,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 34,
+    "introText": "Melih Kibar’ın ölümsüz bestesi",
+    "posterEmoji": "🎬",
+    "tags": [
+      "Yeşilçam",
+      "Müzik"
+    ]
+  },
+  {
+    "id": "tr-dzi-09",
+    "title": "İkinci Bahar — Jenerik Müziği",
+    "year": 1998,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Türkan Şoray ve Şener Şen’in Samatya hikayesi",
+    "youtubeId": "LNdyPAMn82Q",
+    "backupYoutubeIds": [
+      "YZv0ynV6w8g"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "90lar",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-dzi-10",
+    "title": "Asmalı Konak — Jenerik Müziği",
+    "year": 2002,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Kapadokya’da Seymen Ağa ve Bahar",
+    "youtubeId": "VuoETN75vxU",
+    "backupYoutubeIds": [
+      "zAU9aJxIRYQ"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "2000ler",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-dzi-11",
+    "title": "Kavak Yelleri — Pinhani (Hele Bi Gel)",
+    "year": 2007,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Efe, Deniz, Aslı ve Mine’nin gençlik dizisi",
+    "musicQuery": "Pinhani Dön Bak Dünyaya",
+    "youtubeId": "CWQAaft11zs",
+    "backupYoutubeIds": [
+      "KkQKDX0O8m8"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "2000ler",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-dzi-12",
+    "title": "Kuzey Güney — Jenerik Müziği (Toygar Işıklı)",
+    "year": 2011,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Kıvanç Tatlıtuğ’un efsane Kuzey Tekinoğlu rolü",
+    "musicQuery": "Toygar Işıklı Kuzey Güney",
+    "youtubeId": "o_trZYDwHek",
+    "backupYoutubeIds": [
+      "OUiOlppDWhE"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "2010lar",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-dzi-13",
+    "title": "Çukur — Mihriban / Jenerik",
+    "year": 2017,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Koçovalı ailesi ve duvar yazıları",
+    "musicQuery": "Toygar Işıklı Çukur",
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "2010lar",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-dzi-14",
+    "title": "İçerde — Jenerik Müziği (Toygar Işıklı)",
+    "year": 2016,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Sarp ve Mert’in polis-mafya mücadelesi",
+    "musicQuery": "Toygar Işıklı İçerde",
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "2010lar",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-dzi-15",
+    "title": "Muhteşem Yüzyıl — Jenerik Müziği",
+    "year": 2011,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Kanuni Sultan Süleyman ve Hürrem dönemi",
+    "youtubeId": "c8URRGl2Pxs",
+    "backupYoutubeIds": [
+      "5IvxktaXEaQ"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "2010lar",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-dzi-16",
+    "title": "Diriliş Ertuğrul — Jenerik Müziği",
+    "year": 2014,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Kayı obasının epik jeneriği",
+    "youtubeId": "HKrpkza9_sg",
+    "backupYoutubeIds": [
+      "-XmZiWOkTVc"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "2010lar",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-dzi-17",
+    "title": "Kiralık Aşk — Sen Misin İlacım",
+    "year": 2015,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Aydilge’nin seslendirdiği neşeli jenerik",
+    "musicQuery": "Aydilge Kiralık Aşk",
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "2010lar",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-dzi-18",
+    "title": "Bir İstanbul Masalı — Jenerik (Kıraç)",
+    "year": 2003,
+    "type": "scene",
+    "category": "tr_diziler",
+    "hint": "Kıraç’ın unutulmaz dizi müziği",
+    "musicQuery": "Kıraç Bir İstanbul Masalı",
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "📺",
+    "tags": [
+      "2000ler",
+      "Dizi"
+    ]
+  },
+  {
+    "id": "tr-mag-11",
+    "title": "Beyaz Show — Efsane Skeç & Anlar",
+    "year": 2005,
+    "type": "scene",
+    "category": "magazin_tv",
+    "hint": "Cuma gecelerinin 22 yıllık klasiği",
+    "youtubeId": "BA9JrAah0Gc",
+    "backupYoutubeIds": [
+      "JQz_gPZdtY0"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "TV",
+      "Show"
+    ]
+  },
+  {
+    "id": "tr-mag-12",
+    "title": "Acun Ilıcalı — Survivor Konsey Gerilimi",
+    "year": 2015,
+    "type": "scene",
+    "category": "magazin_tv",
+    "hint": "Ada konseyinde meşale sönüyor!",
+    "youtubeId": "d3RSHRVgFO0",
+    "backupYoutubeIds": [
+      "-UcLNjzCy28"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "TV",
+      "Survivor"
+    ]
+  },
+  {
+    "id": "tr-mag-13",
+    "title": "MasterChef Türkiye — Mehmet Şef Sinirleniyor",
+    "year": 2020,
+    "type": "scene",
+    "category": "magazin_tv",
+    "hint": "Son 10 saniye, eller havaya!",
+    "youtubeId": "2zVVXPzpnBQ",
+    "backupYoutubeIds": [
+      "NjHABXSV9oY"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "TV",
+      "Yarışma"
+    ]
+  },
+  {
+    "id": "tr-mag-14",
+    "title": "Müge Anlı — Şok Eden Canlı Yayın Anı",
+    "year": 2019,
+    "type": "scene",
+    "category": "magazin_tv",
+    "hint": "Sabah kuşağının efsane dedektifi",
+    "youtubeId": "44nfmDKUIrc",
+    "backupYoutubeIds": [
+      "hotyjxPgZfQ"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "TV",
+      "Magazin"
+    ]
+  },
+  {
+    "id": "tr-mag-15",
+    "title": "Mustafa Topaloğlu — Uzaylı Türkücü Röportajı",
+    "year": 2004,
+    "type": "scene",
+    "category": "magazin_tv",
+    "hint": "Uzaydan gelen türkücü efsanesi",
+    "youtubeId": "yy7MSLHRZGk",
+    "backupYoutubeIds": [
+      "CSkoCHkthGE"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "Magazin",
+      "Viral"
+    ]
+  },
+  {
+    "id": "tr-mag-16",
+    "title": "Erman Toroğlu — Canlı Yayın Yorumu",
+    "year": 2010,
+    "type": "scene",
+    "category": "magazin_tv",
+    "hint": "Türk futbol ekranlarının en renkli yorumcusu",
+    "youtubeId": "PLB8Md-ozd0",
+    "backupYoutubeIds": [
+      "Qpn8Qn5rTEg"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "Spor",
+      "TV"
+    ]
+  },
+  {
+    "id": "tr-mag-17",
+    "title": "Okan Bayülgen — Zaga / Disko Kralı",
+    "year": 2003,
+    "type": "scene",
+    "category": "magazin_tv",
+    "hint": "Gece kuşağının efsane talk show’u",
+    "youtubeId": "ZQiB4XgwHU4",
+    "backupYoutubeIds": [
+      "nJHQj-37jCc"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "TV",
+      "90lar"
+    ]
+  },
+  {
+    "id": "tr-mag-18",
+    "title": "Bülent Ersoy — \"Fevkaladenin Fevkinde\"",
+    "year": 2008,
+    "type": "scene",
+    "category": "magazin_tv",
+    "hint": "Diva’nın Türkçeye kazandırdığı kalıp",
+    "youtubeId": "WWGRiJPdtOA",
+    "backupYoutubeIds": [
+      "NFFYrqr5pJQ"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "Magazin",
+      "Diva"
+    ]
+  },
+  {
+    "id": "tr-mag-19",
+    "title": "Seda Sayan — Sabah Programı Efsane Tepki",
+    "year": 2006,
+    "type": "scene",
+    "category": "magazin_tv",
+    "hint": "Kadırgalı’nın unutulmaz canlı yayın tepkisi",
+    "youtubeId": "mysPlinjGxs",
+    "backupYoutubeIds": [
+      "bf3OCDpMmH0"
+    ],
+    "youtubeStartSec": 3,
+    "youtubeIntroSec": 7,
+    "youtubeEndSec": 32,
+    "posterEmoji": "🎙️",
+    "tags": [
+      "Magazin",
+      "TV"
+    ]
+  }
+]

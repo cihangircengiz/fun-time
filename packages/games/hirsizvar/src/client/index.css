@@ -1,0 +1,341 @@
+/* AUTO-SCOPED FOR .ft-scope-hirsizvar — DO NOT LEAK GLOBALS */
+
+@keyframes shimmer-bar {
+
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 200% 0%;
+  }
+
+}
+
+@keyframes pop-in {
+
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+}
+
+@keyframes banner-pop {
+
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.92);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+  }
+  22% {
+    transform: translateY(0) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+
+}
+
+@keyframes soft-float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+
+}
+
+@keyframes eq-bounce {
+
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+
+}
+
+@keyframes card-enter {
+
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+}
+
+@keyframes heartbeat {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.04);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.03);
+  }
+
+}
+
+@keyframes diagonal-sheen {
+
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%,
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+
+}
+
+@keyframes newspaper-in {
+
+  0% {
+    opacity: 0;
+    transform: scale(0.76) rotate(-5deg) translateY(28px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.02) rotate(0.8deg) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateY(0);
+  }
+
+}
+
+@keyframes edge-flash {
+
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+
+}
+
+@keyframes emblem-bounce {
+
+  0% {
+    transform: scale(0.4) rotate(-18deg);
+  }
+  55% {
+    transform: scale(1.22) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+
+}
+
+.ft-scope-hirsizvar {
+  position: relative;
+  isolation: isolate;
+min-height: 100%;
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+      Arial, sans-serif;
+
+overflow-x: hidden;
+
+
+.glass-panel {
+
+  background: rgba(10, 17, 35, 0.66);
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 45px rgba(2, 6, 23, 0.45);
+
+}
+
+.glass-card {
+
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+}
+
+.scene-vignette {
+
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 45%,
+    rgba(2, 6, 23, 0.55) 100%
+  );
+
+}
+
+.festive-border {
+
+  position: relative;
+  overflow: hidden;
+
+}
+
+.festive-border::before {
+
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, #ef4444, #fbbf24, #10b981, #38bdf8, #a855f7, #ef4444);
+  background-size: 200% 100%;
+  animation: shimmer-bar 6s linear infinite;
+
+}
+
+.animate-pop-in {
+
+  animation: pop-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+}
+
+.animate-banner-pop {
+
+  animation: banner-pop 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+}
+
+.animate-soft-float {
+
+  animation: soft-float 3s ease-in-out infinite;
+
+}
+
+.eq-bar {
+
+  display: inline-block;
+  width: 3px;
+  height: 12px;
+  border-radius: 999px;
+  transform-origin: bottom;
+  animation: eq-bounce 0.85s ease-in-out infinite;
+
+}
+
+.animate-card-enter {
+
+  animation: card-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+}
+
+.animate-heartbeat {
+
+  animation: heartbeat 1.15s ease-in-out infinite;
+
+}
+
+.animate-shimmer-card {
+
+  position: relative;
+  overflow: hidden;
+
+}
+
+.animate-shimmer-card::after {
+
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 245, 200, 0.14) 50%,
+    transparent 100%
+  );
+  animation: diagonal-sheen 4.8s ease-in-out infinite;
+
+}
+
+.animate-newspaper-in {
+
+  animation: newspaper-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+}
+
+.animate-edge-flash {
+
+  animation: edge-flash 1.05s ease-out forwards;
+
+}
+
+.animate-emblem-bounce {
+
+  animation: emblem-bounce 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+}
+
+.role-card-3d {
+
+  perspective: 1100px;
+
+}
+
+.role-card-inner {
+
+  position: relative;
+  width: 100%;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+
+}
+
+.role-card-inner.is-flipped {
+
+  transform: rotateY(180deg);
+
+}
+
+.role-card-face {
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+}
+
+.role-card-back {
+
+  transform: rotateY(180deg);
+
+}
+}

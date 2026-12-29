@@ -1,0 +1,39 @@
+{
+  "name": "@fun-time/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/nunito": "^5.2.5",
+    "@fontsource/outfit": "^5.2.5",
+    "@fontsource/playfair-display": "^5.2.5",
+    "@fun-time/shared": "*",
+    "@fun-time/game-hirsizvar": "*",
+    "@fun-time/game-hot-potato": "*",
+    "@fun-time/game-buzzer": "*",
+    "@fun-time/game-tabubu": "*",
+    "@fun-time/game-tombalak": "*",
+    "@fun-time/game-knowledge-power": "*",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "socket.io-client": "^4.8.4",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.176.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

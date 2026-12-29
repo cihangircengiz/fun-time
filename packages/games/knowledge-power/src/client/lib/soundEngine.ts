@@ -1,0 +1,163 @@
+type SfxKind =
+  | 'doorSelect'
+  | 'powerPlayThrow'
+  | 'iceCrack'
+  | 'iceShatter'
+  | 'slimeWipe'
+  | 'bugSquash'
+  | 'zipperPull'
+  | 'bombBoom'
+  | 'lockPop'
+  | 'answerLock'
+  | 'correct'
+  | 'wrong'
+  | 'challengeMatch'
+  | 'pyramidStep'
+  | 'victory'
+  | 'tick';
+
+class KnowledgeSoundEngine {
+  private ctx: AudioContext | null = null;
+  private sfxMuted = false;
+  private voiceEnabled = true;
+  private duckListener: ((active: boolean) => void) | null = null;
+  private currentAudio: HTMLAudioElement | null = null;
+
+  setDuckListener(cb: ((active: boolean) => void) | null): void {
+    this.duckListener = cb;
+  }
+
+  setSfxMuted(muted: boolean): void {
+    this.sfxMuted = muted;
+  }
+
+  isSfxMuted(): boolean {
+    return this.sfxMuted;
+  }
+
+  setVoiceEnabled(enabled: boolean): void {
+    this.voiceEnabled = enabled;
+    if (!enabled) this.stopSpeech();
+  }
+
+  isVoiceEnabled(): boolean {
+    return this.voiceEnabled;
+  }
+
+  private ensureCtx(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!this.ctx) this.ctx = new AudioCtx();
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  private tone(freq: number, endFreq: number, duration: number, type: OscillatorType = 'sine', gainVal = 0.14): void {
+    if (this.sfxMuted) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  play(kind: SfxKind): void {
+    switch (kind) {
+      case 'doorSelect':
+        this.tone(360, 720, 0.18, 'triangle', 0.15);
+        break;
+      case 'powerPlayThrow':
+        this.tone(680, 180, 0.24, 'sawtooth', 0.12);
+        break;
+      case 'iceCrack':
+        this.tone(1800, 900, 0.08, 'square', 0.08);
+        break;
+      case 'iceShatter':
+        this.tone(2400, 600, 0.16, 'triangle', 0.14);
+        window.setTimeout(() => this.tone(1600, 300, 0.2, 'sawtooth', 0.09), 50);
+        break;
+      case 'slimeWipe':
+        this.tone(220, 340, 0.09, 'sine', 0.08);
+        break;
+      case 'bugSquash':
+        this.tone(420, 110, 0.09, 'square', 0.11);
+        break;
+      case 'zipperPull':
+        this.tone(900, 1300, 0.05, 'sawtooth', 0.05);
+        break;
+      case 'bombBoom':
+        this.tone(150, 38, 0.42, 'sawtooth', 0.22);
+        break;
+      case 'lockPop':
+        this.tone(640, 960, 0.09, 'triangle', 0.12);
+        break;
+      case 'answerLock':
+        this.tone(520, 660, 0.12, 'triangle', 0.12);
+        break;
+      case 'correct':
+        this.tone(523, 523, 0.12, 'triangle', 0.14);
+        window.setTimeout(() => this.tone(659, 659, 0.12, 'triangle', 0.14), 90);
+        window.setTimeout(() => this.tone(784, 1046, 0.25, 'triangle', 0.16), 180);
+        break;
+      case 'wrong':
+        this.tone(220, 140, 0.32, 'sawtooth', 0.14);
+        break;
+      case 'challengeMatch':
+        this.tone(620, 930, 0.14, 'triangle', 0.13);
+        break;
+      case 'pyramidStep':
+        this.tone(440, 880, 0.19, 'triangle', 0.14);
+        break;
+      case 'victory': {
+        const notes = [523, 659, 784, 1046, 784, 1046];
+        notes.forEach((n, idx) => {
+          window.setTimeout(() => this.tone(n, n, idx === notes.length - 1 ? 0.55 : 0.14, 'triangle', 0.16), idx * 130);
+        });
+        break;
+      }
+      case 'tick':
+        this.tone(860, 620, 0.04, 'sine', 0.05);
+        break;
+    }
+  }
+
+  stopSpeech(): void {
+    if (this.currentAudio) {
+      this.currentAudio.pause();
+      this.currentAudio = null;
+    }
+    this.duckListener?.(false);
+  }
+
+  speak(text: string): void {
+    if (!this.voiceEnabled || !text.trim() || typeof window === 'undefined') return;
+    this.stopSpeech();
+    const url = `/api/tts?preset=ahmet&text=${encodeURIComponent(text.slice(0, 220))}`;
+    const audio = new Audio(url);
+    this.currentAudio = audio;
+    this.duckListener?.(true);
+    const done = () => {
+      if (this.currentAudio === audio) {
+        this.currentAudio = null;
+        this.duckListener?.(false);
+      }
+    };
+    audio.onended = done;
+    audio.onerror = done;
+    audio.play().catch(done);
+  }
+}
+
+export const knowledgeSound = new KnowledgeSoundEngine();

@@ -1,0 +1,33 @@
+{
+  "name": "fun-time",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fun-Time — Tek bir çatı altında 6 çok oyunculu parti oyunu (Hırsız Var, Sıcak Patates, Müzik & Film Buzzer, Tabubu, Tombalak, Bilgi Güçtür)",
+  "workspaces": [
+    "packages/shared",
+    "packages/games/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n srv,web -c magenta,cyan \"npm run dev -w @fun-time/server\" \"npm run dev -w @fun-time/web\"",
+    "dev:server": "npm run dev -w @fun-time/server",
+    "dev:web": "npm run dev -w @fun-time/web",
+    "build": "npm run build -w @fun-time/web && npm run build -w @fun-time/server",
+    "build:web": "npm run build -w @fun-time/web",
+    "build:server": "npm run build -w @fun-time/server",
+    "start": "node apps/server/dist/index.cjs",
+    "typecheck": "npm run typecheck -w @fun-time/shared && npm run typecheck -w @fun-time/game-hirsizvar && npm run typecheck -w @fun-time/game-hot-potato && npm run typecheck -w @fun-time/game-buzzer && npm run typecheck -w @fun-time/game-tabubu && npm run typecheck -w @fun-time/game-tombalak && npm run typecheck -w @fun-time/game-knowledge-power && npm run typecheck -w @fun-time/server && npm run typecheck -w @fun-time/web",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "concurrently": "^9.1.2",
+    "esbuild": "^0.25.12",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

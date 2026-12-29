@@ -1,0 +1,16 @@
+node_modules
+apps/web/dist
+apps/server/dist
+.env
+.env.local
+.env.*
+!.env.example
+/eng.traineddata
+.git
+hirsizvar
+hot-potato
+tabubu
+tombalak
+*.log
+coverage
+tmp

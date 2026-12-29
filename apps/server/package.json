@@ -1,0 +1,36 @@
+{
+  "name": "@fun-time/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "node ../../scripts/build-server.mjs",
+    "start": "node dist/index.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fun-time/shared": "*",
+    "@fun-time/game-hirsizvar": "*",
+    "@fun-time/game-hot-potato": "*",
+    "@fun-time/game-buzzer": "*",
+    "@fun-time/game-tabubu": "*",
+    "@fun-time/game-tombalak": "*",
+    "@fun-time/game-knowledge-power": "*",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "msedge-tts": "^2.1.1",
+    "multer": "^2.0.1",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
+    "socket.io": "^4.8.4",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.15.3",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "^5.8.3"
+  }
+}

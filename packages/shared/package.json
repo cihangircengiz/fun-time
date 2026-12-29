@@ -1,0 +1,20 @@
+{
+  "name": "@fun-time/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./avatar": "./src/avatar.ts",
+    "./games": "./src/games.ts",
+    "./hub": "./src/hub.ts",
+    "./plugin": "./src/plugin.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}
