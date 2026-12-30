@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import type { PhotoComedyResult, PhotoStyleId } from '@fun-time/shared';
-import { getAiConfig } from './ai.ts';
+import { getAiConfig, isCloudflareQuotaError, shouldDisableThinking } from './ai.ts';
 
 export const VALID_PHOTO_STYLES = new Set<PhotoStyleId>([
   'classic',
@@ -12,8 +12,18 @@ export const VALID_PHOTO_STYLES = new Set<PhotoStyleId>([
 ]);
 
 const CIRCUIT_COOLDOWN_MS = 5 * 60 * 1000;
-let consecutiveFailures = 0;
-let disabledUntil = 0;
+const CF_QUOTA_COOLDOWN_MS = 60 * 60 * 1000;
+let cfConsecutiveFailures = 0;
+let cfDisabledUntil = 0;
+let nvConsecutiveFailures = 0;
+let nvDisabledUntil = 0;
+
+export function resetPhotoComedyForTests(): void {
+  cfConsecutiveFailures = 0;
+  cfDisabledUntil = 0;
+  nvConsecutiveFailures = 0;
+  nvDisabledUntil = 0;
+}
 
 export function normalizePhotoStyle(raw: unknown): PhotoStyleId {
   const s = String(raw || '').trim().toLowerCase() as PhotoStyleId;
@@ -205,7 +215,50 @@ export async function generatePhotoComedy(params: {
   }
 
   const ai = getAiConfig();
-  if (!ai.apiKey || Date.now() < disabledUntil) {
+  if (ai.provider === 'none') {
+    return buildFallbackComedy(style, playerName);
+  }
+
+  const attempts: Array<{
+    provider: 'cloudflare' | 'nvidia';
+    baseUrl: string;
+    token: string;
+    model: string;
+  }> = [];
+
+  if (ai.provider === 'cloudflare' && Date.now() >= cfDisabledUntil) {
+    attempts.push({
+      provider: 'cloudflare',
+      baseUrl: ai.cfBaseUrl,
+      token: ai.cfApiToken,
+      model: ai.cfVisionModel,
+    });
+    if (ai.cfTextModel !== ai.cfVisionModel) {
+      attempts.push({
+        provider: 'cloudflare',
+        baseUrl: ai.cfBaseUrl,
+        token: ai.cfApiToken,
+        model: ai.cfTextModel,
+      });
+    }
+    if (ai.forcedProvider !== 'cloudflare' && ai.apiKey && Date.now() >= nvDisabledUntil) {
+      attempts.push({
+        provider: 'nvidia',
+        baseUrl: ai.baseUrl,
+        token: ai.apiKey,
+        model: ai.visionModel,
+      });
+    }
+  } else if (ai.forcedProvider !== 'cloudflare' && ai.apiKey && Date.now() >= nvDisabledUntil) {
+    attempts.push({
+      provider: 'nvidia',
+      baseUrl: ai.baseUrl,
+      token: ai.apiKey,
+      model: ai.visionModel,
+    });
+  }
+
+  if (attempts.length === 0) {
     return buildFallbackComedy(style, playerName);
   }
 
@@ -218,69 +271,111 @@ export async function generatePhotoComedy(params: {
 
     const base64 = resized.toString('base64');
     const prompt = buildVisionPrompt(style, playerName);
+    let skipCloudflare = false;
 
-    const res = await fetch(`${ai.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${ai.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: ai.visionModel,
-        temperature: 0.9,
-        max_tokens: 350,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: prompt },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${base64}` } },
-            ],
+    for (const attempt of attempts) {
+      if (attempt.provider === 'cloudflare' && skipCloudflare) continue;
+      try {
+        const body: Record<string, unknown> = {
+          model: attempt.model,
+          temperature: 0.9,
+          max_tokens: 350,
+          messages: [
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: prompt },
+                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${base64}` } },
+              ],
+            },
+          ],
+        };
+        if (shouldDisableThinking(attempt.model)) {
+          body.chat_template_kwargs = { enable_thinking: false };
+        }
+
+        const res = await fetch(`${attempt.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${attempt.token}`,
+            'Content-Type': 'application/json',
           },
-        ],
-      }),
-      signal: AbortSignal.timeout(14_000),
-    });
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(14_000),
+        });
 
-    if (!res.ok) {
-      consecutiveFailures += 1;
-      if (consecutiveFailures >= 3) {
-        disabledUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
-        console.warn('[photo-comedy] Vision circuit breaker açıldı (5 dk soğuma).');
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          if (attempt.provider === 'cloudflare') {
+            if (isCloudflareQuotaError(res.status, errText)) {
+              cfDisabledUntil = Date.now() + CF_QUOTA_COOLDOWN_MS;
+              skipCloudflare = true;
+              console.warn('[photo-comedy] Cloudflare kotası doldu, NVIDIA yedeğe geçiliyor.');
+              continue;
+            }
+            cfConsecutiveFailures += 1;
+            if (cfConsecutiveFailures >= 3) {
+              cfDisabledUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
+              skipCloudflare = true;
+              console.warn('[photo-comedy] Cloudflare Vision circuit breaker açıldı (5 dk soğuma).');
+            }
+          } else {
+            nvConsecutiveFailures += 1;
+            if (nvConsecutiveFailures >= 3) {
+              nvDisabledUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
+              console.warn('[photo-comedy] NVIDIA Vision circuit breaker açıldı (5 dk soğuma).');
+            }
+          }
+          continue;
+        }
+
+        if (attempt.provider === 'cloudflare') cfConsecutiveFailures = 0;
+        else nvConsecutiveFailures = 0;
+
+        const data = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const rawContent = data?.choices?.[0]?.message?.content || '';
+        const parsed = extractJsonObject(rawContent);
+        if (!parsed) continue;
+
+        const fallback = buildFallbackComedy(style, playerName);
+        const topText = clampText(parsed.topText, 56) || fallback.topText;
+        const bottomText = clampText(parsed.bottomText, 96) || fallback.bottomText;
+        const badgeText = clampText(parsed.badgeText, 28) || fallback.badgeText;
+        const voiceLine = clampText(parsed.voiceLine, 160) || fallback.voiceLine;
+
+        return {
+          style,
+          topText,
+          bottomText,
+          badgeText,
+          voiceLine,
+          usedAi: true,
+        };
+      } catch (err) {
+        if (attempt.provider === 'cloudflare') {
+          cfConsecutiveFailures += 1;
+          if (cfConsecutiveFailures >= 3) {
+            cfDisabledUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
+            skipCloudflare = true;
+          }
+        } else {
+          nvConsecutiveFailures += 1;
+          if (nvConsecutiveFailures >= 3) {
+            nvDisabledUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
+          }
+        }
+        console.warn(
+          `[photo-comedy] ${attempt.provider}/${attempt.model} hatası:`,
+          err instanceof Error ? err.message : String(err),
+        );
       }
-      return buildFallbackComedy(style, playerName);
     }
 
-    consecutiveFailures = 0;
-    const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const rawContent = data?.choices?.[0]?.message?.content || '';
-    const parsed = extractJsonObject(rawContent);
-    if (!parsed) {
-      return buildFallbackComedy(style, playerName);
-    }
-
-    const fallback = buildFallbackComedy(style, playerName);
-    const topText = clampText(parsed.topText, 56) || fallback.topText;
-    const bottomText = clampText(parsed.bottomText, 96) || fallback.bottomText;
-    const badgeText = clampText(parsed.badgeText, 28) || fallback.badgeText;
-    const voiceLine = clampText(parsed.voiceLine, 160) || fallback.voiceLine;
-
-    return {
-      style,
-      topText,
-      bottomText,
-      badgeText,
-      voiceLine,
-      usedAi: true,
-    };
+    return buildFallbackComedy(style, playerName);
   } catch (err) {
-    consecutiveFailures += 1;
-    if (consecutiveFailures >= 3) {
-      disabledUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
-    }
-    console.warn('[photo-comedy] Vision hatası, şablona düşülüyor:', err instanceof Error ? err.message : String(err));
+    console.warn('[photo-comedy] Görsel işleme hatası, şablona düşülüyor:', err instanceof Error ? err.message : String(err));
     return buildFallbackComedy(style, playerName);
   }
 }

@@ -112,6 +112,7 @@ app.get('/api/health', (_req, res) => {
     service: 'fun-time',
     port: activePort,
     aiConfigured: aiService.isConfigured(),
+    ai: aiService.getStatus(),
     ttsProvider: getPreferredTtsProvider(),
     googleCloudTtsConfigured: isGoogleCloudTtsConfigured(),
     geminiTts: getGeminiTtsStatus(),
