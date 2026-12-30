@@ -10,14 +10,29 @@ import {
   Timer,
   X,
 } from 'lucide-react';
-import type { PhotoComedyResult, PhotoFilterId, PhotoStyleId } from '@fun-time/shared';
+import type {
+  AiTransformStyleId,
+  GeminiImageStatus,
+  PhotoComedyResult,
+  PhotoFilterId,
+  PhotoStyleId,
+} from '@fun-time/shared';
 import {
   PHOTO_FILTERS,
   PHOTO_STYLES,
+  applyPixelFilter,
   canvasToJpegBlob,
   loadImageFromBlob,
   renderComedyPhoto,
 } from '../lib/photoBoothEngine.ts';
+
+const AI_TRANSFORM_STYLES: Array<{ id: AiTransformStyleId; label: string; emoji: string }> = [
+  { id: 'caricature', label: 'Karikatür', emoji: '🎨' },
+  { id: 'pixar', label: '3D Çizgi', emoji: '🧸' },
+  { id: 'superhero', label: 'Kahraman', emoji: '🦸' },
+  { id: 'renaissance', label: 'Rönesans', emoji: '👑' },
+  { id: 'disco80s', label: "80'ler", emoji: '🪩' },
+];
 
 interface PhonePhotoUploadModalProps {
   open: boolean;
@@ -40,10 +55,14 @@ export function PhonePhotoUploadModal({
   const streamRef = useRef<MediaStream | null>(null);
   const camInputRef = useRef<HTMLInputElement | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  const liveFilterCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const countdownRef = useRef<number | null>(null);
   const aiSeqRef = useRef(0);
+  const transformSeqRef = useRef(0);
   const comedyCacheRef = useRef<Partial<Record<PhotoStyleId, PhotoComedyResult>>>({});
+  const originalRawBlobRef = useRef<Blob | null>(null);
+  const originalRawImageRef = useRef<HTMLImageElement | null>(null);
 
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [cameraReady, setCameraReady] = useState(false);
@@ -54,6 +73,10 @@ export function PhonePhotoUploadModal({
   const [rawBlob, setRawBlob] = useState<Blob | null>(null);
   const [rawImage, setRawImage] = useState<HTMLImageElement | null>(null);
   const [rawFallbackUrl, setRawFallbackUrl] = useState('');
+
+  const [aiImageStatus, setAiImageStatus] = useState<GeminiImageStatus | null>(null);
+  const [transformLoading, setTransformLoading] = useState(false);
+  const [activeTransform, setActiveTransform] = useState<AiTransformStyleId | null>(null);
 
   const [filter, setFilter] = useState<PhotoFilterId>('none');
   const [style, setStyle] = useState<PhotoStyleId>('classic');
@@ -86,9 +109,14 @@ export function PhonePhotoUploadModal({
 
   const resetCaptured = useCallback(() => {
     aiSeqRef.current += 1;
+    transformSeqRef.current += 1;
     comedyCacheRef.current = {};
+    originalRawBlobRef.current = null;
+    originalRawImageRef.current = null;
     setRawBlob(null);
     setRawImage(null);
+    setActiveTransform(null);
+    setTransformLoading(false);
     setRawFallbackUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return '';
@@ -104,6 +132,49 @@ export function PhonePhotoUploadModal({
     setCaption('');
     setError('');
   }, []);
+
+  // Load Gemini Image status whenever modal opens
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    fetch('/api/photos/ai-transform/status')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { status?: GeminiImageStatus } | null) => {
+        if (!cancelled && data?.status) setAiImageStatus(data.status);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  // Auto-refresh status after per-minute cooldown ends
+  useEffect(() => {
+    if (
+      !open ||
+      !aiImageStatus?.configured ||
+      !aiImageStatus.coolingDown ||
+      aiImageStatus.dailyExhausted ||
+      aiImageStatus.cooldownRemainingSec <= 0
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      fetch('/api/photos/ai-transform/status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { status?: GeminiImageStatus } | null) => {
+          if (data?.status) setAiImageStatus(data.status);
+        })
+        .catch(() => {});
+    }, (aiImageStatus.cooldownRemainingSec + 1) * 1000);
+    return () => window.clearTimeout(timer);
+  }, [
+    open,
+    aiImageStatus?.configured,
+    aiImageStatus?.coolingDown,
+    aiImageStatus?.dailyExhausted,
+    aiImageStatus?.cooldownRemainingSec,
+  ]);
 
   // Cleanup everything when modal closes
   useEffect(() => {
@@ -163,6 +234,52 @@ export function PhonePhotoUploadModal({
       stopCamera();
     };
   }, [open, rawBlob, facingMode, stopCamera]);
+
+  // Render real-time pixel filter preview onto live <canvas> (~24 FPS) while camera is open
+  useEffect(() => {
+    if (!open || rawBlob || !cameraReady || filter === 'none') return;
+    const canvas = liveFilterCanvasRef.current;
+    const video = videoRef.current;
+    if (!canvas || !video) return;
+
+    const size = 300;
+    if (canvas.width !== size || canvas.height !== size) {
+      canvas.width = size;
+      canvas.height = size;
+    }
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+
+    let rafId = 0;
+    let lastFrameAt = 0;
+    const tick = (now: number) => {
+      if (now - lastFrameAt >= 40) {
+        lastFrameAt = now;
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        if (video.readyState >= 2 && vw > 0 && vh > 0) {
+          const side = Math.min(vw, vh);
+          const sx = (vw - side) / 2;
+          const sy = (vh - side) / 2;
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          if (facingMode === 'user') {
+            ctx.translate(size, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+          ctx.restore();
+          applyPixelFilter(ctx, size, size, filter);
+        }
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [open, rawBlob, cameraReady, filter, facingMode]);
 
   // Render live filtered + posterized preview onto <canvas>
   useEffect(() => {
@@ -275,6 +392,8 @@ export function PhonePhotoUploadModal({
       const blob = await canvasToJpegBlob(canvas, 0.88);
       const img = await loadImageFromBlob(blob);
       stopCamera();
+      originalRawBlobRef.current = blob;
+      originalRawImageRef.current = img;
       setRawBlob(blob);
       setRawImage(img);
       setError('');
@@ -324,16 +443,22 @@ export function PhonePhotoUploadModal({
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const normalizedBlob = await canvasToJpegBlob(canvas, 0.88);
         const normalizedImg = await loadImageFromBlob(normalizedBlob);
+        originalRawBlobRef.current = normalizedBlob;
+        originalRawImageRef.current = normalizedImg;
         setRawBlob(normalizedBlob);
         setRawImage(normalizedImg);
         setRawFallbackUrl('');
         return;
       }
+      originalRawBlobRef.current = picked;
+      originalRawImageRef.current = img;
       setRawBlob(picked);
       setRawImage(img);
       setRawFallbackUrl('');
     } catch {
       // Fallback for formats browser cannot decode directly (e.g. raw HEIC)
+      originalRawBlobRef.current = picked;
+      originalRawImageRef.current = null;
       setRawBlob(picked);
       setRawImage(null);
       setRawFallbackUrl((prev) => {
@@ -348,6 +473,62 @@ export function PhonePhotoUploadModal({
     if (rawBlob) {
       void requestAiComedy(nextStyle, rawBlob, false);
     }
+  };
+
+  const handleAiTransform = async (targetStyle: AiTransformStyleId) => {
+    const baseBlob = originalRawBlobRef.current || rawBlob;
+    if (!baseBlob || transformLoading) return;
+    const seq = ++transformSeqRef.current;
+    setTransformLoading(true);
+    setError('');
+    try {
+      const fd = new FormData();
+      fd.append('image', baseBlob, 'photo.jpg');
+      fd.append('style', targetStyle);
+      fd.append('playerName', playerName);
+      const res = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}/photos/ai-transform`, {
+        method: 'POST',
+        body: fd,
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        imageDataUrl?: string;
+        voiceLine?: string;
+        error?: string;
+        status?: GeminiImageStatus;
+      };
+      if (seq !== transformSeqRef.current) return;
+      if (data.status) setAiImageStatus(data.status);
+      if (!res.ok || !data.imageDataUrl) {
+        setError(data.error || 'AI çizim oluşturulamadı.');
+        return;
+      }
+      const blobRes = await fetch(data.imageDataUrl);
+      const outBlob = await blobRes.blob();
+      const outImg = await loadImageFromBlob(outBlob);
+      if (seq !== transformSeqRef.current) return;
+      setRawBlob(outBlob);
+      setRawImage(outImg);
+      setRawFallbackUrl('');
+      setActiveTransform(targetStyle);
+      if (data.voiceLine && !voiceLine) setVoiceLine(data.voiceLine);
+    } catch {
+      if (seq === transformSeqRef.current) {
+        setError('AI çizim sırasında bağlantı hatası oluştu.');
+      }
+    } finally {
+      if (seq === transformSeqRef.current) setTransformLoading(false);
+    }
+  };
+
+  const handleRestoreOriginal = () => {
+    if (!originalRawBlobRef.current) return;
+    transformSeqRef.current += 1;
+    setTransformLoading(false);
+    setRawBlob(originalRawBlobRef.current);
+    setRawImage(originalRawImageRef.current);
+    setActiveTransform(null);
+    setError('');
   };
 
   const handleSubmit = async () => {
@@ -381,6 +562,8 @@ export function PhonePhotoUploadModal({
       if (style !== 'classic') {
         const headline = [topText.trim(), bottomText.trim()].filter(Boolean).join(' — ');
         fd.append('aiHeadline', headline.slice(0, 120));
+        fd.append('aiVoiceLine', voiceLine.trim().slice(0, 180));
+      } else if (activeTransform && voiceLine.trim()) {
         fd.append('aiVoiceLine', voiceLine.trim().slice(0, 180));
       }
 
@@ -454,9 +637,18 @@ export function PhonePhotoUploadModal({
                   autoPlay
                   playsInline
                   muted
-                  className={`h-full w-full object-cover ${facingMode === 'user' ? 'scale-x-[-1]' : ''}`}
-                  style={{ filter: activeFilterMeta.cssPreview }}
+                  className={`h-full w-full object-cover ${facingMode === 'user' ? 'scale-x-[-1]' : ''} ${
+                    cameraReady && filter !== 'none' ? 'opacity-0' : ''
+                  }`}
+                  style={{ filter: filter === 'none' ? 'none' : activeFilterMeta.cssPreview }}
                 />
+
+                {cameraReady && filter !== 'none' && (
+                  <canvas
+                    ref={liveFilterCanvasRef}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
 
                 {!cameraReady && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/85 p-5 text-center">
@@ -561,11 +753,13 @@ export function PhonePhotoUploadModal({
                     className="mx-auto block max-h-[300px] w-auto max-w-full object-contain"
                   />
                 )}
-                {aiLoading && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/70 backdrop-blur-sm">
+                {(aiLoading || transformLoading) && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/75 backdrop-blur-sm">
                     <Sparkles className="h-8 w-8 animate-pulse text-amber-300" />
                     <span className="text-xs font-black text-amber-100">
-                      AI fotoğrafa bakıp espri yazıyor...
+                      {transformLoading
+                        ? '🎨 Gemini fotoğrafı çiziyor (~5 sn)...'
+                        : 'AI fotoğrafa bakıp espri yazıyor...'}
                     </span>
                   </div>
                 )}
@@ -593,6 +787,69 @@ export function PhonePhotoUploadModal({
                   ))}
                 </div>
               </div>
+
+              {/* Optional Gemini 2.5 Flash Image Transform (auto-disables when free quota ends) */}
+              {aiImageStatus?.configured && (
+                <div className="rounded-2xl border border-fuchsia-400/25 bg-fuchsia-950/25 p-2.5">
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-fuchsia-200">
+                      🎨 AI Çizime Dönüştür
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {activeTransform && (
+                        <button
+                          type="button"
+                          onClick={handleRestoreOriginal}
+                          className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-100 hover:bg-white/20"
+                        >
+                          ↩️ Orijinale Dön
+                        </button>
+                      )}
+                      {aiImageStatus.available ? (
+                        <span className="rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-black text-emerald-200">
+                          {aiImageStatus.dailyLimit > 0 && aiImageStatus.dailyRemaining !== null
+                            ? `⚡ ${aiImageStatus.rpmRemaining}/${aiImageStatus.rpmLimit} dk · ${aiImageStatus.dailyRemaining}/${aiImageStatus.dailyLimit} gün`
+                            : `⚡ ${aiImageStatus.rpmRemaining}/${aiImageStatus.rpmLimit} / dk`}
+                        </span>
+                      ) : aiImageStatus.coolingDown ? (
+                        <span className="rounded-full bg-amber-500/25 px-2 py-0.5 text-[10px] font-black text-amber-200">
+                          ⏳ {aiImageStatus.cooldownRemainingSec} sn
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-rose-500/25 px-2 py-0.5 text-[10px] font-black text-rose-200">
+                          Limit Doldu
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {aiImageStatus.available ? (
+                    <div className="ft-no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+                      {AI_TRANSFORM_STYLES.map((st) => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          disabled={transformLoading}
+                          onClick={() => void handleAiTransform(st.id)}
+                          className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-extrabold transition disabled:opacity-40 ${
+                            activeTransform === st.id
+                              ? 'border-fuchsia-300 bg-fuchsia-400 text-slate-950 shadow'
+                              : 'border-white/15 bg-white/10 text-fuchsia-100 hover:bg-white/20'
+                          }`}
+                        >
+                          {st.emoji} {st.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-[11px] font-semibold text-fuchsia-100/80">
+                      ⏳{' '}
+                      {aiImageStatus.coolingDown
+                        ? `Dakikalık hız sınırı (${aiImageStatus.cooldownRemainingSec} sn sonra otomatik açılır) — filtreler ve AI şablonlar aktif!`
+                        : 'Günlük AI çizim kotası doldu — filtreler ve AI şablonlar aktif!'}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* AI Comedy Poster Templates */}
               <div>
@@ -677,7 +934,7 @@ export function PhonePhotoUploadModal({
                 </button>
                 <button
                   type="button"
-                  disabled={uploading || aiLoading}
+                  disabled={uploading || aiLoading || transformLoading}
                   onClick={() => void handleSubmit()}
                   className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 py-3 text-sm font-black text-white shadow-lg disabled:opacity-40"
                 >

@@ -59,6 +59,47 @@ function thermalColor(luma: number): [number, number, number] {
   return [255, clampByte(215 + k * 40), clampByte(20 + k * 235)];
 }
 
+const fisheyeMapCache = new Map<string, Int32Array>();
+
+function getFisheyeMap(width: number, height: number): Int32Array {
+  const key = `${width}x${height}`;
+  const cached = fisheyeMapCache.get(key);
+  if (cached) return cached;
+
+  const map = new Int32Array(width * height);
+  const cx = width * 0.5;
+  const cy = height * 0.46;
+  const maxR = Math.hypot(width, height) * 0.48;
+
+  for (let y = 0; y < height; y += 1) {
+    const dy = y - cy;
+    const rowOffset = y * width;
+    for (let x = 0; x < width; x += 1) {
+      const dx = x - cx;
+      const r = Math.hypot(dx, dy);
+      let sx = x;
+      let sy = y;
+      if (r > 0 && r < maxR) {
+        const nr = r / maxR;
+        const mapped = Math.pow(nr, 2.25) * maxR;
+        const scale = mapped / r;
+        sx = Math.round(cx + dx * scale);
+        sy = Math.round(cy + dy * scale);
+      }
+      const csx = sx < 0 ? 0 : sx >= width ? width - 1 : sx;
+      const csy = sy < 0 ? 0 : sy >= height ? height - 1 : sy;
+      map[rowOffset + x] = (csy * width + csx) * 4;
+    }
+  }
+
+  if (fisheyeMapCache.size >= 4) {
+    const oldestKey = fisheyeMapCache.keys().next().value;
+    if (oldestKey) fisheyeMapCache.delete(oldestKey);
+  }
+  fisheyeMapCache.set(key, map);
+  return map;
+}
+
 export function applyPixelFilter(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -71,36 +112,32 @@ export function applyPixelFilter(
   const dst = imgData.data;
 
   if (filter === 'fisheye') {
-    const cx = width * 0.5;
-    const cy = height * 0.44;
-    const maxR = Math.min(width, height) * 0.58;
-    const strength = 0.52;
-
-    for (let y = 0; y < height; y += 1) {
-      const dy = y - cy;
-      for (let x = 0; x < width; x += 1) {
-        const dx = x - cx;
-        const r = Math.hypot(dx, dy);
-        let sx = x;
-        let sy = y;
-        if (r > 0 && r < maxR) {
-          const nr = r / maxR;
-          const mapped = Math.pow(nr, 1 + strength) * maxR;
-          const scale = mapped / r;
-          sx = Math.round(cx + dx * scale);
-          sy = Math.round(cy + dy * scale);
-        }
-        const csx = Math.max(0, Math.min(width - 1, sx));
-        const csy = Math.max(0, Math.min(height - 1, sy));
-        const si = (csy * width + csx) * 4;
-        const di = (y * width + x) * 4;
-        dst[di] = src[si];
-        dst[di + 1] = src[si + 1];
-        dst[di + 2] = src[si + 2];
-        dst[di + 3] = 255;
-      }
+    const map = getFisheyeMap(width, height);
+    const total = width * height;
+    for (let p = 0; p < total; p += 1) {
+      const si = map[p];
+      const di = p * 4;
+      dst[di] = src[si];
+      dst[di + 1] = src[si + 1];
+      dst[di + 2] = src[si + 2];
+      dst[di + 3] = 255;
     }
     ctx.putImageData(imgData, 0, 0);
+    const cx = width * 0.5;
+    const cy = height * 0.46;
+    const vig = ctx.createRadialGradient(
+      cx,
+      cy,
+      Math.min(width, height) * 0.34,
+      cx,
+      cy,
+      Math.hypot(width, height) * 0.52,
+    );
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(0.75, 'rgba(0,0,0,0.12)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.72)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, width, height);
     return;
   }
 
