@@ -434,7 +434,13 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
                 {specialMeta && (
                   <div className="rounded-2xl border border-amber-300/40 bg-amber-400/15 p-3 text-left text-xs text-amber-100">
                     <p className="font-display text-sm font-black">
-                      {specialMeta.emoji} {specialMeta.title} ({specialMeta.shortLabel})
+                      {specialMeta.emoji} {specialMeta.title} (
+                      {isHeadbandTurn
+                        ? activeTurn.pointsPerCorrect > 1
+                          ? 'ALIN BANDI +2'
+                          : 'ALIN BANDI'
+                        : specialMeta.shortLabel}
+                      )
                     </p>
                     <p className="mt-0.5">{specialMeta.description}</p>
                   </div>
@@ -596,6 +602,7 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
                     <TabooCardView
                       card={activeTurn.activeCard}
                       activeSpecial="headband"
+                      pointsPerCorrect={activeTurn.pointsPerCorrect}
                       compact
                       readOnly
                     />
@@ -675,6 +682,7 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
                     card={activeTurn.activeCard}
                     activeSpecial={activeTurn.activeSpecial}
                     activeSabotage={activeTurn.activeSabotage}
+                    pointsPerCorrect={activeTurn.pointsPerCorrect}
                     compact
                   />
                 )}
@@ -807,6 +815,7 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
                     card={activeTurn.activeCard}
                     activeSpecial={activeTurn.activeSpecial}
                     activeSabotage={activeTurn.activeSabotage}
+                    pointsPerCorrect={activeTurn.pointsPerCorrect}
                     compact
                     readOnly
                   />

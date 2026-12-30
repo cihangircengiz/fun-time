@@ -121,4 +121,67 @@ describe('Tabubu Alın Bandı (headband) special tile', () => {
       eng.shutdown();
     }
   });
+
+  it('supports standalone headbandOnlyMode from Turn 1 with double_points and extra_time tiles', () => {
+    const store = new CardStore();
+    const eng = new GameEngine(store, '', () => {}, { moderatorPin: '1234' });
+    try {
+      eng.joinPlayer({ playerId: 'a1', name: 'Ali', avatar: '🎅', teamId: 'teamA' });
+      eng.joinPlayer({ playerId: 'a2', name: 'Ayşe', avatar: '🤶', teamId: 'teamA' });
+      eng.joinPlayer({ playerId: 'b1', name: 'Can', avatar: '☃️', teamId: 'teamB' });
+
+      expect(eng.updateSettings(HOST_CTX, { headbandOnlyMode: true }).ok).toBe(true);
+      const specials = eng.getClientState(HOST_CTX).specialTiles;
+      expect(specials.length).toBeGreaterThanOrEqual(4);
+      expect(specials.every((t) => t.type === 'double_points' || t.type === 'extra_time')).toBe(true);
+
+      // Start game -> Turn 1 is immediately headband (+1 step!)
+      expect(eng.startGame(HOST_CTX).ok).toBe(true);
+      const ready1 = eng.getClientState(HOST_CTX);
+      expect(ready1.activeTurn?.activeSpecial).toBe('headband');
+      expect(ready1.activeTurn?.pointsPerCorrect).toBe(1);
+
+      expect(eng.startTurn(HOST_CTX).ok).toBe(true);
+      vi.advanceTimersByTime(2500);
+
+      const t1 = eng.getClientState(HOST_CTX).activeTurn!;
+      const n1 = t1.narratorPlayerId!;
+      const mate1 = n1 === 'a1' ? 'a2' : 'a1';
+      expect(eng.getClientState(HOST_CTX).activeTurn?.activeCard).toBeNull();
+      expect(eng.getClientState(playerCtx(mate1)).activeTurn?.activeCard).not.toBeNull();
+      expect(eng.scoreAction(playerCtx('b1'), 'taboo').ok).toBe(false);
+      expect(eng.triggerSabotage(playerCtx('b1'), 'flip').ok).toBe(false);
+
+      // Land teamA precisely on the first double_points tile
+      const doubleTile = specials.find((t) => t.type === 'double_points')!;
+      for (let i = 0; i < doubleTile.index; i++) {
+        vi.advanceTimersByTime(400);
+        expect(eng.scoreAction(playerCtx(n1), 'correct').ok).toBe(true);
+      }
+      expect(eng.getClientState(HOST_CTX).teams.teamA.score).toBe(doubleTile.index);
+
+      expect(eng.endTurnNow(HOST_CTX).ok).toBe(true);
+      expect(eng.getClientState(HOST_CTX).teams.teamA.pendingSpecial).toBe('double_points');
+
+      // Turn 2 (teamB) is ALSO headband (+1)
+      expect(eng.nextTurn(HOST_CTX).ok).toBe(true);
+      const ready2 = eng.getClientState(HOST_CTX);
+      expect(ready2.activeTurn?.activeTeamId).toBe('teamB');
+      expect(ready2.activeTurn?.activeSpecial).toBe('headband');
+      expect(ready2.activeTurn?.pointsPerCorrect).toBe(1);
+
+      expect(eng.startTurn(HOST_CTX).ok).toBe(true);
+      vi.advanceTimersByTime(2500);
+      expect(eng.endTurnNow(HOST_CTX).ok).toBe(true);
+
+      // Turn 3 (teamA) gets headband WITH double_points -> +2 steps!
+      expect(eng.nextTurn(HOST_CTX).ok).toBe(true);
+      const ready3 = eng.getClientState(HOST_CTX);
+      expect(ready3.activeTurn?.activeTeamId).toBe('teamA');
+      expect(ready3.activeTurn?.activeSpecial).toBe('headband');
+      expect(ready3.activeTurn?.pointsPerCorrect).toBe(2);
+    } finally {
+      eng.shutdown();
+    }
+  });
 });

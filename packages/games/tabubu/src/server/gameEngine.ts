@@ -841,6 +841,9 @@ export class GameEngine {
     if (typeof partial.chaosModeEnabled === 'boolean') {
       this.settings.chaosModeEnabled = partial.chaosModeEnabled;
     }
+    if (typeof partial.headbandOnlyMode === 'boolean') {
+      this.settings.headbandOnlyMode = partial.headbandOnlyMode;
+    }
     if (
       typeof partial.hardFunnyDeckEnabled === 'boolean' &&
       partial.hardFunnyDeckEnabled !== this.settings.hardFunnyDeckEnabled
@@ -864,11 +867,18 @@ export class GameEngine {
     }
 
     this.specialTiles = this.settings.specialTilesEnabled
-      ? computeSpecialTiles(this.settings.targetScore)
+      ? computeSpecialTiles(this.settings.targetScore, this.settings.headbandOnlyMode)
       : [];
 
-    // Update current ready turn preview duration if still in ready state
+    // Update current ready turn preview duration/mode if still in ready state
     if (this.phase === 'ready' && this.activeTurn) {
+      if (this.settings.headbandOnlyMode) {
+        this.activeTurn.activeSpecial = 'headband';
+        this.activeTurn.pointsPerCorrect = 1;
+      } else if (this.activeTurn.activeSpecial === 'headband' && !this.settings.specialTilesEnabled) {
+        this.activeTurn.activeSpecial = null;
+        this.activeTurn.pointsPerCorrect = 1;
+      }
       const extraSec = this.activeTurn.activeSpecial === 'extra_time' ? 20 : 0;
       this.activeTurn.durationSec = this.settings.turnDuration + extraSec;
       this.activeTurn.remainingMs = this.activeTurn.durationSec * 1000;
@@ -905,7 +915,7 @@ export class GameEngine {
     this.teams.teamB.shieldCooldownTurns = 0;
 
     this.specialTiles = this.settings.specialTilesEnabled
-      ? computeSpecialTiles(this.settings.targetScore)
+      ? computeSpecialTiles(this.settings.targetScore, this.settings.headbandOnlyMode)
       : [];
 
     this.stats = emptyStats();
@@ -920,10 +930,14 @@ export class GameEngine {
     this.refillDeck();
 
     this.prepareNextTurn();
-    this.pushEvent('turn_start', 'Oyun Başladı! 🎄', {
-      teamId: this.activeTurn!.activeTeamId,
-      sublabel: `${this.teams[this.activeTurn!.activeTeamId].name} başlıyor`,
-    });
+    this.pushEvent(
+      'turn_start',
+      this.settings.headbandOnlyMode ? '🎩 Alın Bandı Başladı!' : 'Oyun Başladı! 🎄',
+      {
+        teamId: this.activeTurn!.activeTeamId,
+        sublabel: `${this.teams[this.activeTurn!.activeTeamId].name} başlıyor`,
+      },
+    );
     this.emitAndPersist(true);
     return { ok: true };
   }
@@ -933,15 +947,20 @@ export class GameEngine {
     const oppTeamId = opposingTeam(teamId);
     const activeTeam = this.teams[teamId];
 
-    const special = this.settings.specialTilesEnabled ? activeTeam.pendingSpecial : null;
+    const tileSpecial = this.settings.specialTilesEnabled ? activeTeam.pendingSpecial : null;
     activeTeam.pendingSpecial = null;
+
+    const special: SpecialTileType | null = this.settings.headbandOnlyMode ? 'headband' : tileSpecial;
 
     const narrator = this.pickRolePlayer(teamId, 'narratorIndex');
     const moderator = this.pickRolePlayer(oppTeamId, 'moderatorIndex');
 
-    const extraSeconds = special === 'extra_time' ? 20 : 0;
-    const pointsPerCorrect =
-      special && SPECIAL_TILE_META[special]
+    const extraSeconds = tileSpecial === 'extra_time' ? 20 : 0;
+    const pointsPerCorrect = this.settings.headbandOnlyMode
+      ? tileSpecial === 'double_points'
+        ? 2
+        : 1
+      : special && SPECIAL_TILE_META[special]
         ? SPECIAL_TILE_META[special].pointsPerCorrect
         : 1;
     const durationSec = this.settings.turnDuration + extraSeconds;

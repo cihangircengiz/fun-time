@@ -398,7 +398,12 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
                   </span>
                   {specialMeta && (
                     <span className="rounded-full border border-amber-300/60 bg-amber-400/20 px-3 py-0.5 text-[11px] font-black text-amber-100 backdrop-blur-sm">
-                      {specialMeta.emoji} {specialMeta.shortLabel}
+                      {specialMeta.emoji}{' '}
+                      {isHeadbandTurn
+                        ? activeTurn.pointsPerCorrect > 1
+                          ? 'ALIN BANDI +2'
+                          : 'ALIN BANDI'
+                        : specialMeta.shortLabel}
                     </span>
                   )}
                   {activeTurn.comboCount >= 3 && state.phase === 'playing' && (
@@ -787,15 +792,41 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
               {/* Slim Action strip */}
               <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2 sm:col-span-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-300">
+                  <div className="inline-flex rounded-xl border border-white/15 bg-slate-950/60 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => void actions.updateSettings({ headbandOnlyMode: false })}
+                      className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-black transition ${
+                        !state.settings.headbandOnlyMode
+                          ? 'bg-amber-400 text-slate-950 shadow'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      🎴 Klasik Tabu
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void actions.updateSettings({ headbandOnlyMode: true })}
+                      className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-black transition ${
+                        state.settings.headbandOnlyMode
+                          ? 'bg-rose-500 text-white shadow'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      🎩 Sadece Alın Bandı
+                    </button>
+                  </div>
                   <span className="rounded-lg bg-white/10 px-2.5 py-1">⏱️ {state.settings.turnDuration} sn</span>
                   <span className="rounded-lg bg-white/10 px-2.5 py-1">⏭️ {state.settings.passLimit} pas</span>
                   <span className="rounded-lg bg-white/10 px-2.5 py-1">🎯 {state.settings.targetScore} kare</span>
                   <span className="rounded-lg bg-white/10 px-2.5 py-1">
                     {state.settings.specialTilesEnabled ? '🎁 Özel Kareler Açık' : '🎲 Saf Klasik'}
                   </span>
-                  <span className="rounded-lg bg-white/10 px-2.5 py-1">
-                    {state.settings.chaosModeEnabled ? '🌪️ Kaos Açık' : '😌 Kaos Kapalı'}
-                  </span>
+                  {!state.settings.headbandOnlyMode && (
+                    <span className="rounded-lg bg-white/10 px-2.5 py-1">
+                      {state.settings.chaosModeEnabled ? '🌪️ Kaos Açık' : '😌 Kaos Kapalı'}
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() =>
@@ -835,7 +866,9 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
                     }`}
                   >
                     <Play className="h-5 w-5 fill-current" />
-                    <span>Oyunu Başlat</span>
+                    <span>
+                      {state.settings.headbandOnlyMode ? '🎩 Alın Bandını Başlat' : 'Oyunu Başlat'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -878,7 +911,13 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
             {specialMeta && (
               <div className="mt-3 rounded-2xl border border-amber-300/50 bg-amber-400/15 px-4 py-2.5 text-sm text-amber-100">
                 <span className="font-display font-black">
-                  {specialMeta.emoji} {specialMeta.title} ({specialMeta.shortLabel}):
+                  {specialMeta.emoji} {specialMeta.title} (
+                  {isHeadbandTurn
+                    ? activeTurn.pointsPerCorrect > 1
+                      ? 'ALIN BANDI +2'
+                      : 'ALIN BANDI'
+                    : specialMeta.shortLabel}
+                  ):
                 </span>{' '}
                 <span className="text-xs font-semibold">{specialMeta.description}</span>
               </div>
@@ -1274,8 +1313,32 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
 
               <div className="flex items-center justify-between rounded-2xl bg-slate-900/65 px-4 py-3">
                 <div>
+                  <p className="font-bold text-white">🎩 Sadece Alın Bandı Modu (Heads Up)</p>
+                  <p className="text-[11px] text-slate-400">
+                    Her tur başından sonuna Alın Bandı olur (yasaklı kelime yok, eğme sensörü &amp; paparazzi açık)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void actions.updateSettings({
+                      headbandOnlyMode: !state.settings.headbandOnlyMode,
+                    })
+                  }
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-black transition ${
+                    state.settings.headbandOnlyMode
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-slate-700 text-slate-300'
+                  }`}
+                >
+                  {state.settings.headbandOnlyMode ? 'Açık' : 'Kapalı'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between rounded-2xl bg-slate-900/65 px-4 py-3">
+                <div>
                   <p className="font-bold text-white">Özel Yılbaşı Kareleri</p>
-                  <p className="text-[11px] text-slate-400">2x Puan, +20sn, Pandomim, Tek Kelime</p>
+                  <p className="text-[11px] text-slate-400">2x Puan, +20sn, Pandomim, Tek Kelime, Alın Bandı</p>
                 </div>
                 <button
                   type="button"

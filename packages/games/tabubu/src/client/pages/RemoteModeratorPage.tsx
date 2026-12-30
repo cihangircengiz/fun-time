@@ -173,6 +173,21 @@ export function RemoteModeratorPage({ hubRoomCode, hubPlayerId, hubHostPin }: Re
                 type="button"
                 onClick={() =>
                   void actions.updateSettings({
+                    headbandOnlyMode: !state.settings.headbandOnlyMode,
+                  })
+                }
+                className={`cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-extrabold transition ${
+                  state.settings.headbandOnlyMode
+                    ? 'border-rose-300/60 bg-rose-500/25 text-rose-100'
+                    : 'border-white/15 bg-white/5 text-slate-300'
+                }`}
+              >
+                🎩 Sadece Alın Bandı: {state.settings.headbandOnlyMode ? 'Açık' : 'Kapalı'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  void actions.updateSettings({
                     hardFunnyDeckEnabled: !state.settings.hardFunnyDeckEnabled,
                   })
                 }
@@ -191,7 +206,7 @@ export function RemoteModeratorPage({ hubRoomCode, hubPlayerId, hubHostPin }: Re
               onClick={() => void actions.startGame()}
               className="cursor-pointer rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 px-8 py-3 font-display text-lg font-black text-slate-950"
             >
-              Oyunu Başlat
+              {state.settings.headbandOnlyMode ? '🎩 Alın Bandını Başlat' : 'Oyunu Başlat'}
             </button>
           </div>
         )}
@@ -263,6 +278,7 @@ export function RemoteModeratorPage({ hubRoomCode, hubPlayerId, hubHostPin }: Re
                 <TabooCardView
                   card={activeTurn.activeCard}
                   activeSpecial={activeTurn.activeSpecial}
+                  pointsPerCorrect={activeTurn.pointsPerCorrect}
                   compact
                 />
               )}

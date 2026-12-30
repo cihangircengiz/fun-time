@@ -42,6 +42,7 @@ export interface GameSettings {
   specialTilesEnabled: boolean; // default true
   chaosModeEnabled: boolean; // default true
   hardFunnyDeckEnabled: boolean; // default true
+  headbandOnlyMode: boolean; // default false
 }
 
 export interface Player {
@@ -328,4 +329,5 @@ export const DEFAULT_SETTINGS: GameSettings = {
   specialTilesEnabled: true,
   chaosModeEnabled: true,
   hardFunnyDeckEnabled: true,
+  headbandOnlyMode: false,
 };

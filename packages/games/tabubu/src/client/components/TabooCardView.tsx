@@ -8,6 +8,7 @@ interface TabooCardViewProps {
   card: TabooCard;
   activeSpecial?: SpecialTileType | null;
   activeSabotage?: ActiveSabotage | null;
+  pointsPerCorrect?: number;
   isNarrator?: boolean;
   compact?: boolean;
   readOnly?: boolean;
@@ -206,6 +207,7 @@ export function TabooCardView({
   card,
   activeSpecial = null,
   activeSabotage = null,
+  pointsPerCorrect,
   isNarrator = false,
   compact = false,
   readOnly = false,
@@ -297,7 +299,13 @@ export function TabooCardView({
               {specialMeta && (
                 <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-200/50 bg-black/30 px-3 py-1 text-[11px] font-extrabold text-amber-100 shadow-inner">
                   <span>{specialMeta.emoji}</span>
-                  <span>{specialMeta.shortLabel}</span>
+                  <span>
+                    {activeSpecial === 'headband'
+                      ? pointsPerCorrect && pointsPerCorrect > 1
+                        ? 'ALIN BANDI +2'
+                        : 'ALIN BANDI'
+                      : specialMeta.shortLabel}
+                  </span>
                 </div>
               )}
             </div>

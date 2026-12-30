@@ -165,16 +165,22 @@ export const SPECIAL_TILE_CYCLE: SpecialTileType[] = [
   'one_word',
 ];
 
+export const HEADBAND_SPECIAL_TILE_CYCLE: SpecialTileType[] = [
+  'double_points',
+  'extra_time',
+];
+
 /**
  * Places ~20% special tiles evenly along the board path (never tile 0 or within 2 tiles of goal).
  */
-export function computeSpecialTiles(targetScore: number): SpecialTilePlacement[] {
+export function computeSpecialTiles(targetScore: number, headbandOnly = false): SpecialTilePlacement[] {
   const maxIdx = targetScore - 3;
   if (maxIdx < 4) return [];
 
   const desiredCount = Math.max(4, Math.min(14, Math.round(targetScore * 0.2)));
   const minIdx = 4;
   const span = maxIdx - minIdx;
+  const cycle = headbandOnly ? HEADBAND_SPECIAL_TILE_CYCLE : SPECIAL_TILE_CYCLE;
   const placements: SpecialTilePlacement[] = [];
 
   for (let i = 0; i < desiredCount; i++) {
@@ -183,7 +189,7 @@ export function computeSpecialTiles(targetScore: number): SpecialTilePlacement[]
     if (placements.some((p) => p.index === idx)) continue;
     placements.push({
       index: idx,
-      type: SPECIAL_TILE_CYCLE[i % SPECIAL_TILE_CYCLE.length],
+      type: cycle[i % cycle.length],
     });
   }
 
