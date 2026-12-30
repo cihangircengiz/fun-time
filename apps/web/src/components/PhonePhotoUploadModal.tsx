@@ -10,6 +10,57 @@ interface PhonePhotoUploadModalProps {
   onUploaded: () => void;
 }
 
+function compressPhotoForUpload(file: File, maxDim = 1600, quality = 0.84): Promise<Blob> {
+  if (file.type === 'image/jpeg' && file.size <= 350 * 1024) {
+    return Promise.resolve(file);
+  }
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    const cleanup = () => URL.revokeObjectURL(objectUrl);
+
+    img.onerror = () => {
+      cleanup();
+      resolve(file);
+    };
+    img.onload = () => {
+      cleanup();
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (!w || !h) {
+        resolve(file);
+        return;
+      }
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.max(1, Math.round(w * ratio));
+        h = Math.max(1, Math.round(h * ratio));
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+          } else {
+            resolve(blob);
+          }
+        },
+        'image/jpeg',
+        quality,
+      );
+    };
+    img.src = objectUrl;
+  });
+}
+
 export function PhonePhotoUploadModal({
   open,
   roomCode,
@@ -40,8 +91,10 @@ export function PhonePhotoUploadModal({
     setUploading(true);
     setError('');
     try {
+      const uploadBlob = await compressPhotoForUpload(file);
+      const filename = uploadBlob === file ? file.name : 'photo.jpg';
       const fd = new FormData();
-      fd.append('image', file);
+      fd.append('image', uploadBlob, filename);
       fd.append('playerId', playerId);
       fd.append('playerName', playerName);
       fd.append('caption', caption.trim());
@@ -83,7 +136,7 @@ export function PhonePhotoUploadModal({
             <>
               <Camera className="mb-2 h-8 w-8 text-amber-300" />
               <span className="text-sm font-bold text-white">Kamera Aç veya Fotoğraf Seç</span>
-              <span className="mt-0.5 text-xs text-slate-400">En fazla 5 MB</span>
+              <span className="mt-0.5 text-xs text-slate-400">Otomatik optimize edilir (en fazla 25 MB)</span>
             </>
           )}
           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFile} />

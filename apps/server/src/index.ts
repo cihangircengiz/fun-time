@@ -84,11 +84,11 @@ const hub = new HubRoomManager(io, rateLimiter);
 
 const photoUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 25 * 1024 * 1024 },
 });
 const ocrUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 15 * 1024 * 1024 },
+  limits: { fileSize: 25 * 1024 * 1024 },
 });
 
 // Static Tombalak Turkish studio voice packs (555 MP3s)
@@ -342,7 +342,7 @@ if (fs.existsSync(webDist)) {
 // Final error handler (multer limits, malformed JSON, unexpected errors)
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err && typeof err === 'object' && 'code' in err && (err as { code?: string }).code === 'LIMIT_FILE_SIZE') {
-    res.status(413).json({ error: 'Yüklenen dosya boyutu sınırı aşıyor.' });
+    res.status(413).json({ error: 'Yüklenen dosya boyutu sınırı aşıyor (en fazla 25 MB).' });
     return;
   }
   if (err instanceof SyntaxError && 'status' in err && (err as { status?: number }).status === 400) {
