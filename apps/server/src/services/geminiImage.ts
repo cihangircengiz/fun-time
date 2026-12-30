@@ -24,10 +24,13 @@ export class GeminiImageLimitError extends Error {
 }
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+const CLOUDFLARE_API_BASE = 'https://api.cloudflare.com/client/v4/accounts';
+const DEFAULT_CF_IMAGE_MODEL = '@cf/black-forest-labs/flux-2-klein-4b';
 const REQUEST_TIMEOUT_MS = 28_000;
 const RPM_WINDOW_MS = 60_000;
 const DEFAULT_COOLDOWN_MS = 60_000;
 const DAILY_EXHAUSTED_MSG = 'Günlük ücretsiz AI çizim limiti doldu; yarın otomatik yenilenecek.';
+const CF_DAILY_EXHAUSTED_MSG = 'Günlük ücretsiz Cloudflare AI Neuron kotası (10.000/gün) doldu; yarın otomatik yenilenecek.';
 const ZERO_QUOTA_MSG = 'Google AI Studio ücretsiz katmanda görsel üretim kotası kapalı (limit: 0 — faturalandırma gerekli).';
 
 let currentUtcDay = new Date().toISOString().slice(0, 10);
@@ -61,12 +64,37 @@ function pruneRpm(now: number): void {
   callTimestamps = callTimestamps.filter((ts) => ts > cutoff);
 }
 
+export function getCloudflareAccountId(): string {
+  return (process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+}
+
+export function getCloudflareApiToken(): string {
+  return (process.env.CLOUDFLARE_API_TOKEN || '').trim();
+}
+
+export function getCloudflareImageModel(): string {
+  const raw = (process.env.CLOUDFLARE_IMAGE_MODEL || DEFAULT_CF_IMAGE_MODEL).trim();
+  if (!raw || raw.includes('..') || !/^[a-zA-Z0-9@._/-]+$/.test(raw)) {
+    return DEFAULT_CF_IMAGE_MODEL;
+  }
+  return raw;
+}
+
 export function getGeminiImageApiKey(): string {
   return (process.env.GEMINI_IMAGE_API_KEY || process.env.GEMINI_API_KEY || '').trim();
 }
 
 export function getGeminiImageModel(): string {
   return (process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image').trim();
+}
+
+export function getActiveImageProvider(): 'cloudflare' | 'gemini' | 'none' {
+  const forced = (process.env.AI_IMAGE_PROVIDER || '').trim().toLowerCase();
+  const hasCf = getCloudflareAccountId().length > 0 && getCloudflareApiToken().length > 0;
+  const hasGemini = getGeminiImageApiKey().length > 0;
+  if (forced === 'cloudflare') return hasCf ? 'cloudflare' : 'none';
+  if (forced === 'gemini') return hasGemini ? 'gemini' : 'none';
+  return hasCf ? 'cloudflare' : hasGemini ? 'gemini' : 'none';
 }
 
 export function getGeminiImageMaxDaily(): number {
@@ -90,7 +118,9 @@ export function getGeminiImageStatus(): GeminiImageStatus {
   syncUtcDay();
   const now = Date.now();
   pruneRpm(now);
-  const configured = getGeminiImageApiKey().length > 0;
+  const provider = getActiveImageProvider();
+  const configured = provider !== 'none';
+  const model = provider === 'cloudflare' ? getCloudflareImageModel() : getGeminiImageModel();
   const rpmLimit = getGeminiImageMaxRpm();
   const rpmUsed = callTimestamps.length;
   const rpmRemaining = Math.max(0, rpmLimit - rpmUsed);
@@ -107,9 +137,9 @@ export function getGeminiImageStatus(): GeminiImageStatus {
 
   let reason: string | undefined;
   if (!configured) {
-    reason = 'GEMINI_IMAGE_API_KEY / GEMINI_API_KEY tanımlı değil.';
+    reason = 'CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (veya GEMINI_IMAGE_API_KEY) tanımlı değil.';
   } else if (authDisabled) {
-    reason = disabledReason || 'Gemini Image API anahtarı geçersiz veya yetkisiz.';
+    reason = disabledReason || 'AI çizim API anahtarı geçersiz veya yetkisiz.';
   } else if (exhausted) {
     reason = disabledReason || DAILY_EXHAUSTED_MSG;
   } else if (coolingDown) {
@@ -119,7 +149,8 @@ export function getGeminiImageStatus(): GeminiImageStatus {
   return {
     configured,
     available,
-    model: getGeminiImageModel(),
+    provider,
+    model,
     rpmUsed,
     rpmLimit,
     rpmRemaining,
@@ -186,18 +217,106 @@ interface GeminiGenerateResponse {
   }>;
 }
 
+interface CloudflareImageResponse {
+  success?: boolean;
+  result?: {
+    image?: string;
+  };
+  image?: string;
+  errors?: Array<{ message?: string }>;
+}
+
+async function runCloudflareImageTransform(params: {
+  buffer: Buffer;
+  prompt: string;
+}): Promise<Buffer> {
+  const accountId = getCloudflareAccountId();
+  const token = getCloudflareApiToken();
+  const model = getCloudflareImageModel();
+  const endpoint = `${CLOUDFLARE_API_BASE}/${encodeURIComponent(accountId)}/ai/run/${model}`;
+
+  // FLUX.2 [klein] 4B accepts input_image_0 up to 512x512 and runs fixed 4-step inference
+  const resized = await sharp(params.buffer)
+    .rotate()
+    .resize(512, 512, { fit: 'inside', withoutEnlargement: true })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+
+  const w = resized.info.width || 512;
+  const h = resized.info.height || 512;
+  const outW = w > h * 1.15 ? 1024 : h > w * 1.15 ? 768 : 1024;
+  const outH = w > h * 1.15 ? 768 : h > w * 1.15 ? 1024 : 1024;
+
+  const form = new FormData();
+  form.append('prompt', params.prompt);
+  form.append('input_image_0', new Blob([new Uint8Array(resized.data)], { type: 'image/png' }), 'input.png');
+  form.append('width', String(outW));
+  form.append('height', String(outH));
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: form,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    const isNeuronOrDaily =
+      /neuron|daily|per\s*day|free\s*(tier|plan|allocation)|limit.*day|quota/i.test(errText);
+    const isPureRpm =
+      /per\s*minute|too\s*many\s*requests|rate\s*limit/i.test(errText) &&
+      !/neuron|daily|free\s*(tier|plan|allocation)/i.test(errText);
+
+    if (res.status === 429 || ((res.status === 400 || res.status === 403) && isNeuronOrDaily)) {
+      if (isNeuronOrDaily && !isPureRpm) {
+        dailyExhausted = true;
+        disabledReason = CF_DAILY_EXHAUSTED_MSG;
+        throw new GeminiImageLimitError(CF_DAILY_EXHAUSTED_MSG);
+      }
+      const retryHeader = Number(res.headers.get('retry-after') || 0);
+      const cooldownMs = Math.max(
+        DEFAULT_COOLDOWN_MS,
+        Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader * 1000 : 0,
+      );
+      cooldownUntilMs = Date.now() + cooldownMs;
+      throw new GeminiImageLimitError(`AI çizim geçici olarak soğumada (${Math.ceil(cooldownMs / 1000)} sn).`);
+    }
+    if (res.status === 401 || res.status === 403) {
+      authDisabled = true;
+      disabledReason = 'Cloudflare Workers AI Token veya Account ID geçersiz/yetkisiz.';
+      throw new GeminiImageUnavailableError(disabledReason);
+    }
+    throw new Error(`Cloudflare Workers AI HTTP ${res.status}: ${errText.slice(0, 180)}`);
+  }
+
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (contentType.startsWith('image/')) {
+    return Buffer.from(await res.arrayBuffer());
+  }
+
+  const data = (await res.json()) as CloudflareImageResponse;
+  const b64 = data?.result?.image || data?.image;
+  if (!b64) {
+    throw new Error('Cloudflare Workers AI görsel yanıtı boş döndü.');
+  }
+  return Buffer.from(b64, 'base64');
+}
+
 export async function transformPhotoWithGemini(params: {
   buffer: Buffer;
   style: AiTransformStyleId;
   playerName: string;
 }): Promise<{ imageDataUrl: string; style: AiTransformStyleId; voiceLine: string }> {
   syncUtcDay();
-  const apiKey = getGeminiImageApiKey();
-  if (!apiKey) {
-    throw new GeminiImageUnavailableError('Gemini Image API anahtarı tanımlı değil.');
+  const provider = getActiveImageProvider();
+  if (provider === 'none') {
+    throw new GeminiImageUnavailableError('Cloudflare Workers AI veya Gemini Image anahtarı tanımlı değil.');
   }
   if (authDisabled) {
-    throw new GeminiImageUnavailableError(disabledReason || 'Gemini Image API anahtarı yetkisiz.');
+    throw new GeminiImageUnavailableError(disabledReason || 'AI çizim API anahtarı yetkisiz.');
   }
 
   const dailyLimit = getGeminiImageMaxDaily();
@@ -222,88 +341,95 @@ export async function transformPhotoWithGemini(params: {
 
   callTimestamps.push(now);
 
-  const optimizedInput = await sharp(params.buffer)
-    .rotate()
-    .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 82 })
-    .toBuffer();
-
   const meta = STYLE_PROMPTS[params.style];
-  const model = getGeminiImageModel();
-  const endpoint = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`;
+  let rawOut: Buffer;
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-    },
-    body: JSON.stringify({
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            {
-              inlineData: {
-                mimeType: 'image/jpeg',
-                data: optimizedInput.toString('base64'),
-              },
-            },
-            {
-              text: meta.prompt,
-            },
-          ],
-        },
-      ],
-      generationConfig: {
-        responseModalities: ['TEXT', 'IMAGE'],
+  if (provider === 'cloudflare') {
+    rawOut = await runCloudflareImageTransform({ buffer: params.buffer, prompt: meta.prompt });
+  } else {
+    const apiKey = getGeminiImageApiKey();
+    const optimizedInput = await sharp(params.buffer)
+      .rotate()
+      .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 82 })
+      .toBuffer();
+
+    const model = getGeminiImageModel();
+    const endpoint = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`;
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
       },
-    }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                inlineData: {
+                  mimeType: 'image/jpeg',
+                  data: optimizedInput.toString('base64'),
+                },
+              },
+              {
+                text: meta.prompt,
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseModalities: ['TEXT', 'IMAGE'],
+        },
+      }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    if (res.status === 429) {
-      const isZeroQuota = /limit:\s*0|billing/i.test(errText);
-      const isDailyQuota = /per\s*day|perday|daily|\brpd\b/i.test(errText);
-      if (isZeroQuota) {
-        dailyExhausted = true;
-        disabledReason = ZERO_QUOTA_MSG;
-        throw new GeminiImageLimitError(ZERO_QUOTA_MSG);
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      if (res.status === 429) {
+        const isZeroQuota = /limit:\s*0|billing/i.test(errText);
+        const isDailyQuota = /per\s*day|perday|daily|\brpd\b/i.test(errText);
+        if (isZeroQuota) {
+          dailyExhausted = true;
+          disabledReason = ZERO_QUOTA_MSG;
+          throw new GeminiImageLimitError(ZERO_QUOTA_MSG);
+        }
+        if (isDailyQuota) {
+          dailyExhausted = true;
+          disabledReason = DAILY_EXHAUSTED_MSG;
+          throw new GeminiImageLimitError(DAILY_EXHAUSTED_MSG);
+        }
+        const retryHeader = Number(res.headers.get('retry-after') || 0);
+        const cooldownMs = Math.max(
+          DEFAULT_COOLDOWN_MS,
+          Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader * 1000 : 0,
+        );
+        cooldownUntilMs = Date.now() + cooldownMs;
+        throw new GeminiImageLimitError(`AI çizim geçici olarak soğumada (${Math.ceil(cooldownMs / 1000)} sn).`);
       }
-      if (isDailyQuota) {
-        dailyExhausted = true;
-        disabledReason = DAILY_EXHAUSTED_MSG;
-        throw new GeminiImageLimitError(DAILY_EXHAUSTED_MSG);
+      if (res.status === 401 || res.status === 403) {
+        authDisabled = true;
+        disabledReason = 'Gemini Image API anahtarı geçersiz veya görsel üretim yetkisi kapalı.';
+        throw new GeminiImageUnavailableError(disabledReason);
       }
-      const retryHeader = Number(res.headers.get('retry-after') || 0);
-      const cooldownMs = Math.max(
-        DEFAULT_COOLDOWN_MS,
-        Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader * 1000 : 0,
-      );
-      cooldownUntilMs = Date.now() + cooldownMs;
-      throw new GeminiImageLimitError(`AI çizim geçici olarak soğumada (${Math.ceil(cooldownMs / 1000)} sn).`);
+      throw new Error(`Gemini Image HTTP ${res.status}: ${errText.slice(0, 180)}`);
     }
-    if (res.status === 401 || res.status === 403) {
-      authDisabled = true;
-      disabledReason = 'Gemini Image API anahtarı geçersiz veya görsel üretim yetkisi kapalı.';
-      throw new GeminiImageUnavailableError(disabledReason);
+
+    const data = (await res.json()) as GeminiGenerateResponse;
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const imgPart =
+      parts.find((p) => p?.inlineData?.data && String(p.inlineData.mimeType || '').toLowerCase().startsWith('image/')) ||
+      parts.find((p) => p?.inlineData?.data);
+
+    if (!imgPart?.inlineData?.data) {
+      throw new Error('Gemini görsel yanıtı boş döndü.');
     }
-    throw new Error(`Gemini Image HTTP ${res.status}: ${errText.slice(0, 180)}`);
+
+    rawOut = Buffer.from(imgPart.inlineData.data, 'base64');
   }
-
-  const data = (await res.json()) as GeminiGenerateResponse;
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  const imgPart =
-    parts.find((p) => p?.inlineData?.data && String(p.inlineData.mimeType || '').toLowerCase().startsWith('image/')) ||
-    parts.find((p) => p?.inlineData?.data);
-
-  if (!imgPart?.inlineData?.data) {
-    throw new Error('Gemini görsel yanıtı boş döndü.');
-  }
-
-  const rawOut = Buffer.from(imgPart.inlineData.data, 'base64');
   const finalJpeg = await sharp(rawOut)
     .rotate()
     .resize(1080, 1080, { fit: 'inside', withoutEnlargement: true })

@@ -135,6 +135,7 @@ export type AiTransformStyleId = 'caricature' | 'pixar' | 'superhero' | 'renaiss
 export interface GeminiImageStatus {
   configured: boolean;
   available: boolean;
+  provider: 'cloudflare' | 'gemini' | 'none';
   model: string;
   rpmUsed: number;
   rpmLimit: number;

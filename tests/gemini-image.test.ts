@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   GeminiImageLimitError,
   GeminiImageUnavailableError,
@@ -12,6 +12,10 @@ const origImageKey = process.env.GEMINI_IMAGE_API_KEY;
 const origGeminiKey = process.env.GEMINI_API_KEY;
 const origMaxDaily = process.env.GEMINI_IMAGE_MAX_DAILY;
 const origMaxRpm = process.env.GEMINI_IMAGE_MAX_RPM;
+const origCfAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+const origCfToken = process.env.CLOUDFLARE_API_TOKEN;
+const origCfModel = process.env.CLOUDFLARE_IMAGE_MODEL;
+const origAiProvider = process.env.AI_IMAGE_PROVIDER;
 
 async function makeTinyJpeg(): Promise<Buffer> {
   return sharp({
@@ -20,6 +24,14 @@ async function makeTinyJpeg(): Promise<Buffer> {
     .jpeg()
     .toBuffer();
 }
+
+beforeEach(() => {
+  delete process.env.CLOUDFLARE_ACCOUNT_ID;
+  delete process.env.CLOUDFLARE_API_TOKEN;
+  delete process.env.CLOUDFLARE_IMAGE_MODEL;
+  delete process.env.AI_IMAGE_PROVIDER;
+  resetGeminiImageLimiterForTests();
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -31,11 +43,19 @@ afterEach(() => {
   else process.env.GEMINI_IMAGE_MAX_DAILY = origMaxDaily;
   if (origMaxRpm === undefined) delete process.env.GEMINI_IMAGE_MAX_RPM;
   else process.env.GEMINI_IMAGE_MAX_RPM = origMaxRpm;
+  if (origCfAccountId === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+  else process.env.CLOUDFLARE_ACCOUNT_ID = origCfAccountId;
+  if (origCfToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+  else process.env.CLOUDFLARE_API_TOKEN = origCfToken;
+  if (origCfModel === undefined) delete process.env.CLOUDFLARE_IMAGE_MODEL;
+  else process.env.CLOUDFLARE_IMAGE_MODEL = origCfModel;
+  if (origAiProvider === undefined) delete process.env.AI_IMAGE_PROVIDER;
+  else process.env.AI_IMAGE_PROVIDER = origAiProvider;
   resetGeminiImageLimiterForTests();
 });
 
 describe('geminiImage per-minute rate guard & optional quota fallback', () => {
-  it('reports unavailable when no Gemini key is configured', async () => {
+  it('reports unavailable when no AI image key is configured', async () => {
     delete process.env.GEMINI_IMAGE_API_KEY;
     delete process.env.GEMINI_API_KEY;
     resetGeminiImageLimiterForTests();
@@ -43,6 +63,7 @@ describe('geminiImage per-minute rate guard & optional quota fallback', () => {
     const st = getGeminiImageStatus();
     expect(st.configured).toBe(false);
     expect(st.available).toBe(false);
+    expect(st.provider).toBe('none');
 
     const buf = await makeTinyJpeg();
     await expect(
@@ -236,6 +257,121 @@ describe('geminiImage per-minute rate guard & optional quota fallback', () => {
 
     await expect(
       transformPhotoWithGemini({ buffer: buf, style: 'renaissance', playerName: 'Ece' }),
+    ).rejects.toBeInstanceOf(GeminiImageUnavailableError);
+
+    expect(getGeminiImageStatus().available).toBe(false);
+  });
+
+  it('auto-selects Cloudflare Workers AI FLUX.2 over Gemini and sends multipart FormData', async () => {
+    process.env.CLOUDFLARE_ACCOUNT_ID = 'cf-acc-123';
+    process.env.CLOUDFLARE_API_TOKEN = 'cf-tok-secret';
+    process.env.GEMINI_IMAGE_API_KEY = 'AQ.fallback-gemini';
+    delete process.env.GEMINI_IMAGE_MAX_DAILY;
+    process.env.GEMINI_IMAGE_MAX_RPM = '10';
+    resetGeminiImageLimiterForTests();
+
+    const st = getGeminiImageStatus();
+    expect(st.provider).toBe('cloudflare');
+    expect(st.model).toBe('@cf/black-forest-labs/flux-2-klein-4b');
+    expect(st.available).toBe(true);
+
+    const sampleOut = await makeTinyJpeg();
+    const fetchMock = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+      expect(url).toBe(
+        'https://api.cloudflare.com/client/v4/accounts/cf-acc-123/ai/run/@cf/black-forest-labs/flux-2-klein-4b',
+      );
+      const headers = new Headers(init?.headers);
+      expect(headers.get('Authorization')).toBe('Bearer cf-tok-secret');
+      expect(init?.body).toBeInstanceOf(FormData);
+      const form = init?.body as FormData;
+      expect(typeof form.get('prompt')).toBe('string');
+      expect(form.get('input_image_0')).toBeInstanceOf(Blob);
+      expect(form.get('width')).toBe('1024');
+      expect(form.get('height')).toBe('1024');
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => ({ success: true, result: { image: sampleOut.toString('base64') } }),
+      };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const out = await transformPhotoWithGemini({ buffer: sampleOut, style: 'caricature', playerName: 'Ece' });
+    expect(out.imageDataUrl.startsWith('data:image/jpeg;base64,')).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports raw image/png binary response from Cloudflare Workers AI', async () => {
+    process.env.CLOUDFLARE_ACCOUNT_ID = 'cf-acc-123';
+    process.env.CLOUDFLARE_API_TOKEN = 'cf-tok-secret';
+    resetGeminiImageLimiterForTests();
+
+    const samplePng = await sharp({
+      create: { width: 32, height: 32, channels: 3, background: { r: 80, g: 160, b: 220 } },
+    })
+      .png()
+      .toBuffer();
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'image/png' }),
+        arrayBuffer: async () =>
+          samplePng.buffer.slice(samplePng.byteOffset, samplePng.byteOffset + samplePng.byteLength),
+      }),
+    );
+
+    const out = await transformPhotoWithGemini({ buffer: samplePng, style: 'pixar', playerName: 'Mert' });
+    expect(out.imageDataUrl.startsWith('data:image/jpeg;base64,')).toBe(true);
+  });
+
+  it('disables for the day when Cloudflare returns 429 daily Neuron quota exhausted', async () => {
+    process.env.CLOUDFLARE_ACCOUNT_ID = 'cf-acc-123';
+    process.env.CLOUDFLARE_API_TOKEN = 'cf-tok-secret';
+    resetGeminiImageLimiterForTests();
+
+    const buf = await makeTinyJpeg();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        headers: new Headers(),
+        text: async () => 'You have used up your daily free allocation of 10,000 neurons.',
+      }),
+    );
+
+    await expect(
+      transformPhotoWithGemini({ buffer: buf, style: 'disco80s', playerName: 'Can' }),
+    ).rejects.toBeInstanceOf(GeminiImageLimitError);
+
+    const st = getGeminiImageStatus();
+    expect(st.dailyExhausted).toBe(true);
+    expect(st.available).toBe(false);
+    expect(st.reason).toMatch(/Neuron/i);
+  });
+
+  it('disables feature on HTTP 401 invalid Cloudflare token', async () => {
+    process.env.CLOUDFLARE_ACCOUNT_ID = 'cf-acc-123';
+    process.env.CLOUDFLARE_API_TOKEN = 'cf-bad-token';
+    resetGeminiImageLimiterForTests();
+
+    const buf = await makeTinyJpeg();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 401,
+        headers: new Headers(),
+        text: async () => 'Authentication error',
+      }),
+    );
+
+    await expect(
+      transformPhotoWithGemini({ buffer: buf, style: 'superhero', playerName: 'Can' }),
     ).rejects.toBeInstanceOf(GeminiImageUnavailableError);
 
     expect(getGeminiImageStatus().available).toBe(false);

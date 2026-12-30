@@ -758,7 +758,9 @@ export function PhonePhotoUploadModal({
                     <Sparkles className="h-8 w-8 animate-pulse text-amber-300" />
                     <span className="text-xs font-black text-amber-100">
                       {transformLoading
-                        ? '🎨 Gemini fotoğrafı çiziyor (~5 sn)...'
+                        ? aiImageStatus?.provider === 'cloudflare'
+                          ? '🎨 FLUX.2 fotoğrafı çiziyor (~4 sn)...'
+                          : '🎨 AI fotoğrafı çiziyor (~5 sn)...'
                         : 'AI fotoğrafa bakıp espri yazıyor...'}
                     </span>
                   </div>
