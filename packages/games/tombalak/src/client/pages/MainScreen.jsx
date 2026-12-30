@@ -412,6 +412,24 @@ export default function MainScreen({
     emitHost('host:resume');
   }, [emitHost]);
 
+  const handlePrimaryAction = useCallback(() => {
+    const s = stateRef.current;
+    if (!s) return;
+    if (midnightOverlay) {
+      setMidnightOverlay(false);
+      sceneRef.current?.stopCelebration();
+      return;
+    }
+    if (s.phase === 'celebrating' && s.pendingCelebration) {
+      handleResume();
+    } else if (s.phase === 'finished') {
+      if (s.pendingCelebration) emitHost('host:resume');
+      setShowSummary(true);
+    } else if (s.phase === 'playing') {
+      handleDraw();
+    }
+  }, [emitHost, handleDraw, handleResume, midnightOverlay]);
+
   const handleToggleAuto = useCallback(() => {
     const s = stateRef.current;
     if (!s) return;
@@ -1022,13 +1040,30 @@ export default function MainScreen({
             <main className="center-hub">
               {/* Top Row: 3D Sphere + Current Drawn Number */}
               <div className="hub-hero glass-card">
-                <div className="sphere-slot-hub" ref={sphereSlotRef} />
+                <button
+                  type="button"
+                  className="sphere-slot-hub"
+                  ref={sphereSlotRef}
+                  onClick={handlePrimaryAction}
+                  title="Küreye tıklayarak sayı çek [Space]"
+                  aria-label="Torbadan sayı çek"
+                />
 
                 <div className="hub-current">
                   <div
                     key={`ball-${gameState.currentNumber ?? 'idle'}`}
                     className={`current-ball-badge hub-ball ${gameState.currentNumber ? 'ball-reveal-pop' : ''}`}
                     style={{ '--ball-accent': getDecadeColor(gameState.currentNumber) }}
+                    onClick={handlePrimaryAction}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handlePrimaryAction();
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    title="Sayı çekmek için tıkla [Space]"
                   >
                     {gameState.currentNumber ?? '—'}
                   </div>
@@ -1049,7 +1084,7 @@ export default function MainScreen({
                             </>
                           )
                           : `${gameState.remainingCount} sayı kaldı`
-                        : 'İlk sayı için Space tuşuna veya butona basın.'}
+                        : 'Küreye tıklayın, butona basın veya Space tuşunu kullanın.'}
                     </div>
                   </div>
                 </div>
@@ -1072,34 +1107,7 @@ export default function MainScreen({
                 )}
               </div>
 
-              {/* ALWAYS-VISIBLE LIVE 1-90 BOARD */}
-              <div className="live-board-card glass-card">
-                <div className="live-board-header">
-                  <span>Çekilen Sayılar (1–90)</span>
-                  <span className="live-board-count">
-                    {gameState.drawnNumbers.length} / 90 çekildi · {gameState.remainingCount} kaldı
-                  </span>
-                </div>
-                <div className="live-board90-grid">
-                  {Array.from({ length: 90 }, (_, i) => i + 1).map((num) => {
-                    const drawn = drawnSet.has(num);
-                    const latest = num === gameState.currentNumber;
-                    const surpriseHit =
-                      Boolean(gameState.surpriseStatus?.triggered) &&
-                      gameState.surpriseStatus.number === num;
-                    return (
-                      <div
-                        key={num}
-                        className={`live-board90-cell ${drawn ? 'drawn' : ''} ${latest ? 'latest' : ''} ${surpriseHit ? 'surprise-hit' : ''}`}
-                      >
-                        {surpriseHit ? '🎁' : num}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Tier Pools & Controls */}
+              {/* Tier Pools & Controls (placed above the 1-90 board so always visible & clickable) */}
               <div className="hub-controls glass-card">
                 {gameState.autoDrawActive && gameState.autoDrawDeadline && (
                   <div className="auto-draw-progress" aria-hidden="true">
@@ -1173,6 +1181,33 @@ export default function MainScreen({
 
                 {/* Integrated Background Radio Mini-Player */}
                 {!embeddedInHub && renderRadioMiniBar(false)}
+              </div>
+
+              {/* ALWAYS-VISIBLE LIVE 1-90 BOARD */}
+              <div className="live-board-card glass-card">
+                <div className="live-board-header">
+                  <span>Çekilen Sayılar (1–90)</span>
+                  <span className="live-board-count">
+                    {gameState.drawnNumbers.length} / 90 çekildi · {gameState.remainingCount} kaldı
+                  </span>
+                </div>
+                <div className="live-board90-grid">
+                  {Array.from({ length: 90 }, (_, i) => i + 1).map((num) => {
+                    const drawn = drawnSet.has(num);
+                    const latest = num === gameState.currentNumber;
+                    const surpriseHit =
+                      Boolean(gameState.surpriseStatus?.triggered) &&
+                      gameState.surpriseStatus.number === num;
+                    return (
+                      <div
+                        key={num}
+                        className={`live-board90-cell ${drawn ? 'drawn' : ''} ${latest ? 'latest' : ''} ${surpriseHit ? 'surprise-hit' : ''}`}
+                      >
+                        {surpriseHit ? '🎁' : num}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </main>
 
