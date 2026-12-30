@@ -144,16 +144,10 @@ async function lookupWikiThumbnailUrl(slug: string, lang: 'tr' | 'en'): Promise<
   }
 }
 
-async function resolvePortraitFromWiki(entry: HeadbandDeckEntry): Promise<CachedPortrait | null> {
-  const primaryLang = entry.wikiLang ?? 'tr';
-  let thumbUrl = await lookupWikiThumbnailUrl(entry.wikiSlug, primaryLang);
-  if (!thumbUrl && primaryLang === 'tr') {
-    thumbUrl = await lookupWikiThumbnailUrl(entry.wikiSlug, 'en');
-  }
-  if (!thumbUrl || !ALLOWED_IMAGE_HOST_RE.test(thumbUrl)) return null;
-
+async function downloadValidatedImage(url: string): Promise<CachedPortrait | null> {
+  if (!ALLOWED_IMAGE_HOST_RE.test(url)) return null;
   try {
-    const imgRes = await fetch(thumbUrl, {
+    const imgRes = await fetch(url, {
       headers: { 'User-Agent': WIKI_USER_AGENT, Accept: 'image/*' },
       signal: AbortSignal.timeout(5000),
     });
@@ -170,6 +164,23 @@ async function resolvePortraitFromWiki(entry: HeadbandDeckEntry): Promise<Cached
   } catch {
     return null;
   }
+}
+
+async function resolvePortraitFromWiki(entry: HeadbandDeckEntry): Promise<CachedPortrait | null> {
+  const primaryLang = entry.wikiLang ?? 'tr';
+  let thumbUrl = await lookupWikiThumbnailUrl(entry.wikiSlug, primaryLang);
+  if (!thumbUrl && primaryLang === 'tr') {
+    thumbUrl = await lookupWikiThumbnailUrl(entry.wikiSlug, 'en');
+  }
+  if (!thumbUrl || !ALLOWED_IMAGE_HOST_RE.test(thumbUrl)) return null;
+
+  // Prefer sharper 640px Wikimedia thumbnail when URL exposes a px size, falling back to default thumbnail
+  const hiResUrl = /\/\d+px-/.test(thumbUrl) ? thumbUrl.replace(/\/\d+px-/, '/640px-') : null;
+  if (hiResUrl && hiResUrl !== thumbUrl) {
+    const hiRes = await downloadValidatedImage(hiResUrl);
+    if (hiRes) return hiRes;
+  }
+  return downloadValidatedImage(thumbUrl);
 }
 
 export async function fetchHeadbandPortrait(

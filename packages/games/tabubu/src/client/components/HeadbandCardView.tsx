@@ -38,11 +38,9 @@ export function HeadbandCardView({
   const [flash, setFlash] = useState<'correct' | 'pass' | null>(null);
   const [imgError, setImgError] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
-  const [tiltState, setTiltState] = useState<'unavailable' | 'needs_permission' | 'active' | 'denied'>(() => {
-    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return 'unavailable';
-    const ctor = window.DeviceOrientationEvent as OrientationCtorWithPerm;
-    return typeof ctor?.requestPermission === 'function' ? 'needs_permission' : 'active';
-  });
+  const [tiltEnabled, setTiltEnabled] = useState(false);
+  const hasOrientationApi =
+    typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 
   const armedRef = useRef(true);
   const cooldownUntilRef = useRef(0);
@@ -74,7 +72,7 @@ export function HeadbandCardView({
   }, []);
 
   useEffect(() => {
-    if (tiltState !== 'active') return;
+    if (!tiltEnabled) return;
 
     const handleOrientation = (e: DeviceOrientationEvent) => {
       if (e.beta === null || e.gamma === null) return;
@@ -111,19 +109,27 @@ export function HeadbandCardView({
     return () => {
       window.removeEventListener('deviceorientation', handleOrientation, true);
     };
-  }, [tiltState]);
+  }, [tiltEnabled]);
 
-  const requestTiltPermission = async () => {
+  const toggleTilt = async () => {
+    if (tiltEnabled) {
+      setTiltEnabled(false);
+      return;
+    }
     try {
       const ctor = window.DeviceOrientationEvent as OrientationCtorWithPerm;
       if (typeof ctor?.requestPermission === 'function') {
         const res = await ctor.requestPermission();
-        setTiltState(res === 'granted' ? 'active' : 'denied');
-      } else {
-        setTiltState('active');
+        if (res === 'granted') {
+          armedRef.current = true;
+          setTiltEnabled(true);
+        }
+        return;
       }
+      armedRef.current = true;
+      setTiltEnabled(true);
     } catch {
-      setTiltState('denied');
+      setTiltEnabled(false);
     }
   };
 
@@ -174,19 +180,19 @@ export function HeadbandCardView({
           >
             {secondsLeft}s
           </span>
-          {tiltState === 'needs_permission' && (
+          {hasOrientationApi && (
             <button
               type="button"
-              onClick={() => void requestTiltPermission()}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-300/70 bg-amber-400/20 px-2.5 py-1 text-[10px] font-black text-amber-100"
+              onClick={() => void toggleTilt()}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black transition ${
+                tiltEnabled
+                  ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
+                  : 'border border-white/20 bg-white/10 text-slate-300 hover:bg-white/20'
+              }`}
+              title="Telefonu öne/arkaya eğerek Doğru/Pas ver"
             >
-              <Smartphone className="h-3 w-3" /> Eğme Sensörünü Aç
+              <Smartphone className="h-3 w-3" /> {tiltEnabled ? 'Eğme: Açık' : 'Eğme: Kapalı'}
             </button>
-          )}
-          {tiltState === 'active' && (
-            <span className="rounded-full bg-emerald-500/20 px-2 py-1 text-[10px] font-extrabold text-emerald-200">
-              📱 Eğme Aktif
-            </span>
           )}
           <button
             type="button"
@@ -203,74 +209,119 @@ export function HeadbandCardView({
         </div>
       </div>
 
-      {/* Giant High-Contrast Forehead Card */}
-      <div className="relative flex min-h-[240px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[28px] border-4 border-rose-400/80 bg-gradient-to-br from-slate-950 via-rose-950/75 to-slate-900 p-5 text-center shadow-[0_18px_48px_rgba(244,63,94,0.28)]">
+      {/* Giant Full-Bleed Forehead Portrait Card */}
+      <div className="relative flex min-h-[360px] flex-1 items-center justify-center overflow-hidden rounded-[28px] border-4 border-rose-400/80 bg-slate-950 shadow-[0_18px_48px_rgba(244,63,94,0.28)]">
         {comboCount >= 3 && (
-          <div className="animate-combo-fire absolute top-3 rounded-full border border-amber-200 bg-gradient-to-r from-orange-500 to-amber-400 px-3 py-0.5 font-display text-xs font-black text-slate-950">
+          <div className="animate-combo-fire absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full border border-amber-200 bg-gradient-to-r from-orange-500 to-amber-400 px-3 py-0.5 font-display text-xs font-black text-slate-950 shadow-lg">
             🔥 {comboCount}&apos;LÜ SERİ!
           </div>
         )}
-        <div
-          className={`flex flex-col items-center justify-center transition-transform duration-300 ${
-            rotated ? 'rotate-90' : ''
-          }`}
-        >
-          {card.imageUrl && !imgError ? (
-            <div className="relative mb-3 h-40 w-40 overflow-hidden rounded-3xl border-4 border-amber-300/85 bg-slate-900 shadow-[0_14px_34px_rgba(0,0,0,0.5)] sm:h-48 sm:w-48">
-              {!imgLoaded && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-rose-900/70 to-slate-900 text-5xl">
-                  {card.emoji || '🎩'}
-                </div>
+
+        {rotated ? (
+          <div className="relative flex h-[min(86vw,440px)] w-[min(64dvh,460px)] rotate-90 flex-col justify-end overflow-hidden rounded-2xl bg-slate-950">
+            {card.imageUrl && !imgError ? (
+              <>
+                {!imgLoaded && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-rose-900/70 to-slate-900 text-8xl">
+                    {card.emoji || '🎩'}
+                  </div>
+                )}
+                <img
+                  key={card.id}
+                  src={card.imageUrl}
+                  alt={card.word}
+                  onLoad={() => setImgLoaded(true)}
+                  onError={() => setImgError(true)}
+                  className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-200 ${
+                    imgLoaded ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </>
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-rose-900/60 via-amber-900/30 to-slate-950 text-8xl">
+                {card.emoji || '🎩'}
+              </div>
+            )}
+            <div className="relative z-10 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent px-4 pb-4 pt-16 text-center">
+              {card.category && (
+                <span className="mb-1 inline-flex items-center gap-1 rounded-full border border-amber-300/45 bg-black/50 px-3 py-0.5 text-[11px] font-black tracking-wide text-amber-200 uppercase">
+                  <span>{card.emoji || '🎩'}</span>
+                  <span>{card.category}</span>
+                </span>
               )}
-              <img
-                key={card.id}
-                src={card.imageUrl}
-                alt={card.word}
-                onLoad={() => setImgLoaded(true)}
-                onError={() => setImgError(true)}
-                className={`h-full w-full object-cover object-top transition-opacity duration-200 ${
-                  imgLoaded ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
+              <h2 className="font-display max-w-full break-words text-3xl font-black tracking-wide text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] sm:text-5xl">
+                {toUpperTR(card.word)}
+              </h2>
+              {tiltEnabled && (
+                <p className="mt-1 text-[10px] font-bold text-rose-200/90">
+                  📱 Öne eğ = Bildi · Arkaya eğ = Pas
+                </p>
+              )}
             </div>
-          ) : (
-            <div className="mb-3 flex h-32 w-32 items-center justify-center rounded-3xl border-4 border-amber-300/75 bg-gradient-to-br from-rose-500/40 via-amber-500/25 to-slate-900 text-6xl shadow-2xl sm:h-36 sm:w-36">
-              {card.emoji || '🎩'}
+          </div>
+        ) : (
+          <>
+            {card.imageUrl && !imgError ? (
+              <>
+                {!imgLoaded && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-rose-900/70 to-slate-900 text-8xl">
+                    {card.emoji || '🎩'}
+                  </div>
+                )}
+                <img
+                  key={card.id}
+                  src={card.imageUrl}
+                  alt={card.word}
+                  onLoad={() => setImgLoaded(true)}
+                  onError={() => setImgError(true)}
+                  className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-200 ${
+                    imgLoaded ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </>
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-rose-900/60 via-amber-900/30 to-slate-950 text-8xl">
+                {card.emoji || '🎩'}
+              </div>
+            )}
+            <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent px-4 pb-4 pt-16 text-center">
+              {card.category && (
+                <span className="mb-1 inline-flex items-center gap-1 rounded-full border border-amber-300/45 bg-black/50 px-3 py-0.5 text-[11px] font-black tracking-wide text-amber-200 uppercase">
+                  <span>{card.emoji || '🎩'}</span>
+                  <span>{card.category}</span>
+                </span>
+              )}
+              <h2 className="font-display max-w-full break-words text-3xl font-black tracking-wide text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] sm:text-5xl">
+                {toUpperTR(card.word)}
+              </h2>
+              {tiltEnabled && (
+                <p className="mt-1 text-[10px] font-bold text-rose-200/90">
+                  📱 Öne eğ = Bildi · Arkaya eğ = Pas
+                </p>
+              )}
             </div>
-          )}
-          {card.category && (
-            <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-black/35 px-3 py-0.5 text-[11px] font-black tracking-wide text-amber-200 uppercase">
-              <span>{card.emoji || '🎩'}</span>
-              <span>{card.category}</span>
-            </span>
-          )}
-          <h2 className="font-display max-w-full break-words text-3xl font-black tracking-wide text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.6)] sm:text-5xl">
-            {toUpperTR(card.word)}
-          </h2>
-          <p className="mt-2.5 max-w-xs text-[11px] font-bold text-rose-200/90">
-            Telefonu alnına tut · Öne eğ = Bildi · Arkaya eğ = Pas
-          </p>
-        </div>
+          </>
+        )}
       </div>
 
-      {/* Bottom Giant Manual Fallback Controls */}
-      <div className="grid grid-cols-2 gap-3 pb-1">
+      {/* Compact Single-Row Manual Controls (gives maximum height to the portrait!) */}
+      <div className="grid grid-cols-2 gap-2.5 pb-1">
         <button
           type="button"
           disabled={paused || passesLeft <= 0}
           onClick={handleManualPass}
-          className="btn-3d-amber flex cursor-pointer flex-col items-center justify-center rounded-2xl py-4 font-display text-lg font-black text-slate-950 disabled:opacity-35"
+          className="btn-3d-amber flex cursor-pointer flex-row items-center justify-center gap-1.5 rounded-2xl py-2.5 font-display text-sm font-black text-slate-950 disabled:opacity-35"
         >
-          <FastForward className="h-6 w-6" />
+          <FastForward className="h-4 w-4" />
           <span>PAS ({passesLeft})</span>
         </button>
         <button
           type="button"
           disabled={paused}
           onClick={handleManualCorrect}
-          className="btn-3d-emerald flex cursor-pointer flex-col items-center justify-center rounded-2xl py-4 font-display text-lg font-black text-slate-950 disabled:opacity-35"
+          className="btn-3d-emerald flex cursor-pointer flex-row items-center justify-center gap-1.5 rounded-2xl py-2.5 font-display text-sm font-black text-slate-950 disabled:opacity-35"
         >
-          <Check className="h-6 w-6 stroke-[3]" />
+          <Check className="h-4 w-4 stroke-[3]" />
           <span>BİLDİM (+{pointsPerCorrect})</span>
         </button>
       </div>

@@ -78,7 +78,7 @@ export const SPECIAL_TILE_META: Record<SpecialTileType, SpecialTileMeta> = {
     title: 'Alın Bandı',
     shortLabel: 'ALIN BANDI +2',
     description:
-      'Telefonu alnına koy! Arkadaşların yasaksız serbestçe anlatsın ve fotoğrafını çeksin. Öne eğ = Doğru (+2), arkaya eğ = Pas!',
+      'Telefonu alnına koy! Arkadaşların yasaksız serbestçe anlatsın, karşı hakem Bildi/Pas versin, izleyiciler 📸 fotoğraf çeksin!',
     color: '#f43f5e',
     glowColor: '#fda4af',
     pointsPerCorrect: 2,

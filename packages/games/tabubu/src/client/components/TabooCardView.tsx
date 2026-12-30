@@ -343,10 +343,10 @@ export function TabooCardView({
                     src={card.imageUrl}
                     alt={card.word}
                     onError={() => setImgError(true)}
-                    className="mb-2.5 h-20 w-20 rounded-2xl border-2 border-amber-300/80 object-cover object-top shadow-lg"
+                    className="mb-2.5 h-32 w-32 rounded-2xl border-2 border-amber-300/80 object-cover object-top shadow-lg sm:h-36 sm:w-36"
                   />
                 ) : (
-                  <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-200/80 text-3xl">
+                  <div className="mb-2 flex h-24 w-24 items-center justify-center rounded-2xl bg-rose-200/80 text-5xl">
                     {card.emoji || '🎩'}
                   </div>
                 )}
