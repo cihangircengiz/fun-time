@@ -68,7 +68,6 @@ function drawSquareCover(
 export function PartyPhotoStudioModal({
   open,
   title,
-  roomCode,
   playerName = 'Misafir',
   currentPhotoUrl = null,
   outputSize = 220,
@@ -114,8 +113,6 @@ export function PartyPhotoStudioModal({
   const [activeTransform, setActiveTransform] = useState<AiTransformStyleId | null>(null);
   const [error, setError] = useState('');
 
-  const normalizedRoomCode = (roomCode || '').trim().toUpperCase();
-  const canUseAiTransform = normalizedRoomCode.length >= 3;
   const isFreshPhoto = Boolean(rawBlob);
   const hasPhoto = Boolean(rawBlob || savedViewUrl);
 
@@ -168,12 +165,9 @@ export function PartyPhotoStudioModal({
     setError('');
   }, [open, currentPhotoUrl, stopCamera, resetToLiveCamera]);
 
-  // Fetch AI image transform status whenever modal opens in a room
+  // Fetch AI image transform status whenever modal opens
   useEffect(() => {
-    if (!open || !canUseAiTransform) {
-      if (!canUseAiTransform) setAiImageStatus(null);
-      return;
-    }
+    if (!open) return;
     let cancelled = false;
     fetch('/api/photos/ai-transform/status')
       .then((r) => (r.ok ? r.json() : null))
@@ -184,13 +178,12 @@ export function PartyPhotoStudioModal({
     return () => {
       cancelled = true;
     };
-  }, [open, canUseAiTransform]);
+  }, [open]);
 
   // Auto-refresh status after per-minute cooldown ends
   useEffect(() => {
     if (
       !open ||
-      !canUseAiTransform ||
       !aiImageStatus?.configured ||
       !aiImageStatus.coolingDown ||
       aiImageStatus.dailyExhausted ||
@@ -209,7 +202,6 @@ export function PartyPhotoStudioModal({
     return () => window.clearTimeout(timer);
   }, [
     open,
-    canUseAiTransform,
     aiImageStatus?.configured,
     aiImageStatus?.coolingDown,
     aiImageStatus?.dailyExhausted,
@@ -397,7 +389,7 @@ export function PartyPhotoStudioModal({
 
   const handleAiTransform = async (targetStyle: AiTransformStyleId) => {
     const baseBlob = originalRawBlobRef.current || rawBlob;
-    if (!baseBlob || transformLoading || !canUseAiTransform) return;
+    if (!baseBlob || transformLoading) return;
     const seq = ++transformSeqRef.current;
     setTransformLoading(true);
     setError('');
@@ -406,7 +398,7 @@ export function PartyPhotoStudioModal({
       fd.append('image', baseBlob, 'photo.jpg');
       fd.append('style', targetStyle);
       fd.append('playerName', playerName);
-      const res = await fetch(`/api/rooms/${encodeURIComponent(normalizedRoomCode)}/photos/ai-transform`, {
+      const res = await fetch('/api/photos/ai-transform', {
         method: 'POST',
         body: fd,
       });
@@ -713,7 +705,7 @@ export function PartyPhotoStudioModal({
                     </div>
                   </div>
 
-                  {canUseAiTransform && aiImageStatus?.configured && (
+                  {aiImageStatus?.configured && (
                     <div className="rounded-2xl border border-fuchsia-400/25 bg-fuchsia-950/25 p-2.5">
                       <div className="mb-1.5 flex items-center justify-between gap-2">
                         <span className="text-[11px] font-black uppercase tracking-wider text-fuchsia-200">

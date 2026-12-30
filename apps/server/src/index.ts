@@ -231,46 +231,51 @@ app.get('/api/photos/ai-transform/status', (_req: Request, res: Response) => {
   res.json({ ok: true, status: getGeminiImageStatus() });
 });
 
+const aiTransformLimiter = rateLimiter.middleware(
+  'photo_transform',
+  120,
+  60 * 60 * 1000,
+  'AI çizim limiti aşıldı, biraz bekleyin.',
+);
+
+const handleAiTransform = async (req: Request, res: Response) => {
+  if (!req.file?.buffer) {
+    res.status(400).json({ ok: false, error: 'Fotoğraf dosyası gerekli.' });
+    return;
+  }
+  const style = normalizeAiTransformStyle(req.body?.style);
+  if (!style) {
+    res.status(400).json({ ok: false, error: 'Geçersiz AI çizim stili.' });
+    return;
+  }
+  try {
+    const playerName = String(req.body?.playerName || 'Misafir').slice(0, 28);
+    const result = await transformPhotoWithGemini({
+      buffer: req.file.buffer,
+      style,
+      playerName,
+    });
+    res.json({ ok: true, ...result, status: getGeminiImageStatus() });
+  } catch (err) {
+    if (err instanceof GeminiImageLimitError) {
+      res.status(429).json({ ok: false, disabled: true, error: err.message, status: getGeminiImageStatus() });
+      return;
+    }
+    if (err instanceof GeminiImageUnavailableError) {
+      res.status(503).json({ ok: false, disabled: true, error: err.message, status: getGeminiImageStatus() });
+      return;
+    }
+    console.warn('[gemini-image]', err instanceof Error ? err.message : String(err));
+    res.status(500).json({ ok: false, error: 'AI çizim oluşturulamadı.', status: getGeminiImageStatus() });
+  }
+};
+
+app.post('/api/photos/ai-transform', aiTransformLimiter, photoUpload.single('image'), handleAiTransform);
 app.post(
   '/api/rooms/:code/photos/ai-transform',
-  rateLimiter.middleware('photo_transform', 120, 60 * 60 * 1000, 'AI çizim limiti aşıldı, biraz bekleyin.'),
+  aiTransformLimiter,
   photoUpload.single('image'),
-  async (req: Request, res: Response) => {
-    const code = String(req.params.code || '').toUpperCase();
-    if (!hub.hasRoom(code)) {
-      res.status(404).json({ ok: false, error: 'Oda bulunamadı.' });
-      return;
-    }
-    if (!req.file?.buffer) {
-      res.status(400).json({ ok: false, error: 'Fotoğraf dosyası gerekli.' });
-      return;
-    }
-    const style = normalizeAiTransformStyle(req.body?.style);
-    if (!style) {
-      res.status(400).json({ ok: false, error: 'Geçersiz AI çizim stili.' });
-      return;
-    }
-    try {
-      const playerName = String(req.body?.playerName || 'Misafir').slice(0, 28);
-      const result = await transformPhotoWithGemini({
-        buffer: req.file.buffer,
-        style,
-        playerName,
-      });
-      res.json({ ok: true, ...result, status: getGeminiImageStatus() });
-    } catch (err) {
-      if (err instanceof GeminiImageLimitError) {
-        res.status(429).json({ ok: false, disabled: true, error: err.message, status: getGeminiImageStatus() });
-        return;
-      }
-      if (err instanceof GeminiImageUnavailableError) {
-        res.status(503).json({ ok: false, disabled: true, error: err.message, status: getGeminiImageStatus() });
-        return;
-      }
-      console.warn('[gemini-image]', err instanceof Error ? err.message : String(err));
-      res.status(500).json({ ok: false, error: 'AI çizim oluşturulamadı.', status: getGeminiImageStatus() });
-    }
-  },
+  handleAiTransform,
 );
 
 app.post(
