@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { AvatarConfig } from '../../shared/types';
 
 interface AvatarBadgeProps {
@@ -32,8 +33,112 @@ export function AvatarBadge({
   mayor = false,
   className = '',
 }: AvatarBadgeProps) {
-  const { base, color, hat, detail } = avatar;
+  const rawClipId = useId();
+  const clipId = `ft-av-${rawClipId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const { base, color, hat, detail, photoDataUrl } = avatar;
   const headFill = HEAD_FILL_MAP[base] || '#f8fafc';
+
+  if (photoDataUrl) {
+    return (
+      <div
+        style={{ width: size, height: size }}
+        className={`relative shrink-0 select-none ${dead ? 'grayscale opacity-55' : ''} ${className}`}
+      >
+        <svg viewBox="0 0 64 64" className="h-full w-full drop-shadow-md">
+          <defs>
+            <clipPath id={clipId}>
+              <circle cx="32" cy="34" r="24.5" />
+            </clipPath>
+          </defs>
+          <circle cx="32" cy="34" r="27" fill={color} fillOpacity="0.28" stroke={color} strokeWidth="2.8" />
+          <image
+            href={photoDataUrl}
+            x="7.5"
+            y="9.5"
+            width="49"
+            height="49"
+            preserveAspectRatio="xMidYMid slice"
+            clipPath={`url(#${clipId})`}
+          />
+          <g transform="translate(0 -4)">
+            {hat === 'noel' && (
+              <>
+                <polygon points="18,21 35,4 46,21" fill="#dc2626" />
+                <rect x="16" y="18.5" width="32" height="6" rx="3" fill="#f8fafc" />
+                <circle cx="36" cy="5.5" r="3.6" fill="#f8fafc" />
+              </>
+            )}
+            {hat === 'tac_2026' && (
+              <polygon points="19,21 21,9 27,16 32,7 37,16 43,9 45,21" fill="#fbbf24" stroke="#b45309" strokeWidth="1" />
+            )}
+            {hat === 'bere' && (
+              <>
+                <path d="M17,22 Q32,4 47,22 Z" fill={color} />
+                <rect x="16" y="18.5" width="32" height="5" rx="2.5" fill="#f8fafc" />
+                <circle cx="32" cy="8.5" r="3.8" fill="#f8fafc" />
+              </>
+            )}
+            {hat === 'silindir' && (
+              <>
+                <rect x="22" y="5" width="20" height="15" rx="2" fill="#0f172a" />
+                <rect x="22" y="15" width="20" height="3.2" fill="#fbbf24" />
+                <rect x="15" y="18.5" width="34" height="4" rx="2" fill="#0f172a" />
+              </>
+            )}
+            {hat === 'boynuz' && (
+              <>
+                <path d="M23,19 L17,7 M19,12 L13,12" stroke="#92400e" strokeWidth="2.8" strokeLinecap="round" />
+                <path d="M41,19 L47,7 M45,12 L51,12" stroke="#92400e" strokeWidth="2.8" strokeLinecap="round" />
+                <circle cx="17" cy="6.5" r="2.4" fill="#fde047" />
+                <circle cx="47" cy="6.5" r="2.4" fill="#fde047" />
+              </>
+            )}
+            {hat === 'korsan' && (
+              <>
+                <path d="M12,22 Q32,2 52,22 L47,16 L17,16 Z" fill="#111827" stroke="#fbbf24" strokeWidth="1.2" />
+                <rect x="15" y="18.5" width="34" height="4" rx="2" fill="#111827" />
+                <circle cx="32" cy="14" r="2.6" fill="#f8fafc" />
+              </>
+            )}
+            {hat === 'buyucu' && (
+              <>
+                <polygon points="18,20 34,3 46,20" fill="#4c1d95" />
+                <rect x="13" y="18" width="38" height="4" rx="2" fill="#4c1d95" />
+                <rect x="19" y="15.5" width="26" height="3" fill="#fbbf24" />
+                <circle cx="32" cy="11" r="2.1" fill="#fde047" />
+              </>
+            )}
+            {hat === 'kulaklik' && (
+              <>
+                <path d="M14,34 A18,18 0 0,1 50,34" fill="none" stroke="#1e293b" strokeWidth="3.2" />
+                <rect x="9" y="29" width="6" height="12" rx="3" fill={color} stroke="#22d3ee" strokeWidth="1.2" />
+                <rect x="49" y="29" width="6" height="12" rx="3" fill={color} stroke="#22d3ee" strokeWidth="1.2" />
+              </>
+            )}
+            {hat === 'parti' && (
+              <>
+                <polygon points="22,20 35,3 44,18" fill="#ec4899" />
+                <line x1="25" y1="15" x2="40" y2="12" stroke="#fbbf24" strokeWidth="2.2" />
+                <line x1="29" y1="10" x2="38" y2="8" stroke="#22d3ee" strokeWidth="1.8" />
+                <circle cx="35" cy="3.5" r="3" fill="#fbbf24" />
+              </>
+            )}
+          </g>
+        </svg>
+
+        {dead && (
+          <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[11px] ring-2 ring-slate-600">
+            💀
+          </span>
+        )}
+        {!dead && mayor && (
+          <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[11px] shadow ring-2 ring-amber-200">
+            👑
+          </span>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div

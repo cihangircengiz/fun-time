@@ -71,5 +71,12 @@ describe('@fun-time/shared', () => {
     expect(avatarToEmoji(newChar)).toBe('🤖');
     expect(avatarToEmoji(sanitizeAvatar({ base: 'tilki' }))).toBe('🦊');
     expect(avatarToEmoji(sanitizeAvatar({ base: 'kurabiye' }))).toBe('🍪');
+
+    const validPhoto = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+    expect(sanitizeAvatar({ base: 'kedi', photoDataUrl: validPhoto }).photoDataUrl).toBe(validPhoto);
+    expect(sanitizeAvatar({ base: 'kedi', photoDataUrl: 'data:image/svg+xml;base64,PHN2Zz4=' }).photoDataUrl).toBeUndefined();
+    expect(sanitizeAvatar({ base: 'kedi', photoDataUrl: 'javascript:alert(1)' }).photoDataUrl).toBeUndefined();
+    const oversized = `data:image/jpeg;base64,${'A'.repeat(95_001)}`;
+    expect(sanitizeAvatar({ base: 'kedi', photoDataUrl: oversized }).photoDataUrl).toBeUndefined();
   });
 });

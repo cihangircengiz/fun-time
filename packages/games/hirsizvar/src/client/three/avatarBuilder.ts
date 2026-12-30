@@ -67,6 +67,41 @@ function createHeartGeometry(scale = 0.09, depth = 0.04): THREE.ExtrudeGeometry 
   return geo;
 }
 
+function createPhotoFaceTexture(dataUrl: string, fallbackColor: string): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = fallbackColor;
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+
+  const img = new Image();
+  img.onload = () => {
+    ctx.save();
+    ctx.clearRect(0, 0, size, size);
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    ctx.clip();
+    const sw = img.naturalWidth || size;
+    const sh = img.naturalHeight || size;
+    const side = Math.min(sw, sh);
+    const sx = (sw - side) / 2;
+    const sy = (sh - side) / 2;
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+  img.src = dataUrl;
+  return tex;
+}
+
 export function buildAvatarMesh(config: AvatarConfig): THREE.Group {
   const root = new THREE.Group();
   const primary = makeMat(config.color, 0.52, 0.12);
@@ -111,8 +146,70 @@ export function buildAvatarMesh(config: AvatarConfig): THREE.Group {
   const bodyGroup = new THREE.Group();
   root.add(bodyGroup);
   const hasClosedHat = ['noel', 'bere', 'silindir', 'korsan', 'buyucu'].includes(config.hat);
+  const hasPhoto = Boolean(config.photoDataUrl);
 
-  if (config.base === 'kardan_adam') {
+  if (hasPhoto && config.photoDataUrl) {
+    // 3D Bobblehead Party Figure with player's photo medallion
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.42, 10, 14), primary);
+    torso.position.y = 0.6;
+    bodyGroup.add(torso);
+
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.34, 0.1, 18), darkMat);
+    belt.position.y = 0.48;
+    bodyGroup.add(belt);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.12, 0.08), goldMat);
+    buckle.position.set(0, 0.48, 0.32);
+    bodyGroup.add(buckle);
+
+    for (const dir of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.22, 6, 8), primary);
+      arm.position.set(dir * 0.4, 0.66, 0.02);
+      arm.rotation.z = dir * 0.42;
+      bodyGroup.add(arm);
+
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 10), whiteMat);
+      hand.position.set(dir * 0.48, 0.52, 0.04);
+      bodyGroup.add(hand);
+    }
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.2, 12), makeMat(0xfcd5b5, 0.65));
+    neck.position.y = 0.96;
+    bodyGroup.add(neck);
+
+    headY = 1.44;
+    headRadius = 0.45;
+    hatBaseY = headY + headRadius * 0.88;
+    neckY = 0.98;
+    neckRadius = 0.27;
+    frontZ = 0.22;
+
+    const headBacking = new THREE.Mesh(
+      new THREE.CylinderGeometry(headRadius, headRadius, 0.2, 32),
+      primary,
+    );
+    headBacking.rotation.x = Math.PI / 2;
+    headBacking.position.y = headY;
+    bodyGroup.add(headBacking);
+
+    const headRim = new THREE.Mesh(
+      new THREE.TorusGeometry(headRadius, 0.045, 10, 32),
+      goldMat,
+    );
+    headRim.position.y = headY;
+    bodyGroup.add(headRim);
+
+    const faceTex = createPhotoFaceTexture(config.photoDataUrl, config.color);
+    const faceMat = new THREE.MeshBasicMaterial({ map: faceTex });
+
+    const frontFace = new THREE.Mesh(new THREE.CircleGeometry(headRadius * 0.94, 32), faceMat);
+    frontFace.position.set(0, headY, 0.105);
+    bodyGroup.add(frontFace);
+
+    const backFace = new THREE.Mesh(new THREE.CircleGeometry(headRadius * 0.94, 32), faceMat);
+    backFace.rotation.y = Math.PI;
+    backFace.position.set(0, headY, -0.105);
+    bodyGroup.add(backFace);
+  } else if (config.base === 'kardan_adam') {
     const bottom = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 16), whiteMat);
     bottom.position.y = 0.55;
     bodyGroup.add(bottom);
@@ -803,11 +900,13 @@ export function buildAvatarMesh(config: AvatarConfig): THREE.Group {
     frontZ = headRadius * 0.96;
   }
 
-  // Eyes (skipped double-shine conflict only if needed — handled cleanly per character)
-  addEyes(bodyGroup, eyeY, headZ + eyeZ, eyeSpread, eyeScale);
+  // Eyes & face accessories (skipped when rendering a photo bobblehead so the photo stays clear!)
+  if (!hasPhoto) {
+    addEyes(bodyGroup, eyeY, headZ + eyeZ, eyeSpread, eyeScale);
+  }
 
   // Face / neck detail accessory
-  if (config.detail === 'yildiz_gozluk') {
+  if (!hasPhoto && config.detail === 'yildiz_gozluk') {
     for (const dir of [-1, 1]) {
       const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), goldMat);
       star.scale.set(1.1, 1.1, 0.35);
@@ -817,7 +916,7 @@ export function buildAvatarMesh(config: AvatarConfig): THREE.Group {
     const bridge = new THREE.Mesh(new THREE.BoxGeometry(eyeSpread * 2, 0.03, 0.04), goldMat);
     bridge.position.set(0, eyeY, frontZ);
     bodyGroup.add(bridge);
-  } else if (config.detail === 'gunes_gozluk') {
+  } else if (!hasPhoto && config.detail === 'gunes_gozluk') {
     const shadeMat = makeMat(0x020617, 0.15, 0.65);
     for (const dir of [-1, 1]) {
       const lens = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.12, 0.05), shadeMat);
@@ -827,7 +926,7 @@ export function buildAvatarMesh(config: AvatarConfig): THREE.Group {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(eyeSpread * 3.1, 0.03, 0.05), makeMat(0x475569, 0.3, 0.6));
     bar.position.set(0, eyeY + 0.03, frontZ);
     bodyGroup.add(bar);
-  } else if (config.detail === 'kalp_gozluk') {
+  } else if (!hasPhoto && config.detail === 'kalp_gozluk') {
     const heartMat = makeEmissiveMat(0xf43f5e, 0xe11d48, 0.45, 0.2, 0.4);
     const heartGeo = createHeartGeometry(0.1, 0.035);
     for (const dir of [-1, 1]) {
@@ -838,11 +937,11 @@ export function buildAvatarMesh(config: AvatarConfig): THREE.Group {
     const bridge = new THREE.Mesh(new THREE.BoxGeometry(eyeSpread * 1.9, 0.028, 0.035), goldMat);
     bridge.position.set(0, eyeY + 0.015, frontZ);
     bodyGroup.add(bridge);
-  } else if (config.detail === 'monokl') {
+  } else if (!hasPhoto && config.detail === 'monokl') {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.02, 8, 18), goldMat);
     ring.position.set(eyeSpread, eyeY, frontZ);
     bodyGroup.add(ring);
-  } else if (config.detail === 'maske') {
+  } else if (!hasPhoto && config.detail === 'maske') {
     const maskMat = makeMat(0x312e81, 0.35, 0.35);
     const band = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.06), maskMat);
     band.position.set(0, eyeY, frontZ - 0.01);
@@ -853,7 +952,7 @@ export function buildAvatarMesh(config: AvatarConfig): THREE.Group {
       rim.position.set(dir * eyeSpread, eyeY, frontZ + 0.02);
       bodyGroup.add(rim);
     }
-  } else if (config.detail === 'biyik') {
+  } else if (!hasPhoto && config.detail === 'biyik') {
     const stacheMat = makeMat(0x3b2314, 0.72, 0.05);
     for (const dir of [-1, 1]) {
       const wing = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.14, 6, 8), stacheMat);
@@ -877,7 +976,7 @@ export function buildAvatarMesh(config: AvatarConfig): THREE.Group {
     const knot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), goldMat);
     knot.position.set(0, neckY - 0.01, neckRadius * 0.92 + 0.06);
     bodyGroup.add(knot);
-  } else if (config.detail === 'atki' && config.base !== 'kardan_adam') {
+  } else if (config.detail === 'atki' && (hasPhoto || config.base !== 'kardan_adam')) {
     const scarfMat = makeMat(0xef4444, 0.72);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(neckRadius, 0.072, 10, 20), scarfMat);
     ring.position.y = neckY;
@@ -928,11 +1027,16 @@ export function buildAvatarMesh(config: AvatarConfig): THREE.Group {
       new THREE.SphereGeometry(headRadius * 0.9, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
       primary,
     );
-    cap.position.y = headY + headRadius * 0.15;
+    if (hasPhoto) {
+      cap.position.y = hatBaseY - 0.06;
+      cap.scale.set(0.95, 0.52, 0.52);
+    } else {
+      cap.position.y = headY + headRadius * 0.15;
+    }
     bodyGroup.add(cap);
 
     const pom = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), whiteMat);
-    pom.position.y = headY + headRadius * 1.1;
+    pom.position.y = hasPhoto ? hatBaseY + 0.26 : headY + headRadius * 1.1;
     bodyGroup.add(pom);
   } else if (config.hat === 'silindir') {
     const brim = new THREE.Mesh(new THREE.CylinderGeometry(headRadius * 1.1, headRadius * 1.1, 0.06, 18), darkMat);

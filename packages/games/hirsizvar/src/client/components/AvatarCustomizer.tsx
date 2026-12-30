@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Shuffle, Sparkles } from 'lucide-react';
+import { Camera, RotateCcw, Shuffle, Sparkles } from 'lucide-react';
 import {
   AVATAR_BASES,
   AVATAR_COLORS,
@@ -9,6 +9,7 @@ import {
 } from '../../shared/constants';
 import type { AvatarConfig } from '../../shared/types';
 import { AvatarPreview3D } from '../three/AvatarPreview3D';
+import { PartyPhotoStudioModal } from './PartyPhotoStudioModal.tsx';
 
 type CustomizerTab = 'base' | 'hat' | 'detail' | 'color';
 
@@ -16,11 +17,20 @@ interface AvatarCustomizerProps {
   value: AvatarConfig;
   onChange: (next: AvatarConfig) => void;
   compact?: boolean;
+  roomCode?: string;
+  playerName?: string;
 }
 
-export function AvatarCustomizer({ value, onChange, compact = false }: AvatarCustomizerProps) {
+export function AvatarCustomizer({
+  value,
+  onChange,
+  compact = false,
+  roomCode,
+  playerName,
+}: AvatarCustomizerProps) {
   const [tab, setTab] = useState<CustomizerTab>('base');
   const [pulseSeq, setPulseSeq] = useState(0);
+  const [photoStudioOpen, setPhotoStudioOpen] = useState(false);
 
   const triggerChange = (next: AvatarConfig) => {
     onChange(next);
@@ -64,7 +74,12 @@ export function AvatarCustomizer({ value, onChange, compact = false }: AvatarCus
         </button>
         <button
           type="button"
-          onClick={() => triggerChange(randomAvatar())}
+          onClick={() =>
+            triggerChange({
+              ...randomAvatar(),
+              ...(value.photoDataUrl ? { photoDataUrl: value.photoDataUrl } : {}),
+            })
+          }
           className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-amber-300/35 bg-slate-900/80 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 backdrop-blur hover:bg-slate-800/95 active:scale-95"
         >
           <Shuffle className="h-3.5 w-3.5" />
@@ -75,6 +90,38 @@ export function AvatarCustomizer({ value, onChange, compact = false }: AvatarCus
           Çevirmek için sürükle · Dokun ve incele
         </div>
       </div>
+
+      {/* Photo-to-Avatar CTA strip */}
+      {!value.photoDataUrl ? (
+        <button
+          type="button"
+          onClick={() => setPhotoStudioOpen(true)}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-fuchsia-400/35 bg-gradient-to-r from-sky-500/20 via-fuchsia-500/20 to-amber-400/20 px-3 py-2.5 text-xs font-black text-amber-100 shadow transition hover:brightness-110 active:scale-[0.99]"
+        >
+          <Camera className="h-4 w-4 text-amber-300" />
+          Fotoğraftan Avatar Yap (Kamera &amp; AI Çizim)
+        </button>
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setPhotoStudioOpen(true)}
+            className="flex items-center justify-center gap-1.5 rounded-2xl border border-amber-300/35 bg-amber-400/15 py-2 text-xs font-black text-amber-100 hover:bg-amber-400/25"
+          >
+            <Camera className="h-3.5 w-3.5" /> Fotoğrafı Değiştir
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const { photoDataUrl: _drop, ...rest } = value;
+              triggerChange(rest);
+            }}
+            className="flex items-center justify-center gap-1.5 rounded-2xl border border-white/15 bg-white/10 py-2 text-xs font-bold text-slate-200 hover:bg-white/20"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> 3D Karaktere Dön
+          </button>
+        </div>
+      )}
 
       {/* Live Selection Summary Chips */}
       <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold">
@@ -241,6 +288,27 @@ export function AvatarCustomizer({ value, onChange, compact = false }: AvatarCus
           </div>
         )}
       </div>
+
+      <PartyPhotoStudioModal
+        open={photoStudioOpen}
+        title="📸 Fotoğraftan Avatar Yap"
+        roomCode={roomCode}
+        playerName={playerName}
+        currentPhotoUrl={value.photoDataUrl || null}
+        outputSize={200}
+        outputQuality={0.78}
+        confirmLabel="Avatar Olarak Kullan"
+        removeLabel="Fotoğrafı Kaldır"
+        onConfirm={(dataUrl) => {
+          if (dataUrl) {
+            triggerChange({ ...value, photoDataUrl: dataUrl });
+          } else {
+            const { photoDataUrl: _drop, ...rest } = value;
+            triggerChange(rest);
+          }
+        }}
+        onClose={() => setPhotoStudioOpen(false)}
+      />
     </div>
   );
 }

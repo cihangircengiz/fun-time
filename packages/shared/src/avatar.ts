@@ -42,6 +42,7 @@ export interface AvatarConfig {
   color: string;
   hat: AvatarHat;
   detail: AvatarDetail;
+  photoDataUrl?: string;
 }
 
 export const AVATAR_BASES: Array<{ id: AvatarBase; label: string; emoji: string }> = [
@@ -145,6 +146,11 @@ export function randomAvatar(): AvatarConfig {
   };
 }
 
+export function sanitizeAvatarPhoto(raw: unknown): string | undefined {
+  if (typeof raw !== 'string' || raw.length === 0 || raw.length > 95_000) return undefined;
+  return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw) ? raw : undefined;
+}
+
 export function sanitizeAvatar(raw: unknown): AvatarConfig {
   const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<AvatarConfig>;
   const base = AVATAR_BASES.some((b) => b.id === input.base) ? input.base! : DEFAULT_AVATAR.base;
@@ -155,5 +161,6 @@ export function sanitizeAvatar(raw: unknown): AvatarConfig {
       : DEFAULT_AVATAR.color;
   const hat = AVATAR_HATS.some((h) => h.id === input.hat) ? input.hat! : DEFAULT_AVATAR.hat;
   const detail = AVATAR_DETAILS.some((d) => d.id === input.detail) ? input.detail! : DEFAULT_AVATAR.detail;
-  return { base, color, hat, detail };
+  const photoDataUrl = sanitizeAvatarPhoto(input.photoDataUrl);
+  return { base, color, hat, detail, ...(photoDataUrl ? { photoDataUrl } : {}) };
 }

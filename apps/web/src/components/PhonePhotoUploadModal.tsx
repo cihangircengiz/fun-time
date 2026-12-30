@@ -18,6 +18,7 @@ import type {
   PhotoStyleId,
 } from '@fun-time/shared';
 import {
+  AI_TRANSFORM_STYLES,
   PHOTO_FILTERS,
   PHOTO_STYLES,
   applyPixelFilter,
@@ -25,14 +26,6 @@ import {
   loadImageFromBlob,
   renderComedyPhoto,
 } from '../lib/photoBoothEngine.ts';
-
-const AI_TRANSFORM_STYLES: Array<{ id: AiTransformStyleId; label: string; emoji: string }> = [
-  { id: 'caricature', label: 'Karikatür', emoji: '🎨' },
-  { id: 'pixar', label: '3D Çizgi', emoji: '🧸' },
-  { id: 'superhero', label: 'Kahraman', emoji: '🦸' },
-  { id: 'renaissance', label: 'Rönesans', emoji: '👑' },
-  { id: 'disco80s', label: "80'ler", emoji: '🪩' },
-];
 
 interface PhonePhotoUploadModalProps {
   open: boolean;

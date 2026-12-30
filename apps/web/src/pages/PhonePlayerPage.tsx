@@ -233,7 +233,12 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
               <div className="mb-2 text-center text-[11px] font-extrabold text-amber-200 uppercase">
                 Ortak 3D Avatarın
               </div>
-              <AvatarCustomizer value={avatar} onChange={handleUpdateAvatar} />
+              <AvatarCustomizer
+                value={avatar}
+                onChange={handleUpdateAvatar}
+                roomCode={roomCodeInput.trim().toUpperCase()}
+                playerName={name.trim() || 'Misafir'}
+              />
             </div>
 
             {error && (
@@ -304,6 +309,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
           playerId={playerId}
           hostPin={hostPin || undefined}
           isRemoteHost={isRemoteHost}
+          onApplyToHubAvatar={(photoDataUrl) => handleUpdateAvatar({ ...avatar, photoDataUrl })}
         />
       );
     }
@@ -473,7 +479,12 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
       {avatarOpen && (
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
           <div className="ft-glass ft-scope-hirsizvar w-full max-w-sm space-y-3 rounded-3xl p-4">
-            <AvatarCustomizer value={avatar} onChange={handleUpdateAvatar} />
+            <AvatarCustomizer
+              value={avatar}
+              onChange={handleUpdateAvatar}
+              roomCode={room.roomCode}
+              playerName={name.trim() || 'Misafir'}
+            />
             <button
               type="button"
               onClick={() => setAvatarOpen(false)}

@@ -16,8 +16,12 @@ function disposeGroup(group: THREE.Object3D) {
   group.traverse((obj) => {
     if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
       obj.geometry.dispose();
-      if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
-      else obj.material.dispose();
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) {
+        if (!m) continue;
+        if ('map' in m && m.map instanceof THREE.Texture) m.map.dispose();
+        m.dispose();
+      }
     }
   });
 }
