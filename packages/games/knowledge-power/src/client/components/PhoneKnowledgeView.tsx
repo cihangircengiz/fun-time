@@ -22,12 +22,19 @@ interface PhoneKnowledgeViewProps {
   playerId: string;
   hostPin?: string;
   isRemoteHost?: boolean;
+  onApplyToHubAvatar?: (photoDataUrl: string) => void;
 }
 
 const OPT_CLASSES = ['kp-opt-a', 'kp-opt-b', 'kp-opt-c', 'kp-opt-d'];
 const OPT_LETTERS = ['A', 'B', 'C', 'D'];
 
-export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }: PhoneKnowledgeViewProps) {
+export function PhoneKnowledgeView({
+  roomCode,
+  playerId,
+  hostPin,
+  isRemoteHost,
+  onApplyToHubAvatar,
+}: PhoneKnowledgeViewProps) {
   const [snap, setSnap] = useState<KnowledgeSnapshot | null>(null);
   const [selfieOpen, setSelfieOpen] = useState(false);
   const [topicDraft, setTopicDraft] = useState('');
@@ -632,9 +639,12 @@ export function PhoneKnowledgeView({ roomCode, playerId, hostPin, isRemoteHost }
 
       <SelfieBoothModal
         open={selfieOpen}
+        roomCode={roomCode}
+        playerName={me?.name || 'Oyuncu'}
         currentProp={me?.selfieProp || 'none'}
         currentSelfie={me?.selfieDataUrl || null}
         onSave={(dataUrl, prop: SelfiePropId) => emit(KP_C2S.SET_SELFIE, { dataUrl, prop })}
+        onApplyToHubAvatar={onApplyToHubAvatar}
         onClose={() => setSelfieOpen(false)}
       />
     </div>
