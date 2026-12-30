@@ -21,6 +21,7 @@ export class MusicComposer {
   private outGain: GainNode;
   private noiseBuffer: AudioBuffer;
   private intervalId: number | null = null;
+  private startTimerId: number | null = null;
   private currentKey = '';
   private step = 0;
 
@@ -60,7 +61,8 @@ export class MusicComposer {
       this.playStep(phase, winner ?? null, this.step);
       this.step += 1;
     };
-    window.setTimeout(() => {
+    this.startTimerId = window.setTimeout(() => {
+      this.startTimerId = null;
       if (this.currentKey === key) tick();
     }, 150);
     this.intervalId = window.setInterval(tick, stepMs);
@@ -81,6 +83,10 @@ export class MusicComposer {
   }
 
   private clearLoop(): void {
+    if (this.startTimerId !== null) {
+      window.clearTimeout(this.startTimerId);
+      this.startTimerId = null;
+    }
     if (this.intervalId !== null) {
       window.clearInterval(this.intervalId);
       this.intervalId = null;

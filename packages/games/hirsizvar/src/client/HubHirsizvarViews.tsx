@@ -77,6 +77,7 @@ export function HirsizvarTvView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
   }, []);
 
   useEffect(() => {
+    soundEngine.setSessionActive(true);
     voiceAnnouncer.setRoleDefault(true);
     voiceAnnouncer.setDuckListener(onDuckAudio ?? null);
     const unsub = voiceAnnouncer.subscribe(() => {
@@ -128,6 +129,7 @@ export function HirsizvarTvView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
 
     return () => {
       unsub();
+      soundEngine.setSessionActive(false);
       voiceAnnouncer.cancel();
       voiceAnnouncer.setDuckListener(null);
       socket.disconnect();

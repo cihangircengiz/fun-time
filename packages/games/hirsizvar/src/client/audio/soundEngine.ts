@@ -16,6 +16,7 @@ class SoundEngine {
   private musicDucked = false;
   private hasExplicitMusicPref: boolean;
   private unlocked = false;
+  private sessionActive = false;
   private desiredPhase: GamePhase = 'lobby';
   private desiredWinner: TeamId | null = null;
   private listeners = new Set<() => void>();
@@ -99,7 +100,7 @@ class SoundEngine {
       // ignore
     }
     this.applyMusicGain();
-    if (!this.musicMuted) {
+    if (this.sessionActive && !this.musicMuted) {
       this.composer?.start(this.desiredPhase, this.desiredWinner);
     } else {
       this.composer?.stop();
@@ -108,10 +109,45 @@ class SoundEngine {
     return this.musicMuted;
   }
 
+  public stopMusic(): void {
+    this.composer?.stop();
+    this.musicDucked = false;
+    if (this.musicGain && this.ctx) {
+      this.musicGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
+    }
+  }
+
+  public setSessionActive(active: boolean): void {
+    this.sessionActive = active;
+    if (!active) {
+      this.stopMusic();
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => undefined);
+      }
+      return;
+    }
+    if (this.unlocked && !this.musicMuted) {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx
+          .resume()
+          .then(() => {
+            if (this.sessionActive && !this.musicMuted) {
+              this.applyMusicGain();
+              this.composer?.start(this.desiredPhase, this.desiredWinner);
+            }
+          })
+          .catch(() => undefined);
+      } else {
+        this.applyMusicGain();
+        this.composer?.start(this.desiredPhase, this.desiredWinner);
+      }
+    }
+  }
+
   public setPhaseMusic(phase: GamePhase, winner?: TeamId | null): void {
     this.desiredPhase = phase;
     this.desiredWinner = winner ?? null;
-    if (this.unlocked && !this.musicMuted) {
+    if (this.sessionActive && this.unlocked && !this.musicMuted) {
       this.composer?.start(this.desiredPhase, this.desiredWinner);
     }
   }
@@ -139,11 +175,11 @@ class SoundEngine {
     const markReady = () => {
       if (!this.unlocked) {
         this.unlocked = true;
-        if (!this.musicMuted) {
+        if (this.sessionActive && !this.musicMuted) {
           this.composer?.start(this.desiredPhase, this.desiredWinner);
         }
         this.emit();
-      } else if (!this.musicMuted) {
+      } else if (this.sessionActive && !this.musicMuted) {
         this.composer?.start(this.desiredPhase, this.desiredWinner);
       }
     };
