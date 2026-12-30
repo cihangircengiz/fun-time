@@ -6,8 +6,8 @@ cd /d "%~dp0"
 echo.
 echo ====================================================
 echo   FUN-TIME PARTI PLATFORMU BASLATILIYOR...
-echo   5 Oyun: Hirsiz Var, Sicak Patates, Buzzer,
-echo           Tabubu, Tombalak
+echo   6 Oyun: Hirsiz Var, Sicak Patates, Buzzer,
+echo           Tabubu, Tombalak, Bilgi Guctur
 echo ====================================================
 echo.
 
@@ -18,7 +18,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist "node_modules" (
+if not exist "node_modules\.package-lock.json" (
   echo [1/3] Bagimliliklar yukleniyor ^(ilk seferde biraz surebilir^)...
   call npm.cmd install
   if errorlevel 1 (
