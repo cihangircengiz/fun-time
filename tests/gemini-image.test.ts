@@ -189,6 +189,36 @@ describe('geminiImage per-minute rate guard & optional quota fallback', () => {
     expect(st.available).toBe(false);
   });
 
+  it('disables immediately on Google multi-metric Free Tier limit: 0 429 response', async () => {
+    process.env.GEMINI_IMAGE_API_KEY = 'AQ.test-image-key';
+    process.env.GEMINI_IMAGE_MAX_DAILY = '0';
+    resetGeminiImageLimiterForTests();
+
+    const buf = await makeTinyJpeg();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        headers: new Headers(),
+        text: async () =>
+          'You exceeded your current quota, please check your plan and billing details.\n' +
+          '* Quota exceeded for metric: generate_content_free_tier_requests, limit: 0, description: Generate content requests per minute limit exceeded on Free Tier.\n' +
+          '* Quota exceeded for metric: generate_content_free_tier_requests, limit: 0, description: Generate content requests per day limit exceeded on Free Tier.',
+      }),
+    );
+
+    await expect(
+      transformPhotoWithGemini({ buffer: buf, style: 'pixar', playerName: 'Deniz' }),
+    ).rejects.toBeInstanceOf(GeminiImageLimitError);
+
+    const st = getGeminiImageStatus();
+    expect(st.dailyExhausted).toBe(true);
+    expect(st.coolingDown).toBe(false);
+    expect(st.available).toBe(false);
+    expect(st.reason).toMatch(/limit:\s*0/i);
+  });
+
   it('disables feature on HTTP 403 authorization error', async () => {
     process.env.GEMINI_IMAGE_API_KEY = 'AQ.bad-key';
     resetGeminiImageLimiterForTests();

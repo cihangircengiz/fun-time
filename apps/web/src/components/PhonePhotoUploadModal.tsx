@@ -845,7 +845,7 @@ export function PhonePhotoUploadModal({
                       ⏳{' '}
                       {aiImageStatus.coolingDown
                         ? `Dakikalık hız sınırı (${aiImageStatus.cooldownRemainingSec} sn sonra otomatik açılır) — filtreler ve AI şablonlar aktif!`
-                        : 'Günlük AI çizim kotası doldu — filtreler ve AI şablonlar aktif!'}
+                        : `${aiImageStatus.reason || 'Günlük AI çizim kotası doldu.'} Filtreler ve AI şablonlar aktif!`}
                     </div>
                   )}
                 </div>

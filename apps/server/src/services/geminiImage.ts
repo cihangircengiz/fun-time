@@ -28,6 +28,7 @@ const REQUEST_TIMEOUT_MS = 28_000;
 const RPM_WINDOW_MS = 60_000;
 const DEFAULT_COOLDOWN_MS = 60_000;
 const DAILY_EXHAUSTED_MSG = 'Günlük ücretsiz AI çizim limiti doldu; yarın otomatik yenilenecek.';
+const ZERO_QUOTA_MSG = 'Google AI Studio ücretsiz katmanda görsel üretim kotası kapalı (limit: 0 — faturalandırma gerekli).';
 
 let currentUtcDay = new Date().toISOString().slice(0, 10);
 let dailyUsed = 0;
@@ -264,9 +265,14 @@ export async function transformPhotoWithGemini(params: {
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
     if (res.status === 429) {
-      const isPerMinute = /per\s*minute|requests?\s*per\s*minute|\brpm\b|\btpm\b|rate\s*limit/i.test(errText);
-      const isDailyOrZeroQuota = /per\s*day|perday|daily|\brpd\b|billing|limit:\s*0|free_tier/i.test(errText);
-      if (isDailyOrZeroQuota && !isPerMinute) {
+      const isZeroQuota = /limit:\s*0|billing/i.test(errText);
+      const isDailyQuota = /per\s*day|perday|daily|\brpd\b/i.test(errText);
+      if (isZeroQuota) {
+        dailyExhausted = true;
+        disabledReason = ZERO_QUOTA_MSG;
+        throw new GeminiImageLimitError(ZERO_QUOTA_MSG);
+      }
+      if (isDailyQuota) {
         dailyExhausted = true;
         disabledReason = DAILY_EXHAUSTED_MSG;
         throw new GeminiImageLimitError(DAILY_EXHAUSTED_MSG);
