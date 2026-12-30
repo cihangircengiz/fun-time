@@ -264,6 +264,44 @@ async function run() {
     assert.equal(goodPin.ok, true);
     console.log('[AUTH OK] Wrong Host PIN rejected, valid PIN accepted');
 
+    // Remote host grant -> state sync -> revoke -> state clear & auth block on Player 2
+    const waitPlayerState = (sock, predicate) =>
+      new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          sock.off('hub:state', handler);
+          reject(new Error('Timed out waiting for expected hub:state update'));
+        }, 4000);
+        const handler = (snap) => {
+          if (predicate(snap)) {
+            clearTimeout(timer);
+            sock.off('hub:state', handler);
+            resolve(snap);
+          }
+        };
+        sock.on('hub:state', handler);
+      });
+
+    const p2GrantedPromise = waitPlayerState(
+      playerSockets[1],
+      (snap) => snap.players.find((p) => p.playerId === 'p2')?.isRemoteHost === true && snap.hostPin === hostPin,
+    );
+    const grantRes = await emitAck(tvSock, 'hub:grant_remote', { playerId: 'p2' });
+    assert.equal(grantRes.ok, true, grantRes.error);
+    await p2GrantedPromise;
+    const p2ToggleOk = await emitAck(playerSockets[1], 'hub:toggle_new_year', { enabled: false });
+    assert.equal(p2ToggleOk.ok, true, p2ToggleOk.error);
+
+    const p2RevokedPromise = waitPlayerState(
+      playerSockets[1],
+      (snap) => snap.players.find((p) => p.playerId === 'p2')?.isRemoteHost === false && snap.hostPin === undefined,
+    );
+    const revokeRes = await emitAck(tvSock, 'hub:revoke_remote', { playerId: 'p2' });
+    assert.equal(revokeRes.ok, true, revokeRes.error);
+    await p2RevokedPromise;
+    const p2ToggleBlocked = await emitAck(playerSockets[1], 'hub:toggle_new_year', { enabled: true });
+    assert.equal(p2ToggleBlocked.ok, false);
+    console.log('[REMOTE HOST OK] Grant -> state sync -> Revoke -> state clear & auth block verified');
+
     // Reaction + New Year toggle + Radio sync + Ceremony toggle
     const rxPromise = new Promise((res) => tvSock.once('hub:reaction', res));
     await emitAck(playerSockets[1], 'hub:send_reaction', { id: 'fire', emoji: '🔥' });

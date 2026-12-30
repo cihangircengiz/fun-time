@@ -209,10 +209,11 @@ export class HubRoomManager implements GamePluginHostAuth {
     for (const sid of members) {
       const sock = this.io.sockets.sockets.get(sid);
       if (!sock) continue;
-      const isHost =
-        room.tvSocketIds.has(sid) ||
-        (sock.data.playerId && room.remoteHostPlayerIds.has(sock.data.playerId)) ||
-        sock.data.hostPin === room.hostPin;
+      const isHost = room.tvSocketIds.has(sid)
+        ? true
+        : sock.data.playerId
+          ? room.remoteHostPlayerIds.has(sock.data.playerId)
+          : sock.data.hostPin === room.hostPin;
       sock.emit(HUB_S2C.STATE, isHost ? hostSnap : publicSnap);
     }
   }
@@ -359,9 +360,29 @@ export class HubRoomManager implements GamePluginHostAuth {
 
     const isSocketHost = (room: InternalHubRoom): boolean => {
       if (room.tvSocketIds.has(socket.id)) return true;
+      if (socket.data.playerId) return room.remoteHostPlayerIds.has(socket.data.playerId);
       if (socket.data.hostPin && socket.data.hostPin === room.hostPin) return true;
-      if (socket.data.playerId && room.remoteHostPlayerIds.has(socket.data.playerId)) return true;
       return false;
+    };
+
+    const syncPlayerHostPin = (room: InternalHubRoom, pid: string, pin: string | undefined) => {
+      const channel = `hub:${room.roomCode}`;
+      const members = this.io.sockets.adapter.rooms.get(channel);
+      if (members) {
+        for (const sid of members) {
+          const sock = this.io.sockets.sockets.get(sid);
+          if (sock && sock.data.playerId === pid && !room.tvSocketIds.has(sid)) {
+            sock.data.hostPin = pin;
+          }
+        }
+      }
+      const mappedSid = room.playerSockets.get(pid);
+      if (mappedSid) {
+        const mappedSock = this.io.sockets.sockets.get(mappedSid);
+        if (mappedSock && !room.tvSocketIds.has(mappedSid)) {
+          mappedSock.data.hostPin = pin;
+        }
+      }
     };
 
     const leavePreviousChannel = () => {
@@ -503,9 +524,7 @@ export class HubRoomManager implements GamePluginHostAuth {
       socket.data.roomCode = code;
       socket.data.role = 'player';
       socket.data.playerId = pid;
-      if (room.remoteHostPlayerIds.has(pid)) {
-        socket.data.hostPin = room.hostPin;
-      }
+      socket.data.hostPin = room.remoteHostPlayerIds.has(pid) ? room.hostPin : undefined;
       socket.join(`hub:${code}`);
 
       reply(cb, {
@@ -558,6 +577,7 @@ export class HubRoomManager implements GamePluginHostAuth {
         room.playerSockets.delete(pid);
         socket.leave(`hub:${room.roomCode}`);
         socket.data.roomCode = undefined;
+        socket.data.hostPin = undefined;
         this.emitRoomState(room.roomCode);
       }
       reply(cb, { ok: true });
@@ -597,11 +617,7 @@ export class HubRoomManager implements GamePluginHostAuth {
       if (!player) return reply(cb, { ok: false, error: 'Oyuncu bulunamadı.' });
       room.remoteHostPlayerIds.add(pid);
       player.isRemoteHost = true;
-      const targetSid = room.playerSockets.get(pid);
-      if (targetSid) {
-        const targetSock = this.io.sockets.sockets.get(targetSid);
-        if (targetSock) targetSock.data.hostPin = room.hostPin;
-      }
+      syncPlayerHostPin(room, pid, room.hostPin);
       if (room.activeGame) {
         this.plugins.get(room.activeGame)?.syncRoomSettings?.(room.roomCode, {
           remoteHostIds: Array.from(room.remoteHostPlayerIds),
@@ -618,11 +634,7 @@ export class HubRoomManager implements GamePluginHostAuth {
       room.remoteHostPlayerIds.delete(pid);
       const player = room.players.get(pid);
       if (player) player.isRemoteHost = false;
-      const targetSid = room.playerSockets.get(pid);
-      if (targetSid) {
-        const targetSock = this.io.sockets.sockets.get(targetSid);
-        if (targetSock) targetSock.data.hostPin = undefined;
-      }
+      syncPlayerHostPin(room, pid, undefined);
       if (room.activeGame) {
         this.plugins.get(room.activeGame)?.syncRoomSettings?.(room.roomCode, {
           remoteHostIds: Array.from(room.remoteHostPlayerIds),
@@ -646,6 +658,7 @@ export class HubRoomManager implements GamePluginHostAuth {
           target.emit(HUB_S2C.KICKED, { message: 'Host tarafından odadan çıkarıldınız.' });
           target.leave(`hub:${room.roomCode}`);
           target.data.roomCode = undefined;
+          target.data.hostPin = undefined;
         }
       }
       this.emitRoomState(room.roomCode);

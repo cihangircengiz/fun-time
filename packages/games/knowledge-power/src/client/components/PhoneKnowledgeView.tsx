@@ -55,6 +55,10 @@ export function PhoneKnowledgeView({
   };
 
   useEffect(() => {
+    if (!isRemoteHost && !hostPin) setRemoteBarOpen(false);
+  }, [isRemoteHost, hostPin]);
+
+  useEffect(() => {
     const sock = initKnowledgeSocket({ roomCode, mode: 'player', playerId, pin: hostPin });
     socketRef.current = sock;
 

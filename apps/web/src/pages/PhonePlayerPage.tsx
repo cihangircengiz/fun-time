@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Camera,
   Crown,
@@ -35,7 +35,6 @@ import {
   getHubSocket,
   getOrCreatePlayerId,
   loadPlayerSession,
-  loadRemotePin,
   savePlayerSession,
   saveRemotePin,
 } from '../platform/hubSocket.ts';
@@ -50,7 +49,8 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
   const [avatar, setAvatar] = useState<AvatarConfig>(saved?.avatar || DEFAULT_AVATAR);
   const [room, setRoom] = useState<HubRoomSnapshot | null>(null);
   const [joined, setJoined] = useState(false);
-  const [hostPin, setHostPin] = useState(() => loadRemotePin());
+  const [hostPin, setHostPin] = useState('');
+  const prevRemoteHostRef = useRef<boolean | null>(null);
   const [pinInput, setPinInput] = useState('');
   const [pinOpen, setPinOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
@@ -80,9 +80,13 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
           (res: HubAck<{ roomCode: string; hostPin?: string; isRemoteHost?: boolean }>) => {
             if (res.ok && res.data) {
               setJoined(true);
-              if (res.data.hostPin) {
+              if (res.data.isRemoteHost && res.data.hostPin) {
                 setHostPin(res.data.hostPin);
                 saveRemotePin(res.data.hostPin);
+              } else {
+                setHostPin('');
+                saveRemotePin('');
+                setRemoteOpen(false);
               }
             }
           },
@@ -92,14 +96,30 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
 
     const onState = (next: HubRoomSnapshot) => {
       setRoom(next);
-      if (next.hostPin) {
+      const nextMe = next.players.find((p) => p.playerId === playerId);
+      const nextIsRemote = Boolean(nextMe?.isRemoteHost);
+      if (nextIsRemote && next.hostPin) {
         setHostPin(next.hostPin);
         saveRemotePin(next.hostPin);
+      } else {
+        setHostPin('');
+        saveRemotePin('');
+        setRemoteOpen(false);
       }
+      if (prevRemoteHostRef.current === false && nextIsRemote) {
+        showToast('👑 Kumanda yetkisi verildi!');
+      } else if (prevRemoteHostRef.current === true && !nextIsRemote) {
+        showToast('🔒 Kumanda yetkiniz kaldırıldı.');
+      }
+      prevRemoteHostRef.current = nextIsRemote;
     };
     const onKicked = (p: { message?: string }) => {
       setJoined(false);
       setRoom(null);
+      setHostPin('');
+      saveRemotePin('');
+      setRemoteOpen(false);
+      prevRemoteHostRef.current = null;
       setError(p?.message || 'Odadan çıkarıldınız.');
     };
 
@@ -115,7 +135,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
       socket.off(HUB_S2C.STATE, onState);
       socket.off(HUB_S2C.KICKED, onKicked);
     };
-  }, [initialRoomCode, playerId]);
+  }, [initialRoomCode, playerId, showToast]);
 
   const handleJoin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,7 +154,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
     getHubSocket().emit(
       HUB_C2S.JOIN_ROOM,
       { roomCode: code, playerId, name: cleanName, avatar },
-      (res: HubAck<{ roomCode: string; hostPin?: string }>) => {
+      (res: HubAck<{ roomCode: string; hostPin?: string; isRemoteHost?: boolean }>) => {
         setJoining(false);
         if (!res.ok || !res.data) {
           setError(res.error || 'Odaya katılınamadı.');
@@ -142,10 +162,15 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
         }
         savePlayerSession({ playerId, name: cleanName, avatar, lastRoomCode: res.data.roomCode });
         window.history.replaceState(null, '', `/play?room=${res.data.roomCode}`);
-        if (res.data.hostPin) {
+        if (res.data.isRemoteHost && res.data.hostPin) {
           setHostPin(res.data.hostPin);
           saveRemotePin(res.data.hostPin);
+        } else {
+          setHostPin('');
+          saveRemotePin('');
+          setRemoteOpen(false);
         }
+        prevRemoteHostRef.current = Boolean(res.data.isRemoteHost);
         setJoined(true);
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       },
@@ -167,6 +192,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
         showToast(res.error || 'Hatalı PIN.');
         return;
       }
+      prevRemoteHostRef.current = true;
       setHostPin(res.data.hostPin);
       saveRemotePin(res.data.hostPin);
       setPinInput('');
@@ -184,10 +210,15 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
     getHubSocket().emit(HUB_C2S.LEAVE_ROOM);
     setJoined(false);
     setRoom(null);
+    setHostPin('');
+    saveRemotePin('');
+    setRemoteOpen(false);
+    prevRemoteHostRef.current = null;
   };
 
   const me = room?.players.find((p) => p.playerId === playerId);
-  const isRemoteHost = Boolean(me?.isRemoteHost || hostPin || room?.hostPin);
+  const isRemoteHost = Boolean(me?.isRemoteHost);
+  const activeHostPin = isRemoteHost ? (room?.hostPin || hostPin || undefined) : undefined;
 
   // Step 1: Join Form with 3D/2D Avatar Customizer
   if (!joined || !room) {
@@ -270,7 +301,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
           playerId={playerId}
           playerName={name}
           playerAvatar={avatar}
-          hostPin={hostPin || undefined}
+          hostPin={activeHostPin}
         />
       );
     }
@@ -279,7 +310,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
         <HotPotatoPhoneView
           roomCode={room.roomCode}
           playerId={playerId}
-          hostPin={hostPin || undefined}
+          hostPin={activeHostPin}
         />
       );
     }
@@ -288,7 +319,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
         <BuzzerPhoneView
           roomCode={room.roomCode}
           playerId={playerId}
-          hostPin={hostPin || undefined}
+          hostPin={activeHostPin}
         />
       );
     }
@@ -297,7 +328,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
         <TabubuPhoneView
           roomCode={room.roomCode}
           playerId={playerId}
-          hostPin={hostPin || undefined}
+          hostPin={activeHostPin}
           isRemoteHost={isRemoteHost}
         />
       );
@@ -307,7 +338,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
         <KnowledgePhoneView
           roomCode={room.roomCode}
           playerId={playerId}
-          hostPin={hostPin || undefined}
+          hostPin={activeHostPin}
           isRemoteHost={isRemoteHost}
           onApplyToHubAvatar={(photoDataUrl) => handleUpdateAvatar({ ...avatar, photoDataUrl })}
         />
@@ -318,7 +349,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
         roomCode={room.roomCode}
         playerId={playerId}
         playerName={name}
-        hostPin={hostPin || undefined}
+        hostPin={activeHostPin}
         isRemoteHost={isRemoteHost}
       />
     );
@@ -387,7 +418,11 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
             <button
               type="button"
               onClick={() => (isRemoteHost ? setRemoteOpen(true) : setPinOpen(true))}
-              className="ft-glass-soft flex flex-col items-center gap-1 rounded-2xl p-3.5 text-xs font-extrabold text-amber-200 border border-amber-300/30"
+              className={`flex flex-col items-center gap-1 rounded-2xl p-3.5 text-xs font-extrabold ${
+                isRemoteHost
+                  ? 'border border-amber-300/60 bg-amber-400/20 text-amber-200'
+                  : 'ft-glass-soft text-slate-200'
+              }`}
             >
               <Crown className="h-5 w-5 text-amber-300" /> {isRemoteHost ? 'Parti Kumandası' : 'Kumanda Ol (PIN)'}
             </button>
@@ -544,7 +579,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
       />
 
       <RemoteHostDrawer
-        open={remoteOpen}
+        open={remoteOpen && isRemoteHost}
         room={room}
         onClose={() => setRemoteOpen(false)}
         onLaunchGame={(gameId) => getHubSocket().emit(HUB_C2S.LAUNCH_GAME, { gameId })}

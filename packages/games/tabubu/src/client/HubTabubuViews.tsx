@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HostDisplayPage } from './pages/HostDisplayPage.tsx';
 import { PlayerPhonePage } from './pages/PlayerPhonePage.tsx';
 import { RemoteModeratorPage } from './pages/RemoteModeratorPage.tsx';
@@ -28,6 +28,10 @@ export function TabubuTvView({ roomCode, hostPin, onReturnToHub }: TabubuTvProps
 export function TabubuPhoneView({ roomCode, playerId, hostPin, isRemoteHost }: TabubuPhoneProps) {
   const [modMode, setModMode] = useState(false);
 
+  useEffect(() => {
+    if (!isRemoteHost && !hostPin) setModMode(false);
+  }, [isRemoteHost, hostPin]);
+
   return (
     <div className="ft-scope-tabubu fixed inset-0 flex flex-col overflow-hidden">
       {(isRemoteHost || hostPin) && (
@@ -45,7 +49,7 @@ export function TabubuPhoneView({ roomCode, playerId, hostPin, isRemoteHost }: T
         </div>
       )}
       <div className="flex-1 overflow-auto pb-20">
-        {modMode ? (
+        {modMode && (isRemoteHost || hostPin) ? (
           <RemoteModeratorPage hubRoomCode={roomCode} hubPlayerId={playerId} hubHostPin={hostPin} />
         ) : (
           <PlayerPhonePage hubRoomCode={roomCode} hubPlayerId={playerId} hubHostPin={hostPin} />

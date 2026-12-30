@@ -61,7 +61,10 @@ export function TombalakPhoneView({
   const [hostSock, setHostSock] = useState<Socket | null>(null);
 
   useEffect(() => {
-    if (!isRemoteHost && !hostPin) return;
+    if (!isRemoteHost && !hostPin) {
+      setHostBarOpen(false);
+      return;
+    }
     const s = io('/game/tombalak', {
       auth: { roomCode, role: 'player', playerId, pin: hostPin },
     });

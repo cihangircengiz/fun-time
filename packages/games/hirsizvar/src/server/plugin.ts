@@ -133,11 +133,34 @@ class HirsizvarPlugin implements ServerGamePlugin {
     this.broadcastRoom(room);
   }
 
-  syncRoomSettings(roomCode: string, patch: { newYearMode?: boolean }): void {
+  syncRoomSettings(roomCode: string, patch: { newYearMode?: boolean; remoteHostIds?: string[] }): void {
     const room = this.rooms.get(roomCode.toUpperCase());
     if (!room) return;
     if (typeof patch.newYearMode === 'boolean' && room.phase === 'lobby') {
       room.surpriseEventsEnabled = patch.newYearMode;
+    }
+    if (Array.isArray(patch.remoteHostIds)) {
+      const allowed = new Set(patch.remoteHostIds);
+      for (const p of room.players) {
+        p.isHost = allowed.has(p.id);
+      }
+      if (room.originalHostId && !allowed.has(room.originalHostId)) {
+        room.originalHostId = null;
+      }
+      const sids = this.nsp.adapter.rooms.get(room.roomCode);
+      if (sids) {
+        for (const sid of sids) {
+          const s = this.nsp.sockets.get(sid);
+          if (!s) continue;
+          const sData = this.getSocketData(s);
+          if (sData.isDisplay) continue;
+          const pid = sData.originalHostId || sData.actingPlayerId;
+          if (pid && !allowed.has(pid)) {
+            sData.pin = undefined;
+            sData.originalHostId = undefined;
+          }
+        }
+      }
     }
     this.broadcastRoom(room);
   }
@@ -697,10 +720,9 @@ class HirsizvarPlugin implements ServerGamePlugin {
         if (!joined.ok) return ack?.({ ok: false, error: joined.error });
         data.roomCode = code;
         data.actingPlayerId = joined.player.id;
-        if (this.ctx.hostAuth.getRemoteHostIds(code).has(joined.player.id)) {
-          data.originalHostId = joined.player.id;
-          joined.player.isHost = true;
-        }
+        const isRemote = this.ctx.hostAuth.getRemoteHostIds(code).has(joined.player.id);
+        joined.player.isHost = isRemote;
+        data.originalHostId = isRemote ? joined.player.id : undefined;
         socket.join(code);
         ack?.({ ok: true, data: { roomCode: code, playerId: joined.player.id, reconnected: joined.reconnected } });
         this.broadcastRoom(room);

@@ -253,9 +253,10 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
     };
   }, [initialCode, refreshNetwork, showToast]);
 
-  const emitAck = (event: string, payload?: unknown) => {
+  const emitAck = (event: string, payload?: unknown, onOk?: () => void) => {
     getHubSocket().emit(event, payload ?? {}, (res: HubAck) => {
       if (res && !res.ok && res.error) showToast(res.error);
+      else if (res?.ok) onOk?.();
     });
   };
 
@@ -623,14 +624,21 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
                               type="button"
                               title={p.isRemoteHost ? 'Kumanda yetkisini al' : 'Kumanda yetkisi ver'}
                               onClick={() =>
-                                emitAck(p.isRemoteHost ? HUB_C2S.REVOKE_REMOTE : HUB_C2S.GRANT_REMOTE, {
-                                  playerId: p.playerId,
-                                })
+                                emitAck(
+                                  p.isRemoteHost ? HUB_C2S.REVOKE_REMOTE : HUB_C2S.GRANT_REMOTE,
+                                  { playerId: p.playerId },
+                                  () =>
+                                    showToast(
+                                      p.isRemoteHost
+                                        ? `${p.name} kumanda yetkisi alındı.`
+                                        : `👑 ${p.name} artık Parti Kumandası!`,
+                                    ),
+                                )
                               }
                               className={`rounded-lg p-1.5 transition ${
                                 p.isRemoteHost
-                                  ? 'bg-amber-400/25 text-amber-300'
-                                  : 'bg-white/5 text-slate-300 hover:bg-white/15 hover:text-amber-200'
+                                  ? 'border border-amber-300/60 bg-amber-400/25 text-amber-300'
+                                  : 'bg-white/5 text-slate-400 hover:bg-white/15 hover:text-amber-200'
                               }`}
                             >
                               <Crown className="h-3.5 w-3.5" />
