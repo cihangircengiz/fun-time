@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, ImagePlus, Trash2, X } from 'lucide-react';
+import { Camera, Check, ImagePlus, RotateCcw, Trash2, X } from 'lucide-react';
 import { SELFIE_PROPS } from '../../shared/constants.ts';
 import type { SelfiePropId } from '../../shared/types.ts';
 
@@ -78,44 +78,50 @@ export function SelfieBoothModal({ open, currentProp, currentSelfie, onSave, onC
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedProp, setSelectedProp] = useState<SelfiePropId>(currentProp);
   const [selectedFrame, setSelectedFrame] = useState<FrameId>('gold');
-  const [rawPhotoUrl, setRawPhotoUrl] = useState<string | null>(currentSelfie);
+  const [rawPhotoUrl, setRawPhotoUrl] = useState<string | null>(null);
   const [composedUrl, setComposedUrl] = useState<string | null>(currentSelfie);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraHint, setCameraHint] = useState<string | null>(null);
+  const [flashActive, setFlashActive] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setSelectedProp(currentProp);
-    setRawPhotoUrl(currentSelfie);
+    setSelectedFrame('gold');
+    setRawPhotoUrl(null);
     setComposedUrl(currentSelfie);
+    setFlashActive(false);
   }, [currentProp, currentSelfie, open]);
 
-  // Re-composite raw photo whenever user switches prop or frame (NEVER deletes the photo!)
+  // Re-composite ONLY newly captured/picked clean square photos so reopening a saved selfie never double-stamps borders/props.
   useEffect(() => {
-    if (!rawPhotoUrl) {
-      setComposedUrl(null);
-      return;
-    }
-    // If rawPhotoUrl is already the server's saved selfie and user hasn't picked a new raw image,
-    // still re-composite smoothly on top so changing prop/frame updates live!
+    if (!rawPhotoUrl) return;
+    let cancelled = false;
     const img = new Image();
     img.onload = () => {
+      if (cancelled) return;
       const out = compositeSelfie(img, selectedProp, selectedFrame, false);
       if (out) setComposedUrl(out);
     };
     img.src = rawPhotoUrl;
+    return () => {
+      cancelled = true;
+    };
   }, [rawPhotoUrl, selectedProp, selectedFrame]);
 
-  // Optional live video stream ONLY on HTTPS / localhost (where iOS Safari permits getUserMedia).
-  // On HTTP LAN (http://192.168.x.x), native capture="user" file input works seamlessly on iOS!
+  // Optional live video stream ONLY in Step 1 (no photo shown) on HTTPS / localhost.
+  // Stops automatically once a photo is captured/selected, and restarts on "Yeniden Çek".
   useEffect(() => {
-    if (!open || rawPhotoUrl) return;
+    if (!open || composedUrl) {
+      setCameraReady(false);
+      return;
+    }
     let active = true;
 
     const startCam = async () => {
       setCameraReady(false);
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        setCameraHint('iPhone/iPad için aşağıdaki "Kameradan Çek" düğmesine dokun!');
+        setCameraHint('Aşağıdan fotoğraf çek veya galeriden seç.');
         return;
       }
       setCameraHint(null);
@@ -135,7 +141,9 @@ export function SelfieBoothModal({ open, currentProp, currentSelfie, onSave, onC
         }
         setCameraReady(true);
       } catch {
-        setCameraHint('Canlı kamera izni kapalı — aşağıdaki "Kameradan Çek" veya "Galeri" düğmesini kullanabilirsin!');
+        if (active) {
+          setCameraHint('Kamera izni kapalı — aşağıdan fotoğraf çek veya galeriden seç.');
+        }
       }
     };
 
@@ -146,13 +154,15 @@ export function SelfieBoothModal({ open, currentProp, currentSelfie, onSave, onC
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     };
-  }, [open, rawPhotoUrl]);
+  }, [open, composedUrl]);
 
   if (!open) return null;
 
   const snapLivePhoto = () => {
     const video = videoRef.current;
     if (!video || !cameraReady) return;
+    setFlashActive(true);
+    window.setTimeout(() => setFlashActive(false), 160);
     // Save clean raw square photo (without burned prop) so switching props/frames preserves the photo!
     const size = 240;
     const canvas = document.createElement('canvas');
@@ -201,13 +211,26 @@ export function SelfieBoothModal({ open, currentProp, currentSelfie, onSave, onC
   };
 
   const activeFrame = FRAMES.find((f) => f.id === selectedFrame) ?? FRAMES[0];
+  const hasPhoto = Boolean(composedUrl);
+  const isFreshPhoto = Boolean(rawPhotoUrl);
+  const stepLabel = !hasPhoto ? '1/2 · Pozunu Çek' : isFreshPhoto ? '2/2 · Onayla' : 'Kayıtlı Selfie';
 
   return (
     <div className="fixed inset-0 z-[140] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md">
       <div className="kp-glass kp-gold-rim max-h-[92vh] w-full max-w-sm space-y-3.5 overflow-y-auto rounded-3xl p-5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-black text-amber-200">📸 PlayLink Selfie Kabini</h3>
-          <button type="button" onClick={onClose} className="rounded-xl bg-white/10 p-1.5 text-slate-200">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-black leading-tight text-amber-200">📸 PlayLink Selfie Kabini</h3>
+            <span className="mt-1 inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-100">
+              {stepLabel}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl bg-white/10 p-1.5 text-slate-200 hover:bg-white/20"
+            aria-label="Kapat"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -231,15 +254,15 @@ export function SelfieBoothModal({ open, currentProp, currentSelfie, onSave, onC
 
         {/* Preview Square */}
         <div
-          className="relative mx-auto h-44 w-44 overflow-hidden rounded-3xl border-4 bg-slate-900 shadow-xl"
+          className="relative mx-auto h-48 w-48 overflow-hidden rounded-3xl border-4 bg-slate-900 shadow-xl"
           style={{ borderColor: activeFrame.color }}
         >
-          {composedUrl ? (
-            <img src={composedUrl} alt="Önizleme" className="h-full w-full object-cover" />
+          {hasPhoto ? (
+            <img src={composedUrl!} alt="Önizleme" className="h-full w-full object-cover" />
           ) : (
             <video ref={videoRef} autoPlay playsInline muted className="h-full w-full scale-x-[-1] object-cover" />
           )}
-          {!composedUrl && selectedProp !== 'none' && (
+          {!hasPhoto && selectedProp !== 'none' && (
             <div
               className="pointer-events-none absolute inset-x-0 text-center text-5xl"
               style={{ top: selectedProp === 'sunglasses' || selectedProp === 'ninja' ? '34%' : '6%' }}
@@ -247,102 +270,155 @@ export function SelfieBoothModal({ open, currentProp, currentSelfie, onSave, onC
               {SELFIE_PROPS.find((p) => p.id === selectedProp)?.emoji}
             </div>
           )}
-          {cameraHint && !composedUrl && (
+          {flashActive && <div className="pointer-events-none absolute inset-0 bg-white/90" />}
+          {cameraHint && !hasPhoto && (
             <div className="absolute inset-0 flex items-center justify-center bg-slate-900/90 p-3 text-center text-xs font-bold text-amber-100">
               {cameraHint}
             </div>
           )}
         </div>
 
-        {/* iOS-Safe Camera & Gallery Triggers (Always Available!) */}
-        <div className="grid grid-cols-2 gap-2">
-          {cameraReady && !composedUrl ? (
-            <button
-              type="button"
-              onClick={snapLivePhoto}
-              className="flex items-center justify-center gap-1.5 rounded-2xl bg-sky-500 py-2 text-xs font-black text-slate-950"
-            >
-              <Camera className="h-4 w-4" /> Canlı Çek!
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => camInputRef.current?.click()}
-              className="flex items-center justify-center gap-1.5 rounded-2xl bg-sky-500 py-2 text-xs font-black text-slate-950"
-            >
-              <Camera className="h-4 w-4" /> Kameradan Çek
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => galleryInputRef.current?.click()}
-            className="flex items-center justify-center gap-1.5 rounded-2xl border border-white/20 bg-white/10 py-2 text-xs font-black text-white"
-          >
-            <ImagePlus className="h-4 w-4" /> Galeriden Seç
-          </button>
-        </div>
+        {/* Frame & Prop pickers (hidden on already-baked saved selfies to prevent double-stamping) */}
+        {!hasPhoto || isFreshPhoto ? (
+          <>
+            <div className="flex items-center justify-between gap-1.5">
+              {FRAMES.map((fr) => (
+                <button
+                  key={fr.id}
+                  type="button"
+                  onClick={() => setSelectedFrame(fr.id)}
+                  className={`flex-1 rounded-xl border py-1 text-[10px] font-black transition ${
+                    selectedFrame === fr.id ? 'bg-white/20 text-white' : 'bg-white/5 text-slate-300'
+                  }`}
+                  style={{ borderColor: selectedFrame === fr.id ? fr.color : 'rgba(255,255,255,0.12)' }}
+                >
+                  {fr.label}
+                </button>
+              ))}
+            </div>
 
-        {/* Frame Swatches */}
-        <div className="flex items-center justify-between gap-1.5">
-          {FRAMES.map((fr) => (
-            <button
-              key={fr.id}
-              type="button"
-              onClick={() => setSelectedFrame(fr.id)}
-              className={`flex-1 rounded-xl border py-1 text-[10px] font-black transition ${
-                selectedFrame === fr.id ? 'bg-white/20 text-white' : 'bg-white/5 text-slate-300'
-              }`}
-              style={{ borderColor: selectedFrame === fr.id ? fr.color : 'rgba(255,255,255,0.12)' }}
-            >
-              {fr.label}
-            </button>
-          ))}
-        </div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {SELFIE_PROPS.map((prop) => (
+                <button
+                  key={prop.id}
+                  type="button"
+                  onClick={() => setSelectedProp(prop.id)}
+                  className={`rounded-xl border px-1 py-1.5 text-center transition ${
+                    selectedProp === prop.id
+                      ? 'border-amber-300 bg-amber-400/25 text-white'
+                      : 'border-white/10 bg-white/5 text-slate-300'
+                  }`}
+                >
+                  <div className="text-lg leading-none">{prop.emoji}</div>
+                  <div className="mt-0.5 truncate text-[9px] font-bold">{prop.label}</div>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="rounded-2xl bg-white/5 px-3 py-2 text-center text-[11px] font-semibold text-slate-300">
+            Yeni çerçeve veya aksesuar için &quot;Yeniden Çek&quot; ya da &quot;Galeri&quot; seç.
+          </p>
+        )}
 
-        {/* 10 Party Props (switching never erases the photo!) */}
-        <div className="grid grid-cols-5 gap-1.5">
-          {SELFIE_PROPS.map((prop) => (
+        {/* Clear 2-Step Actions — only ONE prominent primary CTA at a time */}
+        {!hasPhoto ? (
+          <div className="space-y-2">
             <button
-              key={prop.id}
               type="button"
-              onClick={() => setSelectedProp(prop.id)}
-              className={`rounded-xl border px-1 py-1.5 text-center transition ${
-                selectedProp === prop.id
-                  ? 'border-amber-300 bg-amber-400/25 text-white'
-                  : 'border-white/10 bg-white/5 text-slate-300'
-              }`}
+              onClick={cameraReady ? snapLivePhoto : () => camInputRef.current?.click()}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-400 py-3 text-sm font-black text-slate-950 shadow-lg active:scale-[0.99]"
             >
-              <div className="text-lg leading-none">{prop.emoji}</div>
-              <div className="mt-0.5 truncate text-[9px] font-bold">{prop.label}</div>
+              <Camera className="h-4 w-4" />
+              {cameraReady ? 'Fotoğrafı Çek' : 'Kamerayı Aç ve Çek'}
             </button>
-          ))}
-        </div>
 
-        <div className="flex gap-2">
-          {composedUrl && (
+            <div className={`grid gap-2 ${cameraReady ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              <button
+                type="button"
+                onClick={() => galleryInputRef.current?.click()}
+                className="flex items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-2 text-xs font-bold text-slate-100 hover:bg-white/20"
+              >
+                <ImagePlus className="h-3.5 w-3.5" /> Galeriden Seç
+              </button>
+              {cameraReady && (
+                <button
+                  type="button"
+                  onClick={() => camInputRef.current?.click()}
+                  className="flex items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-2 text-xs font-bold text-slate-100 hover:bg-white/20"
+                >
+                  <Camera className="h-3.5 w-3.5" /> Sistem Kamerası
+                </button>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => {
-                setRawPhotoUrl(null);
-                setComposedUrl(null);
-                onSave(null, selectedProp);
+                onSave(undefined, selectedProp);
+                onClose();
               }}
-              className="flex items-center justify-center gap-1 rounded-2xl bg-rose-500/25 px-3 py-2.5 text-xs font-black text-rose-200"
+              className="w-full py-1 text-center text-[11px] font-bold text-slate-400 underline-offset-2 hover:text-amber-200 hover:underline"
             >
-              <Trash2 className="h-4 w-4" /> Sil
+              Fotoğrafsız sadece aksesuarı kaydet
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              onSave(composedUrl ?? undefined, selectedProp);
-              onClose();
-            }}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-amber-400 py-2.5 text-sm font-black text-slate-950"
-          >
-            <Check className="h-4 w-4" /> Kaydet
-          </button>
-        </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setRawPhotoUrl(null);
+                  setComposedUrl(null);
+                }}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-2 text-xs font-bold text-slate-100 hover:bg-white/20"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Yeniden Çek
+              </button>
+              <button
+                type="button"
+                onClick={() => galleryInputRef.current?.click()}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-2 text-xs font-bold text-slate-100 hover:bg-white/20"
+              >
+                <ImagePlus className="h-3.5 w-3.5" /> Galeri
+              </button>
+              {Boolean(currentSelfie) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSave(null, selectedProp);
+                    onClose();
+                  }}
+                  className="flex items-center justify-center gap-1 rounded-2xl bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Kaldır
+                </button>
+              )}
+            </div>
+
+            {isFreshPhoto ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onSave(composedUrl ?? undefined, selectedProp);
+                  onClose();
+                }}
+                className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-amber-300 py-3 text-sm font-black text-slate-950 shadow-lg active:scale-[0.99]"
+              >
+                <Check className="h-4 w-4" /> Kaydet ve Kullan
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-amber-400 py-3 text-sm font-black text-slate-950 shadow-lg active:scale-[0.99]"
+              >
+                <Check className="h-4 w-4" /> Tamam
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
