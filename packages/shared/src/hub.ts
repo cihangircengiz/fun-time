@@ -130,6 +130,24 @@ export type PhotoStyleId = 'classic' | 'magazine' | 'wanted' | 'meme' | 'movie' 
 
 export type PhotoFilterId = 'none' | 'fisheye' | 'vhs' | 'comic' | 'thermal' | 'noir';
 
+export type AiTransformStyleId = 'caricature' | 'pixar' | 'superhero' | 'renaissance' | 'disco80s';
+
+export interface GeminiImageStatus {
+  configured: boolean;
+  available: boolean;
+  model: string;
+  rpmUsed: number;
+  rpmLimit: number;
+  rpmRemaining: number;
+  dailyUsed: number;
+  dailyLimit: number; // 0 = no local daily cap (rely on Google quota)
+  dailyRemaining: number | null; // null when dailyLimit === 0
+  dailyExhausted: boolean;
+  coolingDown: boolean;
+  cooldownRemainingSec: number;
+  reason?: string;
+}
+
 export interface PhotoComedyResult {
   style: PhotoStyleId;
   topText: string;
