@@ -8,6 +8,7 @@ apps/server/dist
 !.env.example
 /eng.traineddata
 *.log
+logs/
 .DS_Store
 Thumbs.db
 tmp
