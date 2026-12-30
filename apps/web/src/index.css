@@ -543,3 +543,44 @@
 .ft-edge-aura-fade {
   animation: ft-edge-aura-fade 2.5s ease-out forwards;
 }
+
+/* ===== TV Lobby Persistent Polaroid Memory Wall ===== */
+@keyframes ft-memory-pin {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -26px, 0) scale(1.16) rotate(calc(var(--mem-rot, 0deg) + 8deg));
+  }
+  100% {
+    opacity: var(--mem-opacity, 0.8);
+    transform: translate3d(0, 0, 0) scale(var(--mem-scale, 1)) rotate(var(--mem-rot, 0deg));
+  }
+}
+
+@keyframes ft-memory-sway {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(1.4deg);
+  }
+}
+
+.ft-memory-card {
+  animation: ft-memory-pin 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ft-memory-sway {
+  animation: ft-memory-sway var(--mem-sway-dur, 9s) ease-in-out var(--mem-sway-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-memory-sway {
+    animation: none;
+  }
+
+  .ft-memory-card {
+    animation: none;
+    opacity: var(--mem-opacity, 0.8);
+    transform: scale(var(--mem-scale, 1)) rotate(var(--mem-rot, 0deg));
+  }
+}

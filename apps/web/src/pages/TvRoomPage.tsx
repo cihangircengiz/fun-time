@@ -46,6 +46,7 @@ import { KnowledgeTvView } from '@fun-time/game-knowledge-power/client';
 import { ClosingCeremonyModal } from '../components/ClosingCeremonyModal.tsx';
 import { HubDock } from '../components/HubDock.tsx';
 import { HubStage3D } from '../components/HubStage3D.tsx';
+import { MemoryWallBackdrop } from '../components/MemoryWallBackdrop.tsx';
 import { NewYearShellLayer } from '../components/NewYearShellLayer.tsx';
 import { NightLeaderboardModal } from '../components/NightLeaderboardModal.tsx';
 import { PhotoAlbumModal } from '../components/PhotoAlbumModal.tsx';
@@ -95,6 +96,8 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [reactions, setReactions] = useState<HubReactionEvent[]>([]);
   const [livePolaroids, setLivePolaroids] = useState<PartyPhoto[]>([]);
+  const [roomPhotos, setRoomPhotos] = useState<PartyPhoto[]>([]);
+  const [newestPhotoId, setNewestPhotoId] = useState<string | null>(null);
   const [midnightSeq, setMidnightSeq] = useState(0);
   const [hoveredAccent, setHoveredAccent] = useState('#f59e0b');
   const [toast, setToast] = useState('');
@@ -104,6 +107,7 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
   const activeGameRef = useRef<GameId | null>(null);
   activeGameRef.current = room?.activeGame ?? null;
   const photoAudioRef = useRef<HTMLAudioElement | null>(null);
+  const newestTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -118,6 +122,24 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
       // ignore
     }
   }, []);
+
+  const refreshRoomPhotos = useCallback(async (roomCode: string) => {
+    try {
+      const res = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}/photos`);
+      if (res.ok) {
+        const data = (await res.json()) as { photos?: PartyPhoto[] };
+        setRoomPhotos(data.photos || []);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (room?.roomCode) {
+      void refreshRoomPhotos(room.roomCode);
+    }
+  }, [room?.roomCode, room?.photoCount, refreshRoomPhotos]);
 
   useEffect(() => radioManager.subscribe(setRadio), []);
   useEffect(() => subscribeHubVoiceSettings(setVoiceSettings), []);
@@ -194,6 +216,14 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
       setLivePolaroids((prev) => [photo, ...prev].slice(0, 3));
       window.setTimeout(() => setLivePolaroids((prev) => prev.filter((p) => p.id !== photo.id)), displayMs);
 
+      setRoomPhotos((prev) => [photo, ...prev.filter((p) => p.id !== photo.id)].slice(0, 60));
+      setNewestPhotoId(photo.id);
+      if (newestTimerRef.current) window.clearTimeout(newestTimerRef.current);
+      newestTimerRef.current = window.setTimeout(() => {
+        setNewestPhotoId((curr) => (curr === photo.id ? null : curr));
+        newestTimerRef.current = null;
+      }, 6500);
+
       const ag = activeGameRef.current;
       const canSpeakPhoto = !ag || ag === 'hot-potato' || ag === 'tabubu';
       if (photo.aiVoiceLine && getHubVoiceSettings().enabled && canSpeakPhoto) {
@@ -215,6 +245,13 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
         audio.play().catch(done);
       }
     };
+    const onPhotoDeleted = (payload: { id?: string }) => {
+      if (!payload?.id) return;
+      const targetId = payload.id;
+      setRoomPhotos((prev) => prev.filter((p) => p.id !== targetId));
+      setLivePolaroids((prev) => prev.filter((p) => p.id !== targetId));
+      setNewestPhotoId((curr) => (curr === targetId ? null : curr));
+    };
     const onRadioSync = (rState: HubRadioState) => {
       radioManager.applyRemoteSync(rState);
     };
@@ -231,12 +268,17 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
     socket.on(HUB_S2C.STATE, onState);
     socket.on(HUB_S2C.REACTION, onReaction);
     socket.on(HUB_S2C.PHOTO_ADDED, onPhoto);
+    socket.on(HUB_S2C.PHOTO_DELETED, onPhotoDeleted);
     socket.on(HUB_S2C.RADIO_SYNC, onRadioSync);
     socket.on(HUB_S2C.MIDNIGHT_CELEBRATION, onMidnight);
     socket.on(HUB_S2C.TOAST, onToast);
     socket.on(HUB_S2C.NETWORK_UPDATED, onNetwork);
 
     return () => {
+      if (newestTimerRef.current) {
+        window.clearTimeout(newestTimerRef.current);
+        newestTimerRef.current = null;
+      }
       if (photoAudioRef.current) {
         photoAudioRef.current.pause();
         photoAudioRef.current = null;
@@ -246,6 +288,7 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
       socket.off(HUB_S2C.STATE, onState);
       socket.off(HUB_S2C.REACTION, onReaction);
       socket.off(HUB_S2C.PHOTO_ADDED, onPhoto);
+      socket.off(HUB_S2C.PHOTO_DELETED, onPhotoDeleted);
       socket.off(HUB_S2C.RADIO_SYNC, onRadioSync);
       socket.off(HUB_S2C.MIDNIGHT_CELEBRATION, onMidnight);
       socket.off(HUB_S2C.TOAST, onToast);
@@ -398,6 +441,9 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
             }}
             aria-hidden="true"
           />
+
+          {/* Persistent Accumulating Polaroid Memory Wall in Lobby Background */}
+          <MemoryWallBackdrop photos={roomPhotos} newestPhotoId={newestPhotoId} />
 
           <div className="relative z-10 mx-auto max-w-[1440px] space-y-5 px-4 py-4 pb-16 sm:px-6">
             {/* Lobby Top Bar */}
