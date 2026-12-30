@@ -934,7 +934,7 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
             </div>
             <p className="mt-2 text-[11px] font-semibold text-slate-400">
               {isHeadbandTurn
-                ? "Telefonunu alnına koy! Takım arkadaşların serbestçe anlatsın — herkes 📸 fotoğraf çekip TV'ye atabilir!"
+                ? 'Tahminci telefonu alnına koyar (resim + isim)! Takım arkadaşları anlatır, karşı hakem Bildi/Pas verir, izleyiciler 📸 paparazzi çeker!'
                 : 'Kelime kartı ana ekranda gizlidir; sadece Anlatıcı ve karşı grup telefonlarında görünür.'}
             </p>
           </div>

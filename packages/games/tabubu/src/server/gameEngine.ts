@@ -28,6 +28,12 @@ import {
 } from '../shared/types.ts';
 import { SABOTAGE_META, SPECIAL_TILE_META, computeSpecialTiles } from '../shared/boardLayout.ts';
 import { CardStore } from './cards.ts';
+import {
+  HEADBAND_DECK_MAP,
+  getHeadbandDeckCards,
+  prefetchHeadbandPortraits,
+  toHeadbandCard,
+} from './headbandDeck.ts';
 
 export interface GameVictorySummary {
   winnerTeamId: TeamId;
@@ -200,6 +206,7 @@ export class GameEngine {
   private players: Player[] = [];
   private specialTiles: SpecialTilePlacement[] = [];
   private deckIds: string[] = [];
+  private headbandDeckIds: string[] = [];
   private activeTurn: InternalTurnState | null = null;
   private turnSummary: TurnSummaryState | null = null;
   private lastEvent: GameEventBanner | null = null;
@@ -231,8 +238,9 @@ export class GameEngine {
   }
 
   private restoreOrInitialize(): void {
-    this.specialTiles = computeSpecialTiles(this.settings.targetScore);
+    this.specialTiles = computeSpecialTiles(this.settings.targetScore, this.settings.headbandOnlyMode);
     this.refillDeck();
+    this.refillHeadbandDeck();
   }
 
   public shutdown(): void {
@@ -395,6 +403,30 @@ export class GameEngine {
     };
   }
 
+  private refillHeadbandDeck(): void {
+    this.headbandDeckIds = shuffle(getHeadbandDeckCards().map((c) => c.id));
+  }
+
+  private drawHeadbandCard(): TabooCard {
+    if (this.headbandDeckIds.length === 0) {
+      this.refillHeadbandDeck();
+    }
+    const id = this.headbandDeckIds.shift();
+    const entry = id ? HEADBAND_DECK_MAP.get(id) : undefined;
+    prefetchHeadbandPortraits(this.headbandDeckIds.slice(0, 3));
+    if (entry) {
+      return toHeadbandCard(entry);
+    }
+    return toHeadbandCard(Array.from(HEADBAND_DECK_MAP.values())[0]);
+  }
+
+  private drawCardForActiveTurn(): TabooCard {
+    if (this.activeTurn?.activeSpecial === 'headband') {
+      return this.drawHeadbandCard();
+    }
+    return this.drawCard();
+  }
+
   private pushEvent(
     type: GameEventBanner['type'],
     label: string,
@@ -510,16 +542,17 @@ export class GameEngine {
           ? this.players.find((p) => p.id === ctx.playerId)
           : undefined;
         if (!player) return false;
-        // Narrator sees card + opposing team sees card (moderator & observers)
+        if (this.activeTurn.activeSpecial === 'headband') {
+          // Alın Bandı: ONLY guesser (forehead phone) and opposing Turn Moderator see the portrait/name!
+          // Teammates see timer only; opposing observers see Paparazzi camera!
+          return (
+            player.id === this.activeTurn.narratorPlayerId ||
+            player.id === this.activeTurn.turnModeratorPlayerId
+          );
+        }
+        // Classic Tabu: narrator sees card + opposing team sees card (moderator & observers)
         if (player.id === this.activeTurn.narratorPlayerId) return true;
         if (player.teamId === this.activeTurn.opposingTeamId) return true;
-        // During Alın Bandı (Heads Up), teammates explain freely so they also see the word!
-        if (
-          this.activeTurn.activeSpecial === 'headband' &&
-          player.teamId === this.activeTurn.activeTeamId
-        ) {
-          return true;
-        }
         return false; // Active team non-narrators NEVER see the card on normal Tabu turns!
       }
       return false;
@@ -928,6 +961,7 @@ export class GameEngine {
     this.nextActiveTeamId = 'teamA';
     this.turnCounter = 0;
     this.refillDeck();
+    this.refillHeadbandDeck();
 
     this.prepareNextTurn();
     this.pushEvent(
@@ -951,6 +985,10 @@ export class GameEngine {
     activeTeam.pendingSpecial = null;
 
     const special: SpecialTileType | null = this.settings.headbandOnlyMode ? 'headband' : tileSpecial;
+    if (special === 'headband') {
+      if (this.headbandDeckIds.length === 0) this.refillHeadbandDeck();
+      prefetchHeadbandPortraits(this.headbandDeckIds.slice(0, 3));
+    }
 
     const narrator = this.pickRolePlayer(teamId, 'narratorIndex');
     const moderator = this.pickRolePlayer(oppTeamId, 'moderatorIndex');
@@ -1043,7 +1081,7 @@ export class GameEngine {
     this.activeTurn.endsAt = Date.now() + this.activeTurn.remainingMs;
     this.activeTurn.paused = false;
     this.activeTurn.pauseReason = null;
-    this.activeTurn.activeCard = this.drawCard();
+    this.activeTurn.activeCard = this.drawCardForActiveTurn();
 
     this.scheduleTurnEndTimer(this.activeTurn.remainingMs);
     this.emitAndPersist(true);
@@ -1212,7 +1250,7 @@ export class GameEngine {
     }
 
     // Draw next card immediately
-    this.activeTurn.activeCard = this.drawCard();
+    this.activeTurn.activeCard = this.drawCardForActiveTurn();
     this.emitAndPersist(true);
     return { ok: true };
   }
@@ -1824,6 +1862,7 @@ export class GameEngine {
     }
 
     this.refillDeck();
+    this.refillHeadbandDeck();
     this.pushEvent('info', clearPlayers ? 'Oyun ve oyuncular sıfırlandı' : 'Oyun sıfırlandı');
     this.emitAndPersist(true);
     return { ok: true };

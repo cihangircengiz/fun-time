@@ -434,6 +434,19 @@ async function run() {
     await emitAck(tvSock, 'hub:return_to_lobby', {});
     console.log('[GAME 4/6 OK] Tabubu started with 4 players + custom card API/export and returned');
 
+    // Verify Alın Bandı portrait proxy SSRF block & Wikipedia portrait fetch
+    const badPortraitRes = await fetch(`${BASE_URL}/api/tabubu/headband-image/invalid-id`);
+    assert.equal(badPortraitRes.status, 404);
+    const portraitRes = await fetch(`${BASE_URL}/api/tabubu/headband-image/hb-kemal-sunal`);
+    if (portraitRes.status === 200) {
+      assert.match(portraitRes.headers.get('content-type') || '', /^image\//i);
+      const portraitBytes = await portraitRes.arrayBuffer();
+      assert.ok(portraitBytes.byteLength > 1000, 'Expected real portrait bytes');
+      console.log(`[PORTRAIT OK] /api/tabubu/headband-image/hb-kemal-sunal served (${portraitBytes.byteLength} bytes) & invalid ID blocked (404)`);
+    } else {
+      console.log('[PORTRAIT SKIP] Wikipedia unreachable during check; invalid ID blocked (404)');
+    }
+
     // 5) Tombalak
     launch = await emitAck(tvSock, 'hub:launch_game', { gameId: 'tombalak' });
     assert.equal(launch.ok, true, launch.error);

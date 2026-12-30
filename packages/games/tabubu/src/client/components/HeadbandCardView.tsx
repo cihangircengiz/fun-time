@@ -36,6 +36,8 @@ export function HeadbandCardView({
 }: HeadbandCardViewProps) {
   const [rotated, setRotated] = useState(false);
   const [flash, setFlash] = useState<'correct' | 'pass' | null>(null);
+  const [imgError, setImgError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [tiltState, setTiltState] = useState<'unavailable' | 'needs_permission' | 'active' | 'denied'>(() => {
     if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return 'unavailable';
     const ctor = window.DeviceOrientationEvent as OrientationCtorWithPerm;
@@ -59,6 +61,11 @@ export function HeadbandCardView({
     if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
     flashTimerRef.current = window.setTimeout(() => setFlash(null), 650);
   };
+
+  useEffect(() => {
+    setImgError(false);
+    setImgLoaded(false);
+  }, [card.id]);
 
   useEffect(() => {
     return () => {
@@ -208,13 +215,39 @@ export function HeadbandCardView({
             rotated ? 'rotate-90' : ''
           }`}
         >
-          <span className="mb-2 text-2xl sm:text-3xl" aria-hidden="true">
-            🎩
-          </span>
-          <h2 className="font-display max-w-full break-words text-4xl font-black tracking-wide text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.6)] sm:text-6xl">
+          {card.imageUrl && !imgError ? (
+            <div className="relative mb-3 h-40 w-40 overflow-hidden rounded-3xl border-4 border-amber-300/85 bg-slate-900 shadow-[0_14px_34px_rgba(0,0,0,0.5)] sm:h-48 sm:w-48">
+              {!imgLoaded && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-rose-900/70 to-slate-900 text-5xl">
+                  {card.emoji || '🎩'}
+                </div>
+              )}
+              <img
+                key={card.id}
+                src={card.imageUrl}
+                alt={card.word}
+                onLoad={() => setImgLoaded(true)}
+                onError={() => setImgError(true)}
+                className={`h-full w-full object-cover object-top transition-opacity duration-200 ${
+                  imgLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            </div>
+          ) : (
+            <div className="mb-3 flex h-32 w-32 items-center justify-center rounded-3xl border-4 border-amber-300/75 bg-gradient-to-br from-rose-500/40 via-amber-500/25 to-slate-900 text-6xl shadow-2xl sm:h-36 sm:w-36">
+              {card.emoji || '🎩'}
+            </div>
+          )}
+          {card.category && (
+            <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-black/35 px-3 py-0.5 text-[11px] font-black tracking-wide text-amber-200 uppercase">
+              <span>{card.emoji || '🎩'}</span>
+              <span>{card.category}</span>
+            </span>
+          )}
+          <h2 className="font-display max-w-full break-words text-3xl font-black tracking-wide text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.6)] sm:text-5xl">
             {toUpperTR(card.word)}
           </h2>
-          <p className="mt-3 max-w-xs text-[11px] font-bold text-rose-200/90">
+          <p className="mt-2.5 max-w-xs text-[11px] font-bold text-rose-200/90">
             Telefonu alnına tut · Öne eğ = Bildi · Arkaya eğ = Pas
           </p>
         </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Ban, Sparkles } from 'lucide-react';
 import { SABOTAGE_META, SPECIAL_TILE_META } from '../../shared/boardLayout';
 import type { ActiveSabotage, SpecialTileType, TabooCard } from '../../shared/types';
@@ -212,6 +212,12 @@ export function TabooCardView({
   compact = false,
   readOnly = false,
 }: TabooCardViewProps) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [card.id]);
+
   const specialMeta = activeSpecial ? SPECIAL_TILE_META[activeSpecial] : null;
   const sabotageMeta = activeSabotage ? SABOTAGE_META[activeSabotage.type] : null;
   const applyFreeze = Boolean(isNarrator && activeSabotage?.type === 'freeze');
@@ -330,11 +336,28 @@ export function TabooCardView({
           {/* 5 Numbered Forbidden Words (or free-form banner during Alın Bandı) */}
           {activeSpecial === 'headband' ? (
             <div className={`${compact ? 'p-4' : 'p-5 sm:p-6'} text-center`}>
-              <div className="rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/90 px-4 py-5 text-rose-900">
-                <div className="text-3xl">🎉</div>
-                <p className="mt-1.5 font-display text-lg font-black">Serbest Anlatım!</p>
+              <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/90 px-4 py-4 text-rose-900">
+                {card.imageUrl && !imgError ? (
+                  <img
+                    key={card.id}
+                    src={card.imageUrl}
+                    alt={card.word}
+                    onError={() => setImgError(true)}
+                    className="mb-2.5 h-20 w-20 rounded-2xl border-2 border-amber-300/80 object-cover object-top shadow-lg"
+                  />
+                ) : (
+                  <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-200/80 text-3xl">
+                    {card.emoji || '🎩'}
+                  </div>
+                )}
+                {card.category && (
+                  <span className="mb-1 rounded-full bg-rose-200/80 px-2.5 py-0.5 text-[10px] font-black text-rose-800 uppercase">
+                    {card.emoji || '🎩'} {card.category}
+                  </span>
+                )}
+                <p className="font-display text-base font-black">Serbest Anlatım!</p>
                 <p className="mt-1 text-xs font-bold leading-relaxed text-rose-800/90">
-                  Yasaklı kelime yok! Kelimeyi istediğince anlat, mimik yap veya ipucu ver.
+                  Yasaklı kelime yok! Sadece tahmincinin Bildi / Pas kararını onayla.
                 </p>
               </div>
             </div>

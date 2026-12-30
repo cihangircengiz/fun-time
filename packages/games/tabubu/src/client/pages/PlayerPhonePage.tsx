@@ -470,7 +470,7 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
                 {role === 'narrator' && (
                   <p className="rounded-2xl bg-emerald-500/15 p-3 text-xs font-bold text-emerald-200">
                     {isHeadbandTurn
-                      ? '🎩 Alın Bandı! Tur başlayınca telefonu alnına koy — arkadaşların yasaksız anlatsın!'
+                      ? '🎩 Alın Bandı! Tur başlayınca telefonu alnına koy — resmin ve ismin dev ekranda açılacak, takım arkadaşların serbestçe anlatacak!'
                       : 'Sıra sende! Karşı gruptaki Tur Moderatörü başlatınca kelimen burada açılacak.'}
                   </p>
                 )}
@@ -478,7 +478,7 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
                 {role === 'teammate' && (
                   <p className="rounded-2xl bg-sky-500/15 p-3 text-xs font-bold text-sky-200">
                     {isHeadbandTurn
-                      ? '🎩 Alın Bandı! Tur başlayınca kelime sende açılacak; serbestçe anlat ve fotoğraf çek!'
+                      ? '🎩 Alın Bandı! Tur başlayınca telefonunda hiçbir şey görünmeyecek — sadece tahmincinin alnına bakıp yasaksız anlat!'
                       : 'Tahmin etmeye hazır ol! Kart burada görünmeyecek, sadece süreyi takip edeceksin.'}
                   </p>
                 )}
@@ -582,53 +582,31 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
               )
             )}
 
-            {/* 2. TEAMMATE VIEW: Classic hidden word OR Alın Bandı free-form explainer + paparazzi */}
+            {/* 2. TEAMMATE VIEW: Classic hidden word OR Alın Bandı pure timer screen (no word, no photo, no paparazzi!) */}
             {role === 'teammate' && (
               isHeadbandTurn ? (
-                <div className="flex flex-1 flex-col items-center justify-between gap-2.5 pb-1">
-                  <div className="flex w-full items-center justify-between rounded-2xl border border-rose-300/35 bg-rose-950/45 px-3 py-2">
-                    <span className="truncate text-xs font-extrabold text-rose-100">
-                      🎩 {narrator ? `${narrator.avatar} ${narrator.name}` : 'Tahminci'} alnında tutuyor!
-                    </span>
-                    <CountdownRing
-                      remainingMs={remainingMs}
-                      durationSec={activeTurn.durationSec}
-                      paused={activeTurn.paused}
-                      size="sm"
-                    />
-                  </div>
-
-                  {activeTurn.activeCard && (
-                    <TabooCardView
-                      card={activeTurn.activeCard}
-                      activeSpecial="headband"
-                      pointsPerCorrect={activeTurn.pointsPerCorrect}
-                      compact
-                      readOnly
-                    />
+                <div className="my-auto flex flex-col items-center gap-4 text-center">
+                  {activeTurn.comboCount >= 3 && (
+                    <div className="animate-combo-fire rounded-full border border-amber-200 bg-gradient-to-r from-orange-500 to-amber-400 px-4 py-1 font-display text-sm font-black text-slate-950">
+                      🔥 {activeTurn.comboCount}&apos;LÜ SERİ!
+                    </div>
                   )}
-
-                  <div className="w-full max-w-lg space-y-2">
-                    {onOpenPhoto && (
-                      <button
-                        type="button"
-                        onClick={onOpenPhoto}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-400 py-3 font-display text-sm font-black text-slate-950 shadow-xl active:scale-[0.98]"
-                      >
-                        <Camera className="h-4 w-4" />
-                        <span>📸 Paparazzi Fotoğrafı Çek &amp; TV&apos;ye At!</span>
-                      </button>
-                    )}
-                    <PhonePartyTray
-                      mode="teammate"
-                      chaosModeEnabled={false}
-                      shieldCooldownTurns={0}
-                      hasActiveSabotage={false}
-                      paused={activeTurn.paused}
-                      onSendReaction={actions.sendReaction}
-                      onTriggerSabotage={actions.triggerSabotage}
-                      onUseShield={actions.useShield}
-                    />
+                  <CountdownRing
+                    remainingMs={remainingMs}
+                    durationSec={activeTurn.durationSec}
+                    paused={activeTurn.paused}
+                    size="lg"
+                  />
+                  <div className="glass-panel w-full max-w-sm rounded-3xl border border-rose-300/35 p-5">
+                    <p className="text-xs font-extrabold tracking-widest text-rose-200 uppercase">
+                      🎩 Alın Bandı · Alnına Bak ve Anlat!
+                    </p>
+                    <h2 className="font-display mt-1.5 text-2xl font-black text-white">
+                      {narrator ? `${narrator.avatar} ${narrator.name}` : 'Tahminci'} alnında tutuyor!
+                    </h2>
+                    <p className="mt-2 text-xs font-semibold leading-relaxed text-slate-300">
+                      Yasaklı kelime yok! Sadece tahmincinin alnındaki resme/isme bakıp serbestçe anlat.
+                    </p>
                   </div>
                 </div>
               ) : (
@@ -714,17 +692,6 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
                     )}
                   </div>
 
-                  {isHeadbandTurn && onOpenPhoto && (
-                    <button
-                      type="button"
-                      onClick={onOpenPhoto}
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-400 py-2.5 font-display text-xs font-black text-slate-950 shadow-lg active:scale-[0.98]"
-                    >
-                      <Camera className="h-4 w-4" />
-                      <span>📸 Paparazzi Fotoğrafı Çek</span>
-                    </button>
-                  )}
-
                   {/* Secondary Moderator controls */}
                   <div className="grid grid-cols-3 gap-2">
                     <button
@@ -807,8 +774,64 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
               </div>
             )}
 
-            {/* 4. OPPONENT OBSERVER VIEW: Read-only card + Taboo Alert + Chaos Sabotage + Party Tray */}
+            {/* 4. OPPONENT OBSERVER VIEW: Dedicated Paparazzi Camera (Alın Bandı) OR Read-only card (Classic Tabu) */}
             {role === 'opponent_observer' && (
+              isHeadbandTurn ? (
+                <div className="flex flex-1 flex-col items-center justify-between gap-3 py-2 text-center">
+                  <CountdownRing
+                    remainingMs={remainingMs}
+                    durationSec={activeTurn.durationSec}
+                    paused={activeTurn.paused}
+                    size="sm"
+                  />
+                  <div className="glass-panel w-full max-w-sm space-y-3 rounded-3xl border border-rose-300/45 p-5">
+                    <div className="text-4xl">📸</div>
+                    <p className="text-xs font-black tracking-[0.16em] text-rose-200 uppercase">
+                      Paparazzi Modu
+                    </p>
+                    <h2 className="font-display text-xl font-black text-white">
+                      {narrator ? `${narrator.avatar} ${narrator.name}` : 'Tahminci'}&apos;in şaşkın ve komik anlarını yakala, TV&apos;ye fırlat!
+                    </h2>
+                    {onOpenPhoto && (
+                      <button
+                        type="button"
+                        onClick={onOpenPhoto}
+                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-400 py-4 font-display text-base font-black text-slate-950 shadow-2xl active:scale-[0.98]"
+                      >
+                        <Camera className="h-5 w-5" />
+                        <span>📸 Paparazzi Fotoğrafı Çek &amp; TV&apos;ye At!</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="w-full max-w-lg space-y-2">
+                    <PhonePartyTray
+                      mode="observer"
+                      chaosModeEnabled={false}
+                      chaosCooldownTurns={0}
+                      sabotageUsedThisTurn={true}
+                      paused={activeTurn.paused}
+                      onSendReaction={actions.sendReaction}
+                      onTriggerSabotage={actions.triggerSabotage}
+                    />
+                    <div className="flex items-center justify-between gap-2 px-1 text-[11px] font-bold text-slate-300">
+                      <span>
+                        Hakem:{' '}
+                        <span className="text-amber-200">
+                          {turnModerator ? `${turnModerator.avatar} ${turnModerator.name}` : 'PC'}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void actions.claimTurnModerator()}
+                        className="flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 text-[11px] font-extrabold text-amber-100"
+                      >
+                        <Shield className="h-3.5 w-3.5" />
+                        <span>Yetkiyi Devral</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
               <div className="flex flex-1 flex-col items-center justify-between gap-2 pb-1">
                 {activeTurn.activeCard && (
                   <TabooCardView
@@ -821,19 +844,9 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
                   />
                 )}
                 <div className="w-full max-w-lg space-y-2 text-center">
-                  {isHeadbandTurn && onOpenPhoto && (
-                    <button
-                      type="button"
-                      onClick={onOpenPhoto}
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-400 py-3 font-display text-sm font-black text-slate-950 shadow-xl active:scale-[0.98]"
-                    >
-                      <Camera className="h-4 w-4" />
-                      <span>📸 Tahmincinin Fotoğrafını Çek &amp; TV&apos;ye At!</span>
-                    </button>
-                  )}
                   <PhonePartyTray
                     mode="observer"
-                    chaosModeEnabled={!isHeadbandTurn && state.settings.chaosModeEnabled}
+                    chaosModeEnabled={state.settings.chaosModeEnabled}
                     chaosCooldownTurns={state.teams[activeTurn.opposingTeamId].chaosCooldownTurns}
                     sabotageUsedThisTurn={activeTurn.sabotageUsedThisTurn}
                     paused={activeTurn.paused}
@@ -858,6 +871,7 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPh
                   </div>
                 </div>
               </div>
+              )
             )}
           </div>
         )}
@@ -958,8 +972,14 @@ function RoleBadge({ role, isHeadband = false }: { role: string | null; isHeadba
   }
   if (role === 'opponent_observer') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-purple-400/20 px-3 py-1 text-xs font-black text-purple-200">
-        👀 KARŞI GRUP İZLEYİCİ
+      <span
+        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black ${
+          isHeadband
+            ? 'border border-rose-300/50 bg-rose-500/25 text-rose-100'
+            : 'bg-purple-400/20 text-purple-200'
+        }`}
+      >
+        {isHeadband ? '📸 PAPARAZZİ' : '👀 KARŞI GRUP İZLEYİCİ'}
       </span>
     );
   }

@@ -92,15 +92,19 @@ describe('Tabubu Alın Bandı (headband) special tile', () => {
       const oppModId = active.turnModeratorPlayerId!;
       const oppObserverId = oppModId === 'b1' ? 'b2' : 'b1';
 
-      // TV display NEVER leaks the word
+      // TV display NEVER leaks the portrait/word
       expect(eng.getClientState(HOST_CTX).activeTurn?.activeCard).toBeNull();
-      // Narrator (Tahminci) sees the word on forehead
-      expect(eng.getClientState(playerCtx(narratorId)).activeTurn?.activeCard).not.toBeNull();
-      // Teammate (Anlatıcı Takım) ALSO sees the word during headband!
-      expect(eng.getClientState(playerCtx(teammateId)).activeTurn?.activeCard).not.toBeNull();
-      // Opposing moderator & observer see the word
+      // Narrator (Tahminci) sees the portrait + name on forehead
+      const narratorCard = eng.getClientState(playerCtx(narratorId)).activeTurn?.activeCard;
+      expect(narratorCard).not.toBeNull();
+      expect(narratorCard?.imageUrl).toMatch(/^\/api\/tabubu\/headband-image\/hb-/);
+      expect(narratorCard?.category).toBeTruthy();
+      // Opposing Turn Moderator sees the portrait + name
       expect(eng.getClientState(playerCtx(oppModId)).activeTurn?.activeCard).not.toBeNull();
-      expect(eng.getClientState(playerCtx(oppObserverId)).activeTurn?.activeCard).not.toBeNull();
+      // Teammate (explainer) sees NOTHING (timer only!)
+      expect(eng.getClientState(playerCtx(teammateId)).activeTurn?.activeCard).toBeNull();
+      // Opposing observer (Paparazzi!) sees NOTHING (camera only!)
+      expect(eng.getClientState(playerCtx(oppObserverId)).activeTurn?.activeCard).toBeNull();
 
       // Sabotage and taboo are blocked during headband
       const sabRes = eng.triggerSabotage(playerCtx(oppObserverId), 'freeze');
@@ -148,7 +152,11 @@ describe('Tabubu Alın Bandı (headband) special tile', () => {
       const n1 = t1.narratorPlayerId!;
       const mate1 = n1 === 'a1' ? 'a2' : 'a1';
       expect(eng.getClientState(HOST_CTX).activeTurn?.activeCard).toBeNull();
-      expect(eng.getClientState(playerCtx(mate1)).activeTurn?.activeCard).not.toBeNull();
+      const n1Card = eng.getClientState(playerCtx(n1)).activeTurn?.activeCard;
+      expect(n1Card?.imageUrl).toMatch(/^\/api\/tabubu\/headband-image\/hb-/);
+      expect(n1Card?.category).toBeTruthy();
+      expect(eng.getClientState(playerCtx('b1')).activeTurn?.activeCard).not.toBeNull();
+      expect(eng.getClientState(playerCtx(mate1)).activeTurn?.activeCard).toBeNull();
       expect(eng.scoreAction(playerCtx('b1'), 'taboo').ok).toBe(false);
       expect(eng.triggerSabotage(playerCtx('b1'), 'flip').ok).toBe(false);
 

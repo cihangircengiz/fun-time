@@ -32,6 +32,9 @@ export interface TabooCard {
   forbidden: [string, string, string, string, string];
   isCustom?: boolean;
   pack?: CardPack;
+  imageUrl?: string;
+  category?: string;
+  emoji?: string;
 }
 
 export interface GameSettings {

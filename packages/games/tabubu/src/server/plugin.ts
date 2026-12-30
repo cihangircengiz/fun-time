@@ -25,6 +25,7 @@ import {
 } from '../shared/types.ts';
 import { CardStore } from './cards.ts';
 import { GameEngine, type ViewerContext } from './gameEngine.ts';
+import { fetchHeadbandPortrait } from './headbandDeck.ts';
 
 interface TabubuRoomSession {
   roomCode: string;
@@ -156,6 +157,19 @@ class TabubuPlugin implements ServerGamePlugin {
       session.engine.onCardsChanged();
       this.nsp.to(code).emit(S2C.CARDS_UPDATED);
       res.json({ ok: true });
+    });
+
+    ctx.app.get('/api/tabubu/headband-image/:id', async (req: Request, res: Response) => {
+      const id = String(req.params.id || '').trim();
+      const result = await fetchHeadbandPortrait(id);
+      if (!result) {
+        res.status(404).end();
+        return;
+      }
+      res.setHeader('Content-Type', result.contentType);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.setHeader('X-Portrait-Cache', result.cached ? 'HIT' : 'MISS');
+      res.send(result.buffer);
     });
   }
 
