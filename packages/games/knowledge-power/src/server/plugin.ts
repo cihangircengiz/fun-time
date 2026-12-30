@@ -16,7 +16,14 @@ interface RoomRuntime {
   phaseTimer: NodeJS.Timeout | null;
   quickTimer: NodeJS.Timeout | null;
   botTimer: NodeJS.Timeout | null;
+  ttsSafetyTimer: NodeJS.Timeout | null;
+  speakingTvSocketIds: Set<string>;
+  pendingAdvance: boolean;
 }
+
+const TTS_SAFETY_TIMEOUT_MS = 24_000;
+const TTS_BREATH_DELAY_MS = 450;
+const QUICK_ADVANCE_DELAY_MS = 750;
 
 class KnowledgePowerPlugin implements ServerGamePlugin {
   id = 'knowledge-power' as const;
@@ -121,6 +128,9 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
       phaseTimer: null,
       quickTimer: null,
       botTimer: null,
+      ttsSafetyTimer: null,
+      speakingTvSocketIds: new Set(),
+      pendingAdvance: false,
     };
     this.rooms.set(code, rt);
     this.broadcast(rt);
@@ -147,6 +157,47 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
       clearTimeout(rt.botTimer);
       rt.botTimer = null;
     }
+    if (rt.ttsSafetyTimer) {
+      clearTimeout(rt.ttsSafetyTimer);
+      rt.ttsSafetyTimer = null;
+    }
+  }
+
+  private resetTtsGate(rt: RoomRuntime): void {
+    rt.speakingTvSocketIds.clear();
+    rt.pendingAdvance = false;
+    if (rt.ttsSafetyTimer) {
+      clearTimeout(rt.ttsSafetyTimer);
+      rt.ttsSafetyTimer = null;
+    }
+  }
+
+  private armTtsSafetyTimer(rt: RoomRuntime): void {
+    if (rt.ttsSafetyTimer) return;
+    const expectedPhase = rt.engine.phase;
+    const expectedStartedAt = rt.engine.phaseStartedAt;
+    rt.ttsSafetyTimer = setTimeout(() => {
+      rt.ttsSafetyTimer = null;
+      if (!this.rooms.has(rt.roomCode)) return;
+      if (rt.engine.phase !== expectedPhase || rt.engine.phaseStartedAt !== expectedStartedAt) return;
+      rt.speakingTvSocketIds.clear();
+      if (rt.pendingAdvance) {
+        this.requestPhaseAdvance(rt, true);
+      }
+    }, TTS_SAFETY_TIMEOUT_MS);
+  }
+
+  private requestPhaseAdvance(rt: RoomRuntime, force = false): void {
+    if (!this.rooms.has(rt.roomCode)) return;
+    if (!force && rt.speakingTvSocketIds.size > 0) {
+      rt.pendingAdvance = true;
+      this.armTtsSafetyTimer(rt);
+      return;
+    }
+    this.clearTimers(rt);
+    this.resetTtsGate(rt);
+    rt.engine.advancePhase();
+    this.afterPhaseTransition(rt);
   }
 
   private scheduleForPhase(rt: RoomRuntime): void {
@@ -155,9 +206,7 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
     if (endsAt !== null) {
       const delay = Math.max(250, endsAt - Date.now());
       rt.phaseTimer = setTimeout(() => {
-        if (!this.rooms.has(rt.roomCode)) return;
-        rt.engine.advancePhase();
-        this.afterPhaseTransition(rt);
+        this.requestPhaseAdvance(rt, false);
       }, delay);
     }
 
@@ -184,13 +233,12 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
     if (!ready) return;
     rt.quickTimer = setTimeout(() => {
       rt.quickTimer = null;
-      if (!this.rooms.has(rt.roomCode)) return;
-      rt.engine.advancePhase();
-      this.afterPhaseTransition(rt);
-    }, 650);
+      this.requestPhaseAdvance(rt, false);
+    }, QUICK_ADVANCE_DELAY_MS);
   }
 
   private afterPhaseTransition(rt: RoomRuntime): void {
+    this.resetTtsGate(rt);
     if (
       rt.engine.powerPlayNotices.length > 0 &&
       (rt.engine.phase === 'power_play_reveal' || rt.engine.phase === 'pyramid_power_play_reveal')
@@ -290,6 +338,8 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
 
     socket.on(KP_C2S.START_GAME, (_p, cb) => {
       if (!requireHost(cb)) return;
+      this.clearTimers(rt);
+      this.resetTtsGate(rt);
       const res = rt.engine.startMatch();
       if (!res.ok) return reply(cb, res);
       this.afterPhaseTransition(rt);
@@ -298,13 +348,14 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
 
     socket.on(KP_C2S.SKIP_PHASE, (_p, cb) => {
       if (!requireHost(cb)) return;
-      rt.engine.advancePhase();
-      this.afterPhaseTransition(rt);
+      this.requestPhaseAdvance(rt, true);
       reply(cb, { ok: true });
     });
 
     socket.on(KP_C2S.REMATCH, (_p, cb) => {
       if (!requireHost(cb)) return;
+      this.clearTimers(rt);
+      this.resetTtsGate(rt);
       const res = rt.engine.startMatch();
       if (!res.ok) return reply(cb, res);
       this.afterPhaseTransition(rt);
@@ -314,9 +365,46 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
     socket.on(KP_C2S.RETURN_LOBBY, (_p, cb) => {
       if (!requireHost(cb)) return;
       this.clearTimers(rt);
+      this.resetTtsGate(rt);
       rt.engine.returnToLobby();
       this.broadcast(rt);
       reply(cb, { ok: true });
+    });
+
+    socket.on(KP_C2S.TTS_STATUS, (payload: { speaking?: boolean; phase?: string; phaseStartedAt?: number } = {}) => {
+      if (!socket.data.isTv) return;
+      if (payload.phase !== rt.engine.phase || payload.phaseStartedAt !== rt.engine.phaseStartedAt) {
+        return;
+      }
+      if (payload.speaking === true) {
+        rt.speakingTvSocketIds.add(socket.id);
+        this.armTtsSafetyTimer(rt);
+        return;
+      }
+      if (payload.speaking === false) {
+        rt.speakingTvSocketIds.delete(socket.id);
+        if (rt.speakingTvSocketIds.size === 0) {
+          if (rt.ttsSafetyTimer) {
+            clearTimeout(rt.ttsSafetyTimer);
+            rt.ttsSafetyTimer = null;
+          }
+          if (rt.pendingAdvance) {
+            rt.pendingAdvance = false;
+            const expectedPhase = rt.engine.phase;
+            const expectedStartedAt = rt.engine.phaseStartedAt;
+            if (rt.quickTimer) {
+              clearTimeout(rt.quickTimer);
+              rt.quickTimer = null;
+            }
+            rt.quickTimer = setTimeout(() => {
+              rt.quickTimer = null;
+              if (!this.rooms.has(rt.roomCode)) return;
+              if (rt.engine.phase !== expectedPhase || rt.engine.phaseStartedAt !== expectedStartedAt) return;
+              this.requestPhaseAdvance(rt, true);
+            }, TTS_BREATH_DELAY_MS);
+          }
+        }
+      }
     });
 
     socket.on(KP_C2S.SET_SELFIE, (payload: { dataUrl?: string | null; prop?: SelfiePropId } = {}, cb) => {
@@ -451,7 +539,18 @@ class KnowledgePowerPlugin implements ServerGamePlugin {
     });
 
     socket.on('disconnect', () => {
-      if (!socket.data.isTv && socket.data.playerId) {
+      if (socket.data.isTv) {
+        rt.speakingTvSocketIds.delete(socket.id);
+        if (rt.speakingTvSocketIds.size === 0 && rt.pendingAdvance) {
+          if (rt.ttsSafetyTimer) {
+            clearTimeout(rt.ttsSafetyTimer);
+            rt.ttsSafetyTimer = null;
+          }
+          this.requestPhaseAdvance(rt, true);
+        }
+        return;
+      }
+      if (socket.data.playerId) {
         rt.engine.setPlayerConnected(socket.data.playerId, false);
         this.broadcast(rt);
       }

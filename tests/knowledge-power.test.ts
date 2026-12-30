@@ -1,8 +1,15 @@
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import express from 'express';
+import { Server as SocketServer } from 'socket.io';
+import { io as createClientSocket, type Socket as ClientSocket } from 'socket.io-client';
 import { describe, expect, it } from 'vitest';
 import { sanitizeAvatar, type GameMatchResult } from '@fun-time/shared';
 import { PYRAMID_APEX_STEP } from '../packages/games/knowledge-power/src/shared/constants.ts';
+import { KP_C2S, KP_S2C, type KnowledgeSnapshot } from '../packages/games/knowledge-power/src/shared/types.ts';
 import { sanitizeCustomQuestions } from '../packages/games/knowledge-power/src/server/aiPackGenerator.ts';
 import { KnowledgeGameEngine } from '../packages/games/knowledge-power/src/server/gameEngine.ts';
+import { knowledgePowerPlugin } from '../packages/games/knowledge-power/src/server/plugin.ts';
 import {
   LINKING_CHALLENGES,
   QUESTION_BANK,
@@ -227,5 +234,138 @@ describe('Knowledge is Power (Bilgi Güçtür) engine', () => {
     expect(emitted).not.toBeNull();
     expect(emitted!.gameId).toBe('knowledge-power');
     expect(emitted!.rankings.length).toBe(2); // only human Hub players
+  });
+
+  it('holds phase advancement while TV TTS is speaking and allows host skip override', async () => {
+    const app = express();
+    const httpServer = http.createServer(app);
+    const ioServer = new SocketServer(httpServer, { cors: { origin: '*' } });
+    const roomCode = 'TTSTST';
+    const sockets: ClientSocket[] = [];
+
+    const waitMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const emitAck = (sock: ClientSocket, event: string, payload?: unknown) =>
+      new Promise<{ ok?: boolean; error?: string }>((resolve) => {
+        sock.emit(event, payload ?? {}, resolve);
+      });
+    const connectClient = (auth: Record<string, string>) =>
+      new Promise<ClientSocket>((resolve, reject) => {
+        const port = (httpServer.address() as AddressInfo).port;
+        const s = createClientSocket(`http://127.0.0.1:${port}/game/knowledge-power`, {
+          transports: ['websocket'],
+          auth,
+          reconnection: false,
+          timeout: 5000,
+        });
+        sockets.push(s);
+        s.once('connect', () => resolve(s));
+        s.once('connect_error', reject);
+      });
+    const waitState = (sock: ClientSocket, pred: (s: KnowledgeSnapshot) => boolean, timeoutMs = 4000) =>
+      new Promise<KnowledgeSnapshot>((resolve, reject) => {
+        const timer = setTimeout(() => {
+          sock.off(KP_S2C.STATE, onState);
+          reject(new Error('Timed out waiting for kp:state'));
+        }, timeoutMs);
+        const onState = (s: KnowledgeSnapshot) => {
+          if (pred(s)) {
+            clearTimeout(timer);
+            sock.off(KP_S2C.STATE, onState);
+            resolve(s);
+          }
+        };
+        sock.on(KP_S2C.STATE, onState);
+      });
+
+    knowledgePowerPlugin.register({
+      app,
+      io: ioServer,
+      hostAuth: {
+        isAuthorizedHost: (_rc, opts) => opts.pin === '1234' || Boolean(opts.isTv),
+        getHostPin: () => '1234',
+        getRemoteHostIds: () => new Set(),
+      },
+      ai: { isConfigured: () => false, chat: async () => '' } as never,
+      rateLimit: { check: () => true },
+      isLocalRequest: () => true,
+      getClientIp: () => '127.0.0.1',
+      onGameFinished: () => {},
+      onReturnRequested: () => {},
+    });
+
+    await new Promise<void>((resolve) => httpServer.listen(0, '127.0.0.1', resolve));
+    try {
+      knowledgePowerPlugin.initRoom(
+        roomCode,
+        [
+          {
+            playerId: 'p1',
+            name: 'Deniz',
+            avatar: sanitizeAvatar(null),
+            connected: true,
+            joinedAt: Date.now(),
+            isRemoteHost: false,
+          },
+        ],
+        { onGameFinished: () => {} },
+      );
+
+      const tv = await connectClient({ roomCode, mode: 'tv', pin: '1234' });
+      const p1 = await connectClient({ roomCode, mode: 'player', playerId: 'p1' });
+
+      const doorPromise = waitState(tv, (s) => s.phase === 'door_vote');
+      expect((await emitAck(tv, KP_C2S.START_GAME)).ok).toBe(true);
+      const doorSnap = await doorPromise;
+      expect(doorSnap.doors.length).toBe(4);
+
+      // TV marks TTS as speaking before all votes arrive
+      tv.emit(KP_C2S.TTS_STATUS, {
+        speaking: true,
+        phase: doorSnap.phase,
+        phaseStartedAt: doorSnap.phaseStartedAt,
+      });
+      await waitMs(80);
+
+      // All players vote -> quickAdvance (750ms) should be held because TV is speaking
+      const latestPhases: string[] = [];
+      const trackState = (s: KnowledgeSnapshot) => latestPhases.push(s.phase);
+      tv.on(KP_S2C.STATE, trackState);
+
+      expect((await emitAck(p1, KP_C2S.VOTE_DOOR, { doorId: doorSnap.doors[0].id })).ok).toBe(true);
+      await waitMs(1150);
+      expect(latestPhases[latestPhases.length - 1]).toBe('door_vote');
+
+      // TV reports TTS finished -> should advance after ~450ms breath gap
+      const nextPhasePromise = waitState(tv, (s) => s.phase !== 'door_vote', 3000);
+      tv.emit(KP_C2S.TTS_STATUS, {
+        speaking: false,
+        phase: doorSnap.phase,
+        phaseStartedAt: doorSnap.phaseStartedAt,
+      });
+      const nextSnap = await nextPhasePromise;
+      expect(nextSnap.phase).not.toBe('door_vote');
+
+      // While speaking in the next phase, host skip must override immediately
+      tv.emit(KP_C2S.TTS_STATUS, {
+        speaking: true,
+        phase: nextSnap.phase,
+        phaseStartedAt: nextSnap.phaseStartedAt,
+      });
+      await waitMs(60);
+      const afterSkipPromise = waitState(
+        tv,
+        (s) => s.phase !== nextSnap.phase || s.phaseStartedAt !== nextSnap.phaseStartedAt,
+        2000,
+      );
+      expect((await emitAck(tv, KP_C2S.SKIP_PHASE)).ok).toBe(true);
+      const afterSkipSnap = await afterSkipPromise;
+      expect(afterSkipSnap.phase !== nextSnap.phase || afterSkipSnap.phaseStartedAt !== nextSnap.phaseStartedAt).toBe(true);
+      tv.off(KP_S2C.STATE, trackState);
+    } finally {
+      knowledgePowerPlugin.destroyRoom(roomCode);
+      for (const s of sockets) s.disconnect();
+      await new Promise<void>((resolve) => ioServer.close(() => resolve()));
+      await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+    }
   });
 });

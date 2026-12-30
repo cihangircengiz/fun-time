@@ -26,13 +26,14 @@ import {
 import {
   KP_C2S,
   KP_S2C,
+  type GamePhase,
   type KnowledgeSettings,
   type KnowledgeSnapshot,
   type MatchLength,
   type PackThemeId,
 } from '../../shared/types.ts';
 import { disposeKnowledgeSocket, initKnowledgeSocket } from '../lib/socket.ts';
-import { knowledgeSound } from '../lib/soundEngine.ts';
+import { knowledgeSound, type PreparedSpeech } from '../lib/soundEngine.ts';
 import { KnowledgeStage3D } from '../three/KnowledgeStage3D.tsx';
 import { PackManagerModal } from './PackManagerModal.tsx';
 import { PlayerPortrait } from './PlayerPortrait.tsx';
@@ -59,12 +60,40 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
   const [revealStage, setRevealStage] = useState<'suspense' | 'revealed'>('revealed');
   const [revealBurstSeq, setRevealBurstSeq] = useState(0);
   const [confettiSeed, setConfettiSeed] = useState(0);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const socketRef = useRef<ReturnType<typeof initKnowledgeSocket> | null>(null);
-  const prevPhaseRef = useRef<string | null>(null);
+  const prevPhaseKeyRef = useRef<string | null>(null);
   const revealTimerRef = useRef<number | null>(null);
+  const pendingPreparedRef = useRef<PreparedSpeech | null>(null);
   const lastHeartbeatSecRef = useRef<number | null>(null);
   const snapRef = useRef<KnowledgeSnapshot | null>(null);
   snapRef.current = snap;
+
+  const emitTtsStatus = (speaking: boolean, phase: GamePhase, phaseStartedAt: number) => {
+    const isSame = snapRef.current?.phase === phase && snapRef.current?.phaseStartedAt === phaseStartedAt;
+    if (isSame) setIsSpeaking(speaking);
+    socketRef.current?.emit(KP_C2S.TTS_STATUS, { speaking, phase, phaseStartedAt });
+  };
+
+  const speakForPhase = (
+    textOrPrepared: string | PreparedSpeech,
+    phase: GamePhase,
+    phaseStartedAt: number,
+    alreadyNotifiedSpeaking = false,
+  ) => {
+    if (typeof textOrPrepared === 'string') {
+      if (!textOrPrepared.trim() || !getHubVoiceSettings().enabled || !knowledgeSound.isVoiceEnabled()) {
+        if (alreadyNotifiedSpeaking) emitTtsStatus(false, phase, phaseStartedAt);
+        return;
+      }
+    }
+    if (!alreadyNotifiedSpeaking) {
+      emitTtsStatus(true, phase, phaseStartedAt);
+    }
+    knowledgeSound.speak(textOrPrepared, () => {
+      emitTtsStatus(false, phase, phaseStartedAt);
+    });
+  };
 
   useEffect(() => {
     setHubDockSlot(document.getElementById('ft-hub-dock-slot'));
@@ -96,7 +125,15 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
     if (sock.connected) sock.emit(KP_C2S.REQUEST_SYNC);
 
     return () => {
-      if (revealTimerRef.current) window.clearTimeout(revealTimerRef.current);
+      if (revealTimerRef.current) {
+        window.clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
+      if (pendingPreparedRef.current) {
+        pendingPreparedRef.current.audio.pause();
+        pendingPreparedRef.current.audio.src = '';
+        pendingPreparedRef.current = null;
+      }
       knowledgeSound.stopSpeech();
       knowledgeSound.setDuckListener(null);
       sock.off(KP_S2C.STATE, onState);
@@ -136,31 +173,43 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
   // Announcer TTS, Power Play chaos SFX & 2-stage drumroll answer reveal
   useEffect(() => {
     if (!snap) return;
-    if (prevPhaseRef.current === snap.phase) return;
-    prevPhaseRef.current = snap.phase;
+    const phaseKey = `${snap.phase}:${snap.phaseStartedAt}`;
+    if (prevPhaseKeyRef.current === phaseKey) return;
+    prevPhaseKeyRef.current = phaseKey;
+    const currentPhase = snap.phase;
+    const currentPhaseStartedAt = snap.phaseStartedAt;
     knowledgeSound.setVoiceEnabled(getHubVoiceSettings().enabled);
 
     if (revealTimerRef.current) {
       window.clearTimeout(revealTimerRef.current);
       revealTimerRef.current = null;
     }
+    if (pendingPreparedRef.current) {
+      pendingPreparedRef.current.audio.pause();
+      pendingPreparedRef.current.audio.src = '';
+      pendingPreparedRef.current = null;
+    }
+    knowledgeSound.stopSpeech();
+    setIsSpeaking(false);
 
-    if (snap.phase === 'door_vote') {
+    if (currentPhase === 'door_vote') {
       knowledgeSound.play('doorSelect');
-      knowledgeSound.speak(snap.announcement || 'Kapı oylaması başladı!');
-    } else if (snap.phase === 'power_play_pick' || snap.phase === 'pyramid_power_play') {
-      knowledgeSound.speak('Power Play zamanı! Rakibini seç ve sabotajını fırlat!');
-    } else if (snap.phase === 'power_play_reveal' || snap.phase === 'pyramid_power_play_reveal') {
+      speakForPhase(snap.announcement || 'Kapı oylaması başladı!', currentPhase, currentPhaseStartedAt);
+    } else if (currentPhase === 'power_play_pick' || currentPhase === 'pyramid_power_play') {
+      speakForPhase('Power Play zamanı! Rakibini seç ve sabotajını fırlat!', currentPhase, currentPhaseStartedAt);
+    } else if (currentPhase === 'power_play_reveal' || currentPhase === 'pyramid_power_play_reveal') {
       const reflectedNotice = snap.powerPlayNotices.find((n) => n.reflected);
       if (reflectedNotice) {
         knowledgeSound.play('shieldReflect');
-        knowledgeSound.speak(
+        speakForPhase(
           `Ayna kalkanı! ${reflectedNotice.targetName}, ${reflectedNotice.fromName} oyuncusunun sabotajını geri sektirdi!`,
+          currentPhase,
+          currentPhaseStartedAt,
         );
       } else if (snap.pileOnTargetId) {
         knowledgeSound.play('pileOnSiren');
         const victim = snap.players.find((p) => p.playerId === snap.pileOnTargetId);
-        knowledgeSound.speak(`Hedef tahtası! Herkes ${victim?.name || 'lidere'} yüklendi!`);
+        speakForPhase(`Hedef tahtası! Herkes ${victim?.name || 'lidere'} yüklendi!`, currentPhase, currentPhaseStartedAt);
       } else {
         snap.powerPlayNotices.slice(0, 4).forEach((_, idx) => {
           window.setTimeout(() => knowledgeSound.play('sabotageBoom'), idx * 240);
@@ -168,43 +217,73 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
         const first = snap.powerPlayNotices[0];
         if (first) {
           const meta = POWER_PLAY_META[first.powerPlay];
-          knowledgeSound.speak(`${first.fromName}, ${first.targetName} oyuncusuna ${meta.name} attı!`);
+          speakForPhase(
+            `${first.fromName}, ${first.targetName} oyuncusuna ${meta.name} attı!`,
+            currentPhase,
+            currentPhaseStartedAt,
+          );
         }
       }
-    } else if ((snap.phase === 'question' || snap.phase === 'pyramid_question') && snap.currentQuestion) {
+    } else if ((currentPhase === 'question' || currentPhase === 'pyramid_question') && snap.currentQuestion) {
       lastHeartbeatSecRef.current = null;
-      knowledgeSound.speak(snap.currentQuestion.prompt);
-    } else if (snap.phase === 'question_reveal' || snap.phase === 'pyramid_climb') {
-      // Stage A: 1.75s high-tension drumroll before revealing the answer!
+      speakForPhase(snap.currentQuestion.prompt, currentPhase, currentPhaseStartedAt);
+    } else if (currentPhase === 'question_reveal' || currentPhase === 'pyramid_climb') {
+      // Stage A: 1.75s high-tension drumroll while preloading the reveal TTS MP3!
       setRevealStage('suspense');
       knowledgeSound.play('drumroll');
+
+      const revealSpeechText =
+        currentPhase === 'question_reveal' && snap.currentQuestion
+          ? `Doğru cevap: ${snap.currentQuestion.options[snap.currentQuestion.correctIndex ?? 0]}. ${snap.currentQuestion.funFact || ''}`
+          : currentPhase === 'pyramid_climb' && snap.announcement
+            ? snap.announcement
+            : '';
+      const prepared = revealSpeechText ? knowledgeSound.prepareSpeech(revealSpeechText) : null;
+      if (prepared) {
+        pendingPreparedRef.current = prepared;
+        emitTtsStatus(true, currentPhase, currentPhaseStartedAt);
+      }
+
       revealTimerRef.current = window.setTimeout(() => {
         revealTimerRef.current = null;
         const latest = snapRef.current;
+        if (!latest || latest.phase !== currentPhase || latest.phaseStartedAt !== currentPhaseStartedAt) {
+          if (pendingPreparedRef.current === prepared && prepared) {
+            prepared.audio.pause();
+            prepared.audio.src = '';
+            pendingPreparedRef.current = null;
+            emitTtsStatus(false, currentPhase, currentPhaseStartedAt);
+          }
+          return;
+        }
         setRevealStage('revealed');
         setRevealBurstSeq((s) => s + 1);
         setConfettiSeed((s) => s + 1);
-        const anyoneCorrect = latest?.players.some(
+        const anyoneCorrect = latest.players.some(
           (p) => p.revealedAnswerIndex === latest.currentQuestion?.correctIndex,
         );
         knowledgeSound.play(anyoneCorrect ? 'correct' : 'wrong');
-        if (latest?.phase === 'question_reveal' && latest.currentQuestion) {
-          const correctTxt = latest.currentQuestion.options[latest.currentQuestion.correctIndex ?? 0];
-          knowledgeSound.speak(`Doğru cevap: ${correctTxt}. ${latest.currentQuestion.funFact || ''}`);
-        } else if (latest?.phase === 'pyramid_climb' && latest.announcement) {
+        if (latest.phase === 'pyramid_climb' && latest.announcement) {
           knowledgeSound.play('pyramidStep');
-          knowledgeSound.speak(latest.announcement);
+        }
+        if (prepared) {
+          pendingPreparedRef.current = null;
+          speakForPhase(prepared, currentPhase, currentPhaseStartedAt, true);
         }
       }, 1750);
-    } else if (snap.phase === 'pyramid_intro') {
+    } else if (currentPhase === 'pyramid_intro') {
       knowledgeSound.play('pyramidStep');
-      knowledgeSound.speak('Büyük final! Bilgi Piramidi yükseliyor. Onuncu basamağa ilk ulaşan kazanır!');
-    } else if (snap.phase === 'victory') {
+      speakForPhase(
+        'Büyük final! Bilgi Piramidi yükseliyor. Onuncu basamağa ilk ulaşan kazanır!',
+        currentPhase,
+        currentPhaseStartedAt,
+      );
+    } else if (currentPhase === 'victory') {
       setRevealStage('revealed');
       setConfettiSeed((s) => s + 1);
       knowledgeSound.play('victory');
       if (snap.victoryRoast || snap.announcement) {
-        knowledgeSound.speak(snap.victoryRoast || snap.announcement || '');
+        speakForPhase(snap.victoryRoast || snap.announcement || '', currentPhase, currentPhaseStartedAt);
       }
     } else {
       setRevealStage('revealed');
@@ -257,14 +336,20 @@ export function TvKnowledgeView({ roomCode, hostPin, onDuckAudio, onReturnToHub 
       <span className="rounded-full bg-indigo-500/35 px-2.5 py-0.5 text-[11px] font-black text-indigo-100 whitespace-nowrap">
         {phaseLabel}
       </span>
-      {remainingSec !== null && (
-        <span
-          className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-black whitespace-nowrap transition-transform ${
-            isUrgent ? 'scale-110 bg-rose-500 text-white shadow-lg shadow-rose-500/50' : 'bg-amber-400/25 text-amber-200'
-          }`}
-        >
-          {isUrgent ? `🔥 ${remainingSec}s` : `⏱ ${remainingSec}s`}
+      {isSpeaking && (remainingSec === null || remainingSec === 0) ? (
+        <span className="animate-pulse rounded-full bg-emerald-500/30 px-2.5 py-0.5 text-[11px] font-black text-emerald-100 whitespace-nowrap">
+          🎙️ Sunucu konuşuyor...
         </span>
+      ) : (
+        remainingSec !== null && (
+          <span
+            className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-black whitespace-nowrap transition-transform ${
+              isUrgent ? 'scale-110 bg-rose-500 text-white shadow-lg shadow-rose-500/50' : 'bg-amber-400/25 text-amber-200'
+            }`}
+          >
+            {isUrgent ? `🔥 ${remainingSec}s` : `⏱ ${remainingSec}s`}
+          </span>
+        )
       )}
       <button
         type="button"

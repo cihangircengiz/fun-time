@@ -452,6 +452,7 @@ export const KP_C2S = {
   CHALLENGE_ACTION: 'kp:challenge_action',
   SUGGEST_TOPIC: 'kp:suggest_topic',
   BUILD_AI_DOOR: 'kp:build_ai_door',
+  TTS_STATUS: 'kp:tts_status',
 } as const;
 
 export const KP_S2C = {

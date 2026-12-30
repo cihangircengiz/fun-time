@@ -23,12 +23,37 @@ type SfxKind =
   | 'sabotageBoom'
   | 'shieldReflect';
 
+export interface PreparedSpeech {
+  audio: HTMLAudioElement;
+  text: string;
+}
+
+const MAX_SPEECH_LEN = 360;
+const SPEECH_FAILSAFE_MS = 24_000;
+
+function truncateSpeechText(text: string, maxLen = MAX_SPEECH_LEN): string {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  const slice = cleaned.slice(0, maxLen);
+  const lastSentence = Math.max(slice.lastIndexOf('.'), slice.lastIndexOf('!'), slice.lastIndexOf('?'), slice.lastIndexOf('…'));
+  if (lastSentence >= maxLen * 0.45) {
+    return slice.slice(0, lastSentence + 1).trim();
+  }
+  const lastSpace = slice.lastIndexOf(' ');
+  if (lastSpace >= maxLen * 0.5) {
+    return slice.slice(0, lastSpace).trim();
+  }
+  return slice.trim();
+}
+
 class KnowledgeSoundEngine {
   private ctx: AudioContext | null = null;
   private sfxMuted = false;
   private voiceEnabled = true;
   private duckListener: ((active: boolean) => void) | null = null;
   private currentAudio: HTMLAudioElement | null = null;
+  private currentOnDone: (() => void) | null = null;
+  private speechFailsafeTimer: number | null = null;
 
   setDuckListener(cb: ((active: boolean) => void) | null): void {
     this.duckListener = cb;
@@ -174,32 +199,80 @@ class KnowledgeSoundEngine {
     }
   }
 
-  stopSpeech(): void {
-    if (this.currentAudio) {
-      this.currentAudio.pause();
-      this.currentAudio = null;
+  private finishCurrentSpeech(): void {
+    if (this.speechFailsafeTimer !== null) {
+      window.clearTimeout(this.speechFailsafeTimer);
+      this.speechFailsafeTimer = null;
+    }
+    const audio = this.currentAudio;
+    const onDone = this.currentOnDone;
+    this.currentAudio = null;
+    this.currentOnDone = null;
+    if (audio) {
+      audio.onended = null;
+      audio.onerror = null;
+      audio.onabort = null;
+      audio.pause();
     }
     this.duckListener?.(false);
+    if (onDone) onDone();
   }
 
-  speak(text: string): void {
-    if (typeof window === 'undefined' || !text.trim()) return;
+  stopSpeech(): void {
+    this.finishCurrentSpeech();
+  }
+
+  prepareSpeech(text: string): PreparedSpeech | null {
+    if (typeof window === 'undefined') return null;
     const vs = getHubVoiceSettings();
-    if (!vs.enabled || !this.voiceEnabled) return;
+    if (!vs.enabled || !this.voiceEnabled) return null;
+    const trimmed = truncateSpeechText(text);
+    if (!trimmed) return null;
+    const audio = new Audio(buildHubTtsUrl(trimmed));
+    audio.preload = 'auto';
+    audio.load();
+    return { audio, text: trimmed };
+  }
+
+  speak(textOrPrepared: string | PreparedSpeech, onDone?: () => void): boolean {
+    if (typeof window === 'undefined') {
+      onDone?.();
+      return false;
+    }
+    const vs = getHubVoiceSettings();
+    if (!vs.enabled || !this.voiceEnabled) {
+      onDone?.();
+      return false;
+    }
+
+    let audio: HTMLAudioElement;
+    if (typeof textOrPrepared === 'string') {
+      const trimmed = truncateSpeechText(textOrPrepared);
+      if (!trimmed) {
+        onDone?.();
+        return false;
+      }
+      audio = new Audio(buildHubTtsUrl(trimmed));
+    } else {
+      audio = textOrPrepared.audio;
+    }
+
     this.stopSpeech();
-    const url = buildHubTtsUrl(text.slice(0, 220));
-    const audio = new Audio(url);
     this.currentAudio = audio;
+    this.currentOnDone = onDone ?? null;
     this.duckListener?.(true);
+
     const done = () => {
       if (this.currentAudio === audio) {
-        this.currentAudio = null;
-        this.duckListener?.(false);
+        this.finishCurrentSpeech();
       }
     };
     audio.onended = done;
     audio.onerror = done;
+    audio.onabort = done;
+    this.speechFailsafeTimer = window.setTimeout(done, SPEECH_FAILSAFE_MS);
     audio.play().catch(done);
+    return true;
   }
 }
 
