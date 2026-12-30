@@ -20,12 +20,24 @@ export function loadEnv(): void {
 
 export function getPort(): number {
   const portFlagIdx = process.argv.indexOf('--port');
-  if (portFlagIdx !== -1 && process.argv[portFlagIdx + 1]) {
-    const parsed = Number(process.argv[portFlagIdx + 1]);
-    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  if (portFlagIdx !== -1 && process.argv[portFlagIdx + 1] !== undefined) {
+    const rawFlag = process.argv[portFlagIdx + 1].trim();
+    if (rawFlag !== '') {
+      const parsed = Number(rawFlag);
+      if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 65535) return parsed;
+    }
   }
-  const envPort = Number(process.env.PORT || 3000);
-  return Number.isFinite(envPort) && envPort > 0 ? envPort : 3000;
+  const rawEnv = (process.env.PORT ?? '').trim();
+  if (rawEnv !== '') {
+    const envPort = Number(rawEnv);
+    if (Number.isInteger(envPort) && envPort >= 0 && envPort <= 65535) return envPort;
+  }
+  return 3000;
+}
+
+export function isStrictPortEnabled(): boolean {
+  const raw = (process.env.STRICT_PORT || '').trim().toLowerCase();
+  return raw === '1' || raw === 'true';
 }
 
 export function getRoomTtlMs(): number {

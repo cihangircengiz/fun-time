@@ -45,6 +45,23 @@ function emitAck(socket, event, payload) {
   });
 }
 
+function waitForEvent(socket, event, predicate, timeoutMs = 8000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      socket.off(event, onEvent);
+      reject(new Error(`Timeout waiting for event: ${event}`));
+    }, timeoutMs);
+    const onEvent = (payload) => {
+      if (!predicate || predicate(payload)) {
+        clearTimeout(timer);
+        socket.off(event, onEvent);
+        resolve(payload);
+      }
+    };
+    socket.on(event, onEvent);
+  });
+}
+
 async function waitForHealth() {
   for (let i = 0; i < 40; i++) {
     try {
@@ -418,11 +435,12 @@ async function run() {
 
     const kpTv = await connectSocket('/game/knowledge-power', { roomCode, mode: 'tv', pin: hostPin });
     sockets.push(kpTv);
-    const kpInitState = await new Promise((r) => kpTv.once('kp:state', r));
+    const kpInitState = await waitForEvent(kpTv, 'kp:state', (s) => Array.isArray(s?.players), 8000);
     assert.equal(kpInitState.players.length, 4);
+    const kpDoorPromise = waitForEvent(kpTv, 'kp:state', (s) => s?.phase === 'door_vote', 10000);
     const kpStart = await emitAck(kpTv, 'kp:start_game', {});
     assert.equal(kpStart.ok, true);
-    const kpDoorState = await new Promise((r) => kpTv.once('kp:state', r));
+    const kpDoorState = await kpDoorPromise;
     assert.equal(kpDoorState.phase, 'door_vote');
     assert.equal(kpDoorState.doors.length, 4);
     const kpSkip = await emitAck(kpTv, 'kp:skip_phase', {});

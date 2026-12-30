@@ -1,6 +1,7 @@
-import { getAllowedCorsOrigins, getPort, getTrustProxySetting, loadEnv } from './config/env.ts';
+import { getAllowedCorsOrigins, getPort, getTrustProxySetting, isStrictPortEnabled, loadEnv } from './config/env.ts';
 loadEnv();
 
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -32,8 +33,10 @@ import { getClientIp, isLocalRequest, RateLimiter } from './services/rateLimit.t
 import { getGeminiTtsStatus } from './services/geminiTts.ts';
 import { isGoogleCloudTtsConfigured } from './services/googleTts.ts';
 import { getPreferredTtsProvider, shutdownTts, synthesizeTurkishSpeech, type TtsProvider } from './services/tts.ts';
+import { listenOnAvailablePort } from './services/port.ts';
 
-const PORT = getPort();
+const PREFERRED_PORT = getPort();
+let activePort = PREFERRED_PORT;
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', getTrustProxySetting());
@@ -99,6 +102,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'fun-time',
+    port: activePort,
     aiConfigured: aiService.isConfigured(),
     ttsProvider: getPreferredTtsProvider(),
     googleCloudTtsConfigured: isGoogleCloudTtsConfigured(),
@@ -111,7 +115,7 @@ app.get('/api/network', async (req: Request, res: Response) => {
   try {
     const roomCode = typeof req.query.room === 'string' ? req.query.room.trim().toUpperCase() : undefined;
     const selectedIp = roomCode ? hub.getRoomSelectedIp(roomCode) : null;
-    const info = await buildHubNetworkInfo(req, PORT, roomCode, selectedIp);
+    const info = await buildHubNetworkInfo(req, activePort, roomCode, selectedIp);
     res.json(info);
   } catch (err) {
     console.warn('[network]', (err as Error).message);
@@ -137,7 +141,7 @@ app.post(
       return;
     }
     if (roomCode) hub.setRoomSelectedIp(roomCode, ip);
-    const info = await buildHubNetworkInfo(req, PORT, roomCode || undefined, ip);
+    const info = await buildHubNetworkInfo(req, activePort, roomCode || undefined, ip);
     if (roomCode) hub.notifyNetworkUpdated(roomCode, info);
     res.json(info);
   },
@@ -351,14 +355,31 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+function openBrowserUrl(url: string): void {
+  const cmd = process.platform === 'win32' ? 'cmd' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+  const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+  const child = spawn(cmd, args, { detached: true, stdio: 'ignore' });
+  child.on('error', () => {});
+  child.unref();
+}
+
+async function startServer(): Promise<void> {
+  const { port, fallbackFrom } = await listenOnAvailablePort(server, PREFERRED_PORT, {
+    host: '0.0.0.0',
+    maxAttempts: 50,
+    strict: isStrictPortEnabled(),
+  });
+  activePort = port;
   const lan = detectLanInterfaces();
   console.log('');
+  if (fallbackFrom !== null) {
+    console.log(`[server] Port ${fallbackFrom} kullanımda — otomatik olarak ${activePort} portuna geçildi.`);
+  }
   console.log('====================================================');
   console.log('  FUN-TIME PARTİ PLATFORMU HAZIR!');
-  console.log(`  TV / Ana Ekran : http://localhost:${PORT}`);
+  console.log(`  TV / Ana Ekran : http://localhost:${activePort}`);
   if (lan[0]) {
-    console.log(`  Yerel Ağ (LAN) : http://${lan[0].address}:${PORT}`);
+    console.log(`  Yerel Ağ (LAN) : http://${lan[0].address}:${activePort}`);
   }
   if (process.env.PUBLIC_URL) {
     console.log(`  Public URL     : ${process.env.PUBLIC_URL}`);
@@ -366,6 +387,15 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`  AI Özellikleri : ${aiService.isConfigured() ? 'AKTİF (NVIDIA NIM)' : 'ŞABLON YEDEK MODU'}`);
   console.log('====================================================');
   console.log('');
+
+  if (process.argv.includes('--open') && !process.argv.includes('--no-open')) {
+    openBrowserUrl(`http://localhost:${activePort}`);
+  }
+}
+
+startServer().catch((err) => {
+  console.error('[server] Başlatılamadı:', err instanceof Error ? err.message : String(err));
+  process.exit(1);
 });
 
 function gracefulShutdown() {

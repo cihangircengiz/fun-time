@@ -29,7 +29,14 @@ if not exist "node_modules\.package-lock.json" (
 )
 
 set NEED_BUILD=0
-if "%1"=="--rebuild" set NEED_BUILD=1
+set OPEN_FLAG=--open
+:parse_args
+if "%~1"=="" goto args_done
+if /i "%~1"=="--rebuild" set NEED_BUILD=1
+if /i "%~1"=="--no-open" set OPEN_FLAG=
+shift
+goto parse_args
+:args_done
 if not exist "apps\web\dist\index.html" set NEED_BUILD=1
 if not exist "apps\server\dist\index.cjs" set NEED_BUILD=1
 
@@ -43,18 +50,15 @@ if "%NEED_BUILD%"=="1" (
   )
 )
 
-if not defined PORT set PORT=3000
-
 echo [3/3] Fun-Time sunucusu aciliyor...
-echo   TV Ekrani : http://localhost:%PORT%
+echo   Port      : Tercih edilen port doluysa otomatik bos port bulunur
 echo   Telefonlar: Ekrandaki QR kodu okutabilirsiniz ^(ayni Wi-Fi^)
-echo   NOT: Telefonlar baglanamazsa Windows Guvenlik Duvarinda %PORT% portuna izin verin.
-echo   Yeniden derlemek icin: start-funtime.bat --rebuild
+echo   NOT: Telefonlar baglanamazsa Windows Guvenlik Duvarinda kullanilan porta izin verin.
+echo   Secenekler: start-funtime.bat --rebuild  ^|  --no-open
 echo   Kapatmak icin bu pencereyi kapatin veya Ctrl+C tusuna basin.
 echo.
 
-start "" "http://localhost:%PORT%"
-node apps\server\dist\index.cjs
+node apps\server\dist\index.cjs %OPEN_FLAG%
 if errorlevel 1 (
   echo.
   echo [HATA] Sunucu beklenmedik sekilde kapandi.
