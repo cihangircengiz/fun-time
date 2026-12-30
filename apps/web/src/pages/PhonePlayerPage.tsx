@@ -330,6 +330,7 @@ export function PhonePlayerPage({ initialRoomCode }: { initialRoomCode?: string 
           playerId={playerId}
           hostPin={activeHostPin}
           isRemoteHost={isRemoteHost}
+          onOpenPhoto={() => setPhotoOpen(true)}
         />
       );
     }

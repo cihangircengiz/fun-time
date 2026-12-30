@@ -1,0 +1,124 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CardStore } from '../packages/games/tabubu/src/server/cards.ts';
+import { GameEngine, type ViewerContext } from '../packages/games/tabubu/src/server/gameEngine.ts';
+import { computeSpecialTiles } from '../packages/games/tabubu/src/shared/boardLayout.ts';
+
+const HOST_CTX: ViewerContext = {
+  mode: 'display',
+  playerId: null,
+  isModeratorAuthenticated: true,
+  isLocalhost: true,
+};
+
+function playerCtx(playerId: string): ViewerContext {
+  return {
+    mode: 'player',
+    playerId,
+    isModeratorAuthenticated: false,
+    isLocalhost: false,
+  };
+}
+
+describe('Tabubu Alın Bandı (headband) special tile', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('places headband as the first special tile on the board', () => {
+    const tiles = computeSpecialTiles(45);
+    expect(tiles.length).toBeGreaterThanOrEqual(4);
+    expect(tiles[0].type).toBe('headband');
+    expect(tiles.some((t) => t.type === 'headband')).toBe(true);
+  });
+
+  it('activates headband rules, teammate card visibility, narrator scoring (+2), and blocks taboo/sabotage', () => {
+    const store = new CardStore();
+    const eng = new GameEngine(store, '', () => {}, { moderatorPin: '1234' });
+    try {
+      eng.joinPlayer({ playerId: 'a1', name: 'Ali', avatar: '🎅', teamId: 'teamA' });
+      eng.joinPlayer({ playerId: 'a2', name: 'Ayşe', avatar: '🤶', teamId: 'teamA' });
+      eng.joinPlayer({ playerId: 'b1', name: 'Can', avatar: '☃️', teamId: 'teamB' });
+      eng.joinPlayer({ playerId: 'b2', name: 'Ece', avatar: '🦌', teamId: 'teamB' });
+
+      expect(eng.startGame(HOST_CTX).ok).toBe(true);
+      const firstHeadband = computeSpecialTiles(45).find((t) => t.type === 'headband')!;
+      expect(firstHeadband).toBeDefined();
+
+      // Normal Turn 1 (teamA): teammate MUST NOT see the word
+      expect(eng.startTurn(HOST_CTX).ok).toBe(true);
+      vi.advanceTimersByTime(2500);
+      const normalTeammateState = eng.getClientState(playerCtx('a2'));
+      expect(normalTeammateState.phase).toBe('playing');
+      expect(normalTeammateState.activeTurn?.activeSpecial).toBeNull();
+      expect(normalTeammateState.activeTurn?.activeCard).toBeNull();
+
+      // Advance teamA precisely onto the headband special tile
+      const modCtx = playerCtx(normalTeammateState.activeTurn!.turnModeratorPlayerId!);
+      for (let i = 0; i < firstHeadband.index; i++) {
+        vi.advanceTimersByTime(400);
+        const res = eng.scoreAction(modCtx, 'correct');
+        expect(res.ok).toBe(true);
+      }
+
+      // End teamA's turn -> should trigger pendingSpecial = 'headband'
+      expect(eng.endTurnNow(HOST_CTX).ok).toBe(true);
+      const summary = eng.getClientState(HOST_CTX).turnSummary;
+      expect(summary?.triggeredSpecial).toBe('headband');
+      expect(eng.getClientState(HOST_CTX).teams.teamA.pendingSpecial).toBe('headband');
+
+      // Advance past teamB's turn back to teamA's headband turn
+      expect(eng.nextTurn(HOST_CTX).ok).toBe(true); // teamB ready
+      expect(eng.startTurn(HOST_CTX).ok).toBe(true);
+      vi.advanceTimersByTime(2500);
+      expect(eng.endTurnNow(HOST_CTX).ok).toBe(true); // teamB summary
+      expect(eng.nextTurn(HOST_CTX).ok).toBe(true); // teamA ready (headband!)
+
+      const readyState = eng.getClientState(HOST_CTX);
+      expect(readyState.activeTurn?.activeTeamId).toBe('teamA');
+      expect(readyState.activeTurn?.activeSpecial).toBe('headband');
+      expect(readyState.activeTurn?.pointsPerCorrect).toBe(2);
+
+      // Start headband turn
+      expect(eng.startTurn(HOST_CTX).ok).toBe(true);
+      vi.advanceTimersByTime(2500);
+
+      const active = eng.getClientState(HOST_CTX).activeTurn!;
+      const narratorId = active.narratorPlayerId!;
+      const teammateId = narratorId === 'a1' ? 'a2' : 'a1';
+      const oppModId = active.turnModeratorPlayerId!;
+      const oppObserverId = oppModId === 'b1' ? 'b2' : 'b1';
+
+      // TV display NEVER leaks the word
+      expect(eng.getClientState(HOST_CTX).activeTurn?.activeCard).toBeNull();
+      // Narrator (Tahminci) sees the word on forehead
+      expect(eng.getClientState(playerCtx(narratorId)).activeTurn?.activeCard).not.toBeNull();
+      // Teammate (Anlatıcı Takım) ALSO sees the word during headband!
+      expect(eng.getClientState(playerCtx(teammateId)).activeTurn?.activeCard).not.toBeNull();
+      // Opposing moderator & observer see the word
+      expect(eng.getClientState(playerCtx(oppModId)).activeTurn?.activeCard).not.toBeNull();
+      expect(eng.getClientState(playerCtx(oppObserverId)).activeTurn?.activeCard).not.toBeNull();
+
+      // Sabotage and taboo are blocked during headband
+      const sabRes = eng.triggerSabotage(playerCtx(oppObserverId), 'freeze');
+      expect(sabRes.ok).toBe(false);
+      const tabooRes = eng.scoreAction(playerCtx(oppModId), 'taboo');
+      expect(tabooRes.ok).toBe(false);
+
+      // Narrator can score 'correct' (+2 steps!) and 'pass'
+      const scoreBefore = eng.getClientState(HOST_CTX).teams.teamA.score;
+      vi.advanceTimersByTime(400);
+      expect(eng.scoreAction(playerCtx(narratorId), 'correct').ok).toBe(true);
+      expect(eng.getClientState(HOST_CTX).teams.teamA.score).toBe(scoreBefore + 2);
+
+      vi.advanceTimersByTime(400);
+      expect(eng.scoreAction(playerCtx(narratorId), 'pass').ok).toBe(true);
+      expect(eng.getClientState(HOST_CTX).activeTurn?.passesUsed).toBe(1);
+    } finally {
+      eng.shutdown();
+    }
+  });
+});

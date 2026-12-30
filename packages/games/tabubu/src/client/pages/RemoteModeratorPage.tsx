@@ -282,7 +282,7 @@ export function RemoteModeratorPage({ hubRoomCode, hubPlayerId, hubHostPin }: Re
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 pb-1">
+              <div className={`grid gap-3 pb-1 ${activeTurn.activeSpecial === 'headband' ? 'grid-cols-1' : 'grid-cols-2'}`}>
                 <button
                   type="button"
                   disabled={activeTurn.paused}
@@ -292,15 +292,17 @@ export function RemoteModeratorPage({ hubRoomCode, hubPlayerId, hubHostPin }: Re
                   <Check className="h-7 w-7 stroke-[3]" />
                   <span>DOĞRU (+{activeTurn.pointsPerCorrect})</span>
                 </button>
-                <button
-                  type="button"
-                  disabled={activeTurn.paused}
-                  onClick={() => void actions.score('taboo')}
-                  className="btn-3d-rose flex cursor-pointer flex-col items-center rounded-2xl py-5 font-display text-lg font-black text-white disabled:opacity-40"
-                >
-                  <X className="h-7 w-7 stroke-[3]" />
-                  <span>TABU (-{state.settings.tabooPenalty})</span>
-                </button>
+                {activeTurn.activeSpecial !== 'headband' && (
+                  <button
+                    type="button"
+                    disabled={activeTurn.paused}
+                    onClick={() => void actions.score('taboo')}
+                    className="btn-3d-rose flex cursor-pointer flex-col items-center rounded-2xl py-5 font-display text-lg font-black text-white disabled:opacity-40"
+                  >
+                    <X className="h-7 w-7 stroke-[3]" />
+                    <span>TABU (-{state.settings.tabooPenalty})</span>
+                  </button>
+                )}
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <button

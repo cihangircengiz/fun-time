@@ -221,7 +221,7 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
         }
       } else if (state.phase === 'playing' && !state.activeTurn?.paused) {
         if (key === 'd') void actions.score('correct');
-        else if (key === 't') void actions.score('taboo');
+        else if (key === 't' && state.activeTurn?.activeSpecial !== 'headband') void actions.score('taboo');
         else if (key === 'p') void actions.score('pass');
         else if (key === 'z') void actions.undoLast();
       } else if (state.phase === 'playing' && key === 'z') {
@@ -293,6 +293,7 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
   const specialMeta = activeTurn?.activeSpecial
     ? SPECIAL_TILE_META[activeTurn.activeSpecial]
     : null;
+  const isHeadbandTurn = activeTurn?.activeSpecial === 'headband';
   const canStartGame = teamAPlayers.length > 0 && teamBPlayers.length > 0;
   const winnerTeam = state.winnerTeamId ? state.teams[state.winnerTeamId] : null;
   const isNarratorDisconnected =
@@ -429,8 +430,14 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
                     }}
                   >
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded-lg bg-emerald-400/25 px-2 py-0.5 text-[10px] font-black tracking-wider text-emerald-200 uppercase">
-                        🎤 Anlatıcı
+                      <span
+                        className={`rounded-lg px-2 py-0.5 text-[10px] font-black tracking-wider uppercase ${
+                          isHeadbandTurn
+                            ? 'bg-rose-500/30 text-rose-100'
+                            : 'bg-emerald-400/25 text-emerald-200'
+                        }`}
+                      >
+                        {isHeadbandTurn ? '🎩 Tahminci' : '🎤 Anlatıcı'}
                       </span>
                       <span className="font-display text-lg font-black text-white sm:text-xl">
                         {narrator
@@ -853,7 +860,7 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 px-4 py-2.5">
                 <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                  🎤 Anlatıcı
+                  {isHeadbandTurn ? '🎩 Tahminci' : '🎤 Anlatıcı'}
                 </p>
                 <p className="font-display text-lg font-black text-white">
                   {narrator ? `${narrator.avatar} ${narrator.name}` : 'Seçilmedi'}
@@ -887,7 +894,9 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
               </button>
             </div>
             <p className="mt-2 text-[11px] font-semibold text-slate-400">
-              Kelime kartı ana ekranda gizlidir; sadece Anlatıcı ve karşı grup telefonlarında görünür.
+              {isHeadbandTurn
+                ? "Telefonunu alnına koy! Takım arkadaşların serbestçe anlatsın — herkes 📸 fotoğraf çekip TV'ye atabilir!"
+                : 'Kelime kartı ana ekranda gizlidir; sadece Anlatıcı ve karşı grup telefonlarında görünür.'}
             </p>
           </div>
         </div>
@@ -909,7 +918,7 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
             </span>
             {narrator && (
               <span className="animate-slide-down-bounce mt-2 rounded-full border border-emerald-300/60 bg-slate-950/80 px-6 py-2 font-display text-2xl font-black text-white shadow-xl">
-                🎤 {narrator.avatar} {narrator.name}
+                {isHeadbandTurn ? '🎩' : '🎤'} {narrator.avatar} {narrator.name}
               </span>
             )}
             {specialMeta && (
@@ -1080,16 +1089,18 @@ export function HostDisplayPage({ hubRoomCode, hubHostPin, embeddedInHub = false
                     <Check className="h-4 w-4" />
                     <span>Doğru (D)</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void actions.score('taboo')}
-                    disabled={activeTurn.paused}
-                    className="flex cursor-pointer items-center gap-1 rounded-xl bg-rose-500 px-3 py-1.5 font-black text-white hover:bg-rose-400 disabled:opacity-40"
-                    title="Tabu (T)"
-                  >
-                    <X className="h-4 w-4" />
-                    <span>Tabu (T)</span>
-                  </button>
+                  {!isHeadbandTurn && (
+                    <button
+                      type="button"
+                      onClick={() => void actions.score('taboo')}
+                      disabled={activeTurn.paused}
+                      className="flex cursor-pointer items-center gap-1 rounded-xl bg-rose-500 px-3 py-1.5 font-black text-white hover:bg-rose-400 disabled:opacity-40"
+                      title="Tabu (T)"
+                    >
+                      <X className="h-4 w-4" />
+                      <span>Tabu (T)</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => void actions.score('pass')}

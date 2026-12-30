@@ -513,7 +513,14 @@ export class GameEngine {
         // Narrator sees card + opposing team sees card (moderator & observers)
         if (player.id === this.activeTurn.narratorPlayerId) return true;
         if (player.teamId === this.activeTurn.opposingTeamId) return true;
-        return false; // Active team non-narrators NEVER see the card!
+        // During Alın Bandı (Heads Up), teammates explain freely so they also see the word!
+        if (
+          this.activeTurn.activeSpecial === 'headband' &&
+          player.teamId === this.activeTurn.activeTeamId
+        ) {
+          return true;
+        }
+        return false; // Active team non-narrators NEVER see the card on normal Tabu turns!
       }
       return false;
     })();
@@ -1045,6 +1052,7 @@ export class GameEngine {
     // Strict Authorization Matrix!
     const isMod = this.isHostOrModerator(ctx) || this.isActiveTurnModerator(ctx);
     const isNarrator = this.isActiveNarrator(ctx);
+    const isHeadband = this.activeTurn.activeSpecial === 'headband';
 
     if (outcome === 'pass') {
       if (!isMod && !isNarrator) {
@@ -1053,7 +1061,19 @@ export class GameEngine {
       if (this.activeTurn.passesUsed >= this.activeTurn.passLimit) {
         return { ok: false, error: 'Pas hakkı bitti!' };
       }
-    } else if (outcome === 'correct' || outcome === 'taboo') {
+    } else if (outcome === 'correct') {
+      if (!isMod && !(isHeadband && isNarrator)) {
+        return {
+          ok: false,
+          error: isHeadband
+            ? 'Doğru kararını sadece Tahminci veya karşı gruptaki Tur Moderatörü verebilir.'
+            : 'Doğru / Tabu kararını sadece karşı gruptaki Tur Moderatörü verebilir.',
+        };
+      }
+    } else if (outcome === 'taboo') {
+      if (isHeadband) {
+        return { ok: false, error: 'Alın Bandı turunda yasaklı kelime yok — serbest anlatım!' };
+      }
       if (!isMod) {
         return {
           ok: false,
@@ -1249,6 +1269,9 @@ export class GameEngine {
     }
     if (this.activeTurn.paused) {
       return { ok: false, error: 'Oyun duraklatılmışken sabotaj atılamaz.' };
+    }
+    if (this.activeTurn.activeSpecial === 'headband') {
+      return { ok: false, error: 'Alın Bandı turunda sabotaj atılamaz — kamerayı açıp fotoğraf çek!' };
     }
     if (type !== 'freeze' && type !== 'flip' && type !== 'storm' && type !== 'blackout') {
       return { ok: false, error: 'Geçersiz sabotaj.' };

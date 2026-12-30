@@ -72,6 +72,18 @@ export const SPECIAL_TILE_META: Record<SpecialTileType, SpecialTileMeta> = {
     pointsPerCorrect: 2,
     extraSeconds: 0,
   },
+  headband: {
+    type: 'headband',
+    emoji: '🎩',
+    title: 'Alın Bandı',
+    shortLabel: 'ALIN BANDI +2',
+    description:
+      'Telefonu alnına koy! Arkadaşların yasaksız serbestçe anlatsın ve fotoğrafını çeksin. Öne eğ = Doğru (+2), arkaya eğ = Pas!',
+    color: '#f43f5e',
+    glowColor: '#fda4af',
+    pointsPerCorrect: 2,
+    extraSeconds: 0,
+  },
 };
 
 export interface PawnMeta {
@@ -146,9 +158,10 @@ export const SIGNAL_META: Record<SignalType, { type: SignalType; emoji: string; 
 };
 
 export const SPECIAL_TILE_CYCLE: SpecialTileType[] = [
+  'headband',
   'double_points',
-  'extra_time',
   'pantomime',
+  'extra_time',
   'one_word',
 ];
 

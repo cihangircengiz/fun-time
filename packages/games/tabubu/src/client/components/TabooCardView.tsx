@@ -313,33 +313,50 @@ export function TabooCardView({
               ☝️ Her ipucunda yalnızca tek kelime!
             </div>
           )}
-
-          {/* 5 Numbered Forbidden Words */}
-          <div className={`${compact ? 'p-3.5' : 'p-4 sm:p-5'}`}>
-            <div className="mb-2.5 flex items-center justify-center gap-1.5 text-[11px] font-black tracking-[0.16em] text-rose-700 uppercase">
-              <Ban className="h-3.5 w-3.5 stroke-[2.5]" />
-              <span>Yasaklı Kelimeler</span>
+          {activeSpecial === 'headband' && (
+            <div className="border-b border-rose-200 bg-rose-100 px-3 py-1.5 text-center text-[11px] font-black text-rose-900">
+              🎩 Alın Bandı — Yasaklı kelime yok! Serbestçe anlat!
             </div>
-            <ul className={`flex flex-col ${compact ? 'gap-1.5' : 'gap-2'}`}>
-              {card.forbidden.map((word, idx) => (
-                <li
-                  key={`${card.id}-${idx}`}
-                  style={{ animationDelay: `${idx * 22}ms` }}
-                  className={`animate-word-stagger relative flex items-center justify-center overflow-hidden rounded-xl border border-rose-200/90 bg-white px-9 shadow-[0_2px_6px_rgba(15,23,42,0.06)] ${
-                    compact ? 'py-2 text-lg' : 'py-2.5 text-xl sm:text-2xl'
-                  }`}
-                >
-                  <span className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-rose-500 to-red-700" />
-                  <span className="absolute left-3.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-100 text-[10px] font-black text-rose-700">
-                    {idx + 1}
-                  </span>
-                  <span className="font-display font-extrabold tracking-wide text-slate-900">
-                    {toUpperTR(word)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          )}
+
+          {/* 5 Numbered Forbidden Words (or free-form banner during Alın Bandı) */}
+          {activeSpecial === 'headband' ? (
+            <div className={`${compact ? 'p-4' : 'p-5 sm:p-6'} text-center`}>
+              <div className="rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/90 px-4 py-5 text-rose-900">
+                <div className="text-3xl">🎉</div>
+                <p className="mt-1.5 font-display text-lg font-black">Serbest Anlatım!</p>
+                <p className="mt-1 text-xs font-bold leading-relaxed text-rose-800/90">
+                  Yasaklı kelime yok! Kelimeyi istediğince anlat, mimik yap veya ipucu ver.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className={`${compact ? 'p-3.5' : 'p-4 sm:p-5'}`}>
+              <div className="mb-2.5 flex items-center justify-center gap-1.5 text-[11px] font-black tracking-[0.16em] text-rose-700 uppercase">
+                <Ban className="h-3.5 w-3.5 stroke-[2.5]" />
+                <span>Yasaklı Kelimeler</span>
+              </div>
+              <ul className={`flex flex-col ${compact ? 'gap-1.5' : 'gap-2'}`}>
+                {card.forbidden.map((word, idx) => (
+                  <li
+                    key={`${card.id}-${idx}`}
+                    style={{ animationDelay: `${idx * 22}ms` }}
+                    className={`animate-word-stagger relative flex items-center justify-center overflow-hidden rounded-xl border border-rose-200/90 bg-white px-9 shadow-[0_2px_6px_rgba(15,23,42,0.06)] ${
+                      compact ? 'py-2 text-lg' : 'py-2.5 text-xl sm:text-2xl'
+                    }`}
+                  >
+                    <span className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-rose-500 to-red-700" />
+                    <span className="absolute left-3.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-100 text-[10px] font-black text-rose-700">
+                      {idx + 1}
+                    </span>
+                    <span className="font-display font-extrabold tracking-wide text-slate-900">
+                      {toUpperTR(word)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         {/* Interactive Scratch-Off Frost Canvas (Narrator only!) */}

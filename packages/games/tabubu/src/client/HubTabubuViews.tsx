@@ -15,6 +15,7 @@ export interface TabubuPhoneProps {
   playerId: string;
   hostPin?: string;
   isRemoteHost?: boolean;
+  onOpenPhoto?: () => void;
 }
 
 export function TabubuTvView({ roomCode, hostPin, onReturnToHub }: TabubuTvProps) {
@@ -25,7 +26,7 @@ export function TabubuTvView({ roomCode, hostPin, onReturnToHub }: TabubuTvProps
   );
 }
 
-export function TabubuPhoneView({ roomCode, playerId, hostPin, isRemoteHost }: TabubuPhoneProps) {
+export function TabubuPhoneView({ roomCode, playerId, hostPin, isRemoteHost, onOpenPhoto }: TabubuPhoneProps) {
   const [modMode, setModMode] = useState(false);
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export function TabubuPhoneView({ roomCode, playerId, hostPin, isRemoteHost }: T
         {modMode && (isRemoteHost || hostPin) ? (
           <RemoteModeratorPage hubRoomCode={roomCode} hubPlayerId={playerId} hubHostPin={hostPin} />
         ) : (
-          <PlayerPhonePage hubRoomCode={roomCode} hubPlayerId={playerId} hubHostPin={hostPin} />
+          <PlayerPhonePage hubRoomCode={roomCode} hubPlayerId={playerId} hubHostPin={hostPin} onOpenPhoto={onOpenPhoto} />
         )}
       </div>
     </div>

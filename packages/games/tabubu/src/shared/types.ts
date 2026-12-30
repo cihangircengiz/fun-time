@@ -4,7 +4,7 @@ export type TeamId = 'teamA' | 'teamB';
 
 export type PawnType = 'snowman' | 'reindeer' | 'sleigh' | 'gingerbread';
 
-export type SpecialTileType = 'double_points' | 'extra_time' | 'pantomime' | 'one_word';
+export type SpecialTileType = 'double_points' | 'extra_time' | 'pantomime' | 'one_word' | 'headband';
 
 export type SabotageType = 'freeze' | 'flip' | 'storm' | 'blackout';
 

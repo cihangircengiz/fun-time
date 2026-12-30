@@ -1109,6 +1109,26 @@ export class WinterBoardScene {
       const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.03, 6, 16), goldMat);
       haloRing.rotation.x = Math.PI / 2;
       g.add(crystal, haloRing);
+    } else if (type === 'headband') {
+      const hatMat = new THREE.MeshStandardMaterial({
+        color: 0xf43f5e,
+        emissive: 0xe11d48,
+        emissiveIntensity: 0.55,
+        roughness: 0.3,
+        metalness: 0.25,
+      });
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.06, 20), hatMat);
+      brim.position.y = -0.1;
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.34, 20), hatMat);
+      crown.position.y = 0.08;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.252, 0.256, 0.075, 20), goldMat);
+      band.position.y = -0.02;
+      const haloRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.4, 0.03, 6, 18),
+        new THREE.MeshStandardMaterial({ color: 0xfda4af, emissive: 0xf43f5e, emissiveIntensity: 0.7 }),
+      );
+      haloRing.rotation.x = Math.PI / 2.6;
+      g.add(brim, crown, band, haloRing);
     } else {
       const spire = new THREE.Mesh(
         new THREE.ConeGeometry(0.22, 0.56, 6),

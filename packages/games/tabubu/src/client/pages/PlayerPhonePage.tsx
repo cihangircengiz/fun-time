@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Camera,
   Check,
   FastForward,
   LogOut,
@@ -14,6 +15,7 @@ import {
 import { PAWN_META, SPECIAL_TILE_META } from '../../shared/boardLayout';
 import { AVATAR_OPTIONS, type TeamId } from '../../shared/types';
 import { CountdownRing } from '../components/CountdownRing';
+import { HeadbandCardView } from '../components/HeadbandCardView';
 import { PhonePartyTray } from '../components/PhonePartyTray';
 import { TabooCardView } from '../components/TabooCardView';
 import { TurnSummaryModal } from '../components/TurnSummaryModal';
@@ -26,9 +28,10 @@ export interface PlayerPhonePageProps {
   hubRoomCode?: string;
   hubPlayerId?: string;
   hubHostPin?: string;
+  onOpenPhoto?: () => void;
 }
 
-export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: PlayerPhonePageProps = {}) {
+export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin, onOpenPhoto }: PlayerPhonePageProps = {}) {
   const { connected, state, errorToast, lastReaction, remainingMs, countdownSec, actions } =
     useGameSocket('player', { roomCode: hubRoomCode, playerId: hubPlayerId, pin: hubHostPin });
 
@@ -236,6 +239,7 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
   const specialMeta = activeTurn?.activeSpecial
     ? SPECIAL_TILE_META[activeTurn.activeSpecial]
     : null;
+  const isHeadbandTurn = activeTurn?.activeSpecial === 'headband';
   const opposingTeammates =
     activeTurn
       ? state.players.filter((p) => p.teamId === activeTurn.opposingTeamId)
@@ -459,13 +463,17 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
 
                 {role === 'narrator' && (
                   <p className="rounded-2xl bg-emerald-500/15 p-3 text-xs font-bold text-emerald-200">
-                    Sıra sende! Karşı gruptaki Tur Moderatörü başlatınca kelimen burada açılacak.
+                    {isHeadbandTurn
+                      ? '🎩 Alın Bandı! Tur başlayınca telefonu alnına koy — arkadaşların yasaksız anlatsın!'
+                      : 'Sıra sende! Karşı gruptaki Tur Moderatörü başlatınca kelimen burada açılacak.'}
                   </p>
                 )}
 
                 {role === 'teammate' && (
                   <p className="rounded-2xl bg-sky-500/15 p-3 text-xs font-bold text-sky-200">
-                    Tahmin etmeye hazır ol! Kart burada görünmeyecek, sadece süreyi takip edeceksin.
+                    {isHeadbandTurn
+                      ? '🎩 Alın Bandı! Tur başlayınca kelime sende açılacak; serbestçe anlat ve fotoğraf çek!'
+                      : 'Tahmin etmeye hazır ol! Kart burada görünmeyecek, sadece süreyi takip edeceksin.'}
                   </p>
                 )}
               </div>
@@ -478,7 +486,7 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
           <div className="flex flex-1 flex-col gap-3">
             {/* Role Header Bar */}
             <div className="flex items-center justify-between gap-2">
-              <RoleBadge role={role} />
+              <RoleBadge role={role} isHeadband={isHeadbandTurn} />
               <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-200">
                 Pas: {activeTurn.passLimit - activeTurn.passesUsed}/{activeTurn.passLimit}
               </span>
@@ -492,8 +500,22 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
               </div>
             )}
 
-            {/* 1. NARRATOR VIEW: Card + ONLY PASS button */}
+            {/* 1. NARRATOR VIEW: Forehead Headband mode OR Classic Taboo Card + ONLY PASS button */}
             {role === 'narrator' && (
+              isHeadbandTurn && activeTurn.activeCard ? (
+                <HeadbandCardView
+                  card={activeTurn.activeCard}
+                  remainingMs={remainingMs}
+                  durationSec={activeTurn.durationSec}
+                  passesLeft={activeTurn.passLimit - activeTurn.passesUsed}
+                  passLimit={activeTurn.passLimit}
+                  pointsPerCorrect={activeTurn.pointsPerCorrect}
+                  comboCount={activeTurn.comboCount}
+                  paused={activeTurn.paused}
+                  onCorrect={() => actions.score('correct')}
+                  onPass={() => actions.score('pass')}
+                />
+              ) : (
               <div className="flex flex-1 flex-col items-center justify-between gap-3 pb-1">
                 {activeTurn.comboCount >= 3 && (
                   <div className="animate-combo-fire rounded-full border border-amber-200 bg-gradient-to-r from-orange-500 to-amber-400 px-4 py-1 font-display text-xs font-black text-slate-950">
@@ -551,10 +573,58 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
                   </p>
                 </div>
               </div>
+              )
             )}
 
-            {/* 2. TEAMMATE VIEW: Timer & live score only (NO WORD!) + Party Tray */}
+            {/* 2. TEAMMATE VIEW: Classic hidden word OR Alın Bandı free-form explainer + paparazzi */}
             {role === 'teammate' && (
+              isHeadbandTurn ? (
+                <div className="flex flex-1 flex-col items-center justify-between gap-2.5 pb-1">
+                  <div className="flex w-full items-center justify-between rounded-2xl border border-rose-300/35 bg-rose-950/45 px-3 py-2">
+                    <span className="truncate text-xs font-extrabold text-rose-100">
+                      🎩 {narrator ? `${narrator.avatar} ${narrator.name}` : 'Tahminci'} alnında tutuyor!
+                    </span>
+                    <CountdownRing
+                      remainingMs={remainingMs}
+                      durationSec={activeTurn.durationSec}
+                      paused={activeTurn.paused}
+                      size="sm"
+                    />
+                  </div>
+
+                  {activeTurn.activeCard && (
+                    <TabooCardView
+                      card={activeTurn.activeCard}
+                      activeSpecial="headband"
+                      compact
+                      readOnly
+                    />
+                  )}
+
+                  <div className="w-full max-w-lg space-y-2">
+                    {onOpenPhoto && (
+                      <button
+                        type="button"
+                        onClick={onOpenPhoto}
+                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-400 py-3 font-display text-sm font-black text-slate-950 shadow-xl active:scale-[0.98]"
+                      >
+                        <Camera className="h-4 w-4" />
+                        <span>📸 Paparazzi Fotoğrafı Çek &amp; TV&apos;ye At!</span>
+                      </button>
+                    )}
+                    <PhonePartyTray
+                      mode="teammate"
+                      chaosModeEnabled={false}
+                      shieldCooldownTurns={0}
+                      hasActiveSabotage={false}
+                      paused={activeTurn.paused}
+                      onSendReaction={actions.sendReaction}
+                      onTriggerSabotage={actions.triggerSabotage}
+                      onUseShield={actions.useShield}
+                    />
+                  </div>
+                </div>
+              ) : (
               <div className="my-auto flex flex-col items-center gap-3 text-center">
                 {activeTurn.comboCount >= 3 && (
                   <div className="animate-combo-fire rounded-full border border-amber-200 bg-gradient-to-r from-orange-500 to-amber-400 px-4 py-1 font-display text-sm font-black text-slate-950">
@@ -594,6 +664,7 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
                   onUseShield={actions.useShield}
                 />
               </div>
+              )
             )}
 
             {/* 3. TURN MODERATOR VIEW (Opposing group): Card + FULL CONTROLS + Chaos Strip */}
@@ -609,8 +680,8 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
                 )}
 
                 <div className="w-full max-w-lg space-y-2">
-                  {/* Giant Tactile 3D Doğru / Tabu buttons */}
-                  <div className="grid grid-cols-2 gap-3 pb-1">
+                  {/* Giant Tactile 3D Doğru / Tabu buttons (TABU hidden during Alın Bandı) */}
+                  <div className={`grid gap-3 pb-1 ${isHeadbandTurn ? 'grid-cols-1' : 'grid-cols-2'}`}>
                     <button
                       type="button"
                       disabled={activeTurn.paused}
@@ -618,20 +689,33 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
                       className="btn-3d-emerald flex cursor-pointer flex-col items-center justify-center rounded-2xl py-4 font-display text-xl font-black text-slate-950 disabled:opacity-40"
                     >
                       <Check className="h-7 w-7 stroke-[3]" />
-                      <span>DOĞRU (+{activeTurn.pointsPerCorrect})</span>
+                      <span>{isHeadbandTurn ? `BİLDİ (+${activeTurn.pointsPerCorrect})` : `DOĞRU (+${activeTurn.pointsPerCorrect})`}</span>
                     </button>
+                    {!isHeadbandTurn && (
+                      <button
+                        type="button"
+                        disabled={activeTurn.paused}
+                        onClick={() => void actions.score('taboo')}
+                        className="btn-3d-rose flex cursor-pointer flex-col items-center justify-center rounded-2xl py-4 font-display text-xl font-black text-white disabled:opacity-40"
+                      >
+                        <X className="h-7 w-7 stroke-[3]" />
+                        <span>
+                          TABU {state.settings.tabooPenalty > 0 ? `(-${state.settings.tabooPenalty})` : ''}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+
+                  {isHeadbandTurn && onOpenPhoto && (
                     <button
                       type="button"
-                      disabled={activeTurn.paused}
-                      onClick={() => void actions.score('taboo')}
-                      className="btn-3d-rose flex cursor-pointer flex-col items-center justify-center rounded-2xl py-4 font-display text-xl font-black text-white disabled:opacity-40"
+                      onClick={onOpenPhoto}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-400 py-2.5 font-display text-xs font-black text-slate-950 shadow-lg active:scale-[0.98]"
                     >
-                      <X className="h-7 w-7 stroke-[3]" />
-                      <span>
-                        TABU {state.settings.tabooPenalty > 0 ? `(-${state.settings.tabooPenalty})` : ''}
-                      </span>
+                      <Camera className="h-4 w-4" />
+                      <span>📸 Paparazzi Fotoğrafı Çek</span>
                     </button>
-                  </div>
+                  )}
 
                   {/* Secondary Moderator controls */}
                   <div className="grid grid-cols-3 gap-2">
@@ -671,10 +755,10 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
                     </button>
                   </div>
 
-                  {/* Rechargeable Chaos Sabotage strip for Turn Moderator (2-phone play & shared pool!) */}
+                  {/* Rechargeable Chaos Sabotage strip for Turn Moderator (disabled during Alın Bandı) */}
                   <PhonePartyTray
                     mode="turn_moderator_chaos"
-                    chaosModeEnabled={state.settings.chaosModeEnabled}
+                    chaosModeEnabled={!isHeadbandTurn && state.settings.chaosModeEnabled}
                     chaosCooldownTurns={state.teams[activeTurn.opposingTeamId].chaosCooldownTurns}
                     sabotageUsedThisTurn={activeTurn.sabotageUsedThisTurn}
                     paused={activeTurn.paused}
@@ -728,9 +812,19 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
                   />
                 )}
                 <div className="w-full max-w-lg space-y-2 text-center">
+                  {isHeadbandTurn && onOpenPhoto && (
+                    <button
+                      type="button"
+                      onClick={onOpenPhoto}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-400 py-3 font-display text-sm font-black text-slate-950 shadow-xl active:scale-[0.98]"
+                    >
+                      <Camera className="h-4 w-4" />
+                      <span>📸 Tahmincinin Fotoğrafını Çek &amp; TV&apos;ye At!</span>
+                    </button>
+                  )}
                   <PhonePartyTray
                     mode="observer"
-                    chaosModeEnabled={state.settings.chaosModeEnabled}
+                    chaosModeEnabled={!isHeadbandTurn && state.settings.chaosModeEnabled}
                     chaosCooldownTurns={state.teams[activeTurn.opposingTeamId].chaosCooldownTurns}
                     sabotageUsedThisTurn={activeTurn.sabotageUsedThisTurn}
                     paused={activeTurn.paused}
@@ -832,11 +926,17 @@ export function PlayerPhonePage({ hubRoomCode, hubPlayerId, hubHostPin }: Player
   );
 }
 
-function RoleBadge({ role }: { role: string | null }) {
+function RoleBadge({ role, isHeadband = false }: { role: string | null; isHeadband?: boolean }) {
   if (role === 'narrator') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-black text-emerald-200">
-        🎤 ANLATICI
+      <span
+        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black ${
+          isHeadband
+            ? 'border border-rose-300/60 bg-rose-500/25 text-rose-100'
+            : 'bg-emerald-400/20 text-emerald-200'
+        }`}
+      >
+        {isHeadband ? '🎩 TAHMİNCİ (ALIN BANDI)' : '🎤 ANLATICI'}
       </span>
     );
   }
@@ -855,8 +955,12 @@ function RoleBadge({ role }: { role: string | null }) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/20 px-3 py-1 text-xs font-black text-sky-200">
-      ⏱️ GRUP ARKADAŞI
+    <span
+      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black ${
+        isHeadband ? 'bg-rose-400/20 text-rose-200' : 'bg-sky-400/20 text-sky-200'
+      }`}
+    >
+      {isHeadband ? '🗣️ ANLATICI TAKIM' : '⏱️ GRUP ARKADAŞI'}
     </span>
   );
 }
