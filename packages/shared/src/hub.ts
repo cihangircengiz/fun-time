@@ -126,6 +126,19 @@ export interface HubRadioCommand {
   volume?: number;
 }
 
+export type PhotoStyleId = 'classic' | 'magazine' | 'wanted' | 'meme' | 'movie' | 'roast';
+
+export type PhotoFilterId = 'none' | 'fisheye' | 'vhs' | 'comic' | 'thermal' | 'noir';
+
+export interface PhotoComedyResult {
+  style: PhotoStyleId;
+  topText: string;
+  bottomText: string;
+  badgeText: string;
+  voiceLine: string;
+  usedAi: boolean;
+}
+
 export interface PartyPhoto {
   id: string;
   roomCode: string;
@@ -134,6 +147,9 @@ export interface PartyPhoto {
   uploaderName: string;
   uploaderId: string;
   caption: string;
+  style?: PhotoStyleId;
+  aiHeadline?: string;
+  aiVoiceLine?: string;
   createdAt: number;
 }
 

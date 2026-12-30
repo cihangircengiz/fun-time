@@ -24,6 +24,7 @@ import {
   GAME_CATALOG,
   HUB_C2S,
   HUB_S2C,
+  buildHubTtsUrl,
   getHubVoiceOption,
   getHubVoiceSettings,
   subscribeHubVoiceSettings,
@@ -100,6 +101,9 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
   const [copied, setCopied] = useState(false);
   const roomRef = useRef<HubRoomSnapshot | null>(null);
   roomRef.current = room;
+  const activeGameRef = useRef<GameId | null>(null);
+  activeGameRef.current = room?.activeGame ?? null;
+  const photoAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -186,8 +190,30 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
       window.setTimeout(() => setReactions((prev) => prev.filter((r) => r.id !== rx.id)), 3600);
     };
     const onPhoto = (photo: PartyPhoto) => {
+      const displayMs = photo.style && photo.style !== 'classic' ? 12_000 : 9_000;
       setLivePolaroids((prev) => [photo, ...prev].slice(0, 3));
-      window.setTimeout(() => setLivePolaroids((prev) => prev.filter((p) => p.id !== photo.id)), 9000);
+      window.setTimeout(() => setLivePolaroids((prev) => prev.filter((p) => p.id !== photo.id)), displayMs);
+
+      const ag = activeGameRef.current;
+      const canSpeakPhoto = !ag || ag === 'hot-potato' || ag === 'tabubu';
+      if (photo.aiVoiceLine && getHubVoiceSettings().enabled && canSpeakPhoto) {
+        if (photoAudioRef.current) {
+          photoAudioRef.current.pause();
+          photoAudioRef.current = null;
+        }
+        audioBus.acquire('photo-roast', 'duck');
+        const audio = new Audio(buildHubTtsUrl(photo.aiVoiceLine));
+        photoAudioRef.current = audio;
+        const done = () => {
+          if (photoAudioRef.current === audio) {
+            photoAudioRef.current = null;
+          }
+          audioBus.release('photo-roast');
+        };
+        audio.onended = done;
+        audio.onerror = done;
+        audio.play().catch(done);
+      }
     };
     const onRadioSync = (rState: HubRadioState) => {
       radioManager.applyRemoteSync(rState);
@@ -211,6 +237,11 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
     socket.on(HUB_S2C.NETWORK_UPDATED, onNetwork);
 
     return () => {
+      if (photoAudioRef.current) {
+        photoAudioRef.current.pause();
+        photoAudioRef.current = null;
+        audioBus.release('photo-roast');
+      }
       socket.off('connect', attachOrCreate);
       socket.off(HUB_S2C.STATE, onState);
       socket.off(HUB_S2C.REACTION, onReaction);

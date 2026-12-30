@@ -28,6 +28,7 @@ import {
   getPhotoFilePath,
   getRoomPhotos,
 } from './services/photoStore.ts';
+import { generatePhotoComedy, normalizePhotoStyle } from './services/photoComedy.ts';
 import { registerRadioRoutes } from './services/radioProxy.ts';
 import { getClientIp, isLocalRequest, RateLimiter } from './services/rateLimit.ts';
 import { getGeminiTtsStatus } from './services/geminiTts.ts';
@@ -219,6 +220,36 @@ app.get('/api/rooms/:code/photos/:filename', (req: Request, res: Response) => {
 });
 
 app.post(
+  '/api/rooms/:code/photos/ai-comedy',
+  rateLimiter.middleware('photo_ai', 40, 60 * 60 * 1000, 'AI fotoğraf limiti aşıldı, biraz bekleyin.'),
+  photoUpload.single('image'),
+  async (req: Request, res: Response) => {
+    const code = String(req.params.code || '').toUpperCase();
+    if (!hub.hasRoom(code)) {
+      res.status(404).json({ ok: false, error: 'Oda bulunamadı.' });
+      return;
+    }
+    if (!req.file?.buffer) {
+      res.status(400).json({ ok: false, error: 'Fotoğraf dosyası gerekli.' });
+      return;
+    }
+    try {
+      const style = normalizePhotoStyle(req.body?.style);
+      const playerName = String(req.body?.playerName || 'Misafir').slice(0, 28);
+      const result = await generatePhotoComedy({
+        buffer: req.file.buffer,
+        style,
+        playerName,
+      });
+      res.json({ ok: true, result });
+    } catch (err) {
+      console.warn('[photo-comedy]', (err as Error).message);
+      res.status(500).json({ ok: false, error: 'AI espri üretilemedi.' });
+    }
+  },
+);
+
+app.post(
   '/api/rooms/:code/photos',
   rateLimiter.middleware('photo', 60, 60 * 60 * 1000, 'Fotoğraf yükleme limiti aşıldı.'),
   photoUpload.single('image'),
@@ -239,6 +270,9 @@ app.post(
         uploaderId: String(req.body?.playerId || 'guest').slice(0, 64),
         uploaderName: String(req.body?.playerName || 'Misafir').slice(0, 28),
         caption: String(req.body?.caption || '').slice(0, 90),
+        style: normalizePhotoStyle(req.body?.style),
+        aiHeadline: String(req.body?.aiHeadline || '').slice(0, 120),
+        aiVoiceLine: String(req.body?.aiVoiceLine || '').slice(0, 180),
       });
       hub.notifyPhotoAdded(code, photo);
       res.json({ ok: true, photo });

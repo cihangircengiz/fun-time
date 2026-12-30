@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Camera, Download, Trash2, X } from 'lucide-react';
-import type { PartyPhoto } from '@fun-time/shared';
+import { useEffect, useRef, useState } from 'react';
+import { Camera, Download, Trash2, Volume2, X } from 'lucide-react';
+import { buildHubTtsUrl, type PartyPhoto } from '@fun-time/shared';
+import { getPhotoStyleMeta } from '../lib/photoBoothEngine.ts';
 
 interface PhotoAlbumModalProps {
   open: boolean;
@@ -13,6 +14,16 @@ interface PhotoAlbumModalProps {
 export function PhotoAlbumModal({ open, roomCode, hostPin, isHost, onClose }: PhotoAlbumModalProps) {
   const [photos, setPhotos] = useState<PartyPhoto[]>([]);
   const [loading, setLoading] = useState(false);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setPlayingId(null);
+  };
 
   const load = async () => {
     setLoading(true);
@@ -29,6 +40,8 @@ export function PhotoAlbumModal({ open, roomCode, hostPin, isHost, onClose }: Ph
 
   useEffect(() => {
     if (open) void load();
+    else stopAudio();
+    return () => stopAudio();
   }, [open, roomCode]);
 
   if (!open) return null;
@@ -39,6 +52,23 @@ export function PhotoAlbumModal({ open, roomCode, hostPin, isHost, onClose }: Ph
       headers: hostPin ? { 'x-host-pin': hostPin } : undefined,
     });
     if (res.ok) setPhotos((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const handleSpeakPhoto = (photo: PartyPhoto) => {
+    if (!photo.aiVoiceLine) return;
+    stopAudio();
+    const audio = new Audio(buildHubTtsUrl(photo.aiVoiceLine, { enabled: true }));
+    audioRef.current = audio;
+    setPlayingId(photo.id);
+    const done = () => {
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+        setPlayingId(null);
+      }
+    };
+    audio.onended = done;
+    audio.onerror = done;
+    audio.play().catch(done);
   };
 
   return (
@@ -78,27 +108,52 @@ export function PhotoAlbumModal({ open, roomCode, hostPin, isHost, onClose }: Ph
             <div className="py-12 text-center text-slate-400">
               <Camera className="mx-auto mb-2 h-10 w-10 opacity-40" />
               <p className="font-bold">Henüz fotoğraf yüklenmedi.</p>
-              <p className="mt-1 text-xs">Oyuncular telefonlarından kamera simgesine basıp anı gönderebilir!</p>
+              <p className="mt-1 text-xs">Oyuncular telefonlarından kamera simgesine basıp komik anı gönderebilir!</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-              {photos.map((p) => (
-                <div key={p.id} className="group relative overflow-hidden rounded-xl bg-[#fffdf7] p-2 pb-4 text-slate-900 shadow-xl">
-                  <img src={p.url} alt={p.caption || 'Anı'} className="h-36 w-full rounded object-cover" />
-                  <div className="mt-2 truncate text-xs font-extrabold">{p.uploaderName}</div>
-                  {p.caption && <div className="line-clamp-2 text-[11px] text-slate-600">{p.caption}</div>}
-                  {isHost && (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(p.id)}
-                      className="absolute right-2 top-2 rounded-lg bg-rose-600/90 p-1.5 text-white opacity-90 hover:bg-rose-500"
-                      title="Fotoğrafı sil"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              ))}
+              {photos.map((p) => {
+                const styleMeta = p.style && p.style !== 'classic' ? getPhotoStyleMeta(p.style) : null;
+                const desc = p.aiHeadline || p.caption;
+                return (
+                  <div key={p.id} className="group relative overflow-hidden rounded-xl bg-[#fffdf7] p-2 pb-3 text-slate-900 shadow-xl">
+                    {styleMeta && (
+                      <span
+                        className="absolute left-2 top-2 z-10 rounded-full px-2 py-0.5 text-[10px] font-black text-white shadow"
+                        style={{ backgroundColor: styleMeta.accent }}
+                      >
+                        {styleMeta.emoji} {styleMeta.label}
+                      </span>
+                    )}
+                    <img src={p.url} alt={desc || 'Anı'} className="h-36 w-full rounded object-cover" />
+                    <div className="mt-2 truncate text-xs font-extrabold">{p.uploaderName}</div>
+                    {desc && <div className="line-clamp-2 text-[11px] text-slate-600">{desc}</div>}
+                    {p.aiVoiceLine && (
+                      <button
+                        type="button"
+                        onClick={() => handleSpeakPhoto(p)}
+                        className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold transition ${
+                          playingId === p.id
+                            ? 'bg-amber-400 text-slate-950'
+                            : 'bg-slate-900/90 text-amber-200 hover:bg-slate-800'
+                        }`}
+                      >
+                        <Volume2 className="h-3 w-3" /> {playingId === p.id ? 'Okunuyor...' : 'Sesli Oku'}
+                      </button>
+                    )}
+                    {isHost && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(p.id)}
+                        className="absolute right-2 top-2 rounded-lg bg-rose-600/90 p-1.5 text-white opacity-90 hover:bg-rose-500"
+                        title="Fotoğrafı sil"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

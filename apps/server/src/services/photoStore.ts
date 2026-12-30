@@ -2,8 +2,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import type { PartyPhoto } from '@fun-time/shared';
+import type { PartyPhoto, PhotoStyleId } from '@fun-time/shared';
 import { getTempPhotosDir } from '../config/paths.ts';
+import { normalizePhotoStyle } from './photoComedy.ts';
 
 const MAX_PHOTOS_PER_ROOM = 60;
 const roomPhotos = new Map<string, PartyPhoto[]>();
@@ -26,6 +27,9 @@ export async function addRoomPhoto(params: {
   uploaderId: string;
   uploaderName: string;
   caption?: string;
+  style?: PhotoStyleId;
+  aiHeadline?: string;
+  aiVoiceLine?: string;
 }): Promise<PartyPhoto> {
   const code = sanitizeRoomCode(params.roomCode);
   const dir = getRoomDir(code);
@@ -41,6 +45,10 @@ export async function addRoomPhoto(params: {
   const filename = `${id}.jpg`;
   fs.writeFileSync(path.join(dir, filename), processed);
 
+  const normalizedStyle = params.style ? normalizePhotoStyle(params.style) : undefined;
+  const cleanHeadline = (params.aiHeadline || '').trim().slice(0, 120);
+  const cleanVoiceLine = (params.aiVoiceLine || '').trim().slice(0, 180);
+
   const photo: PartyPhoto = {
     id,
     roomCode: code,
@@ -49,6 +57,9 @@ export async function addRoomPhoto(params: {
     uploaderId: params.uploaderId || 'guest',
     uploaderName: (params.uploaderName || 'Misafir').trim().slice(0, 28) || 'Misafir',
     caption: (params.caption || '').trim().slice(0, 90),
+    ...(normalizedStyle && normalizedStyle !== 'classic' ? { style: normalizedStyle } : {}),
+    ...(cleanHeadline ? { aiHeadline: cleanHeadline } : {}),
+    ...(cleanVoiceLine ? { aiVoiceLine: cleanVoiceLine } : {}),
     createdAt: Date.now(),
   };
 
