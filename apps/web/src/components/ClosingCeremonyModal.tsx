@@ -47,12 +47,19 @@ export function ClosingCeremonyModal({ open, leaderboard, onClose }: ClosingCere
   const badgeMasters = [...leaderboard].sort((a, b) => b.badges.length - a.badges.length)[0];
 
   return (
-    <div className="fixed inset-0 z-[140] flex items-center justify-center bg-slate-950/88 p-4 backdrop-blur-md">
-      <div className="ft-glass relative w-full max-w-3xl overflow-hidden rounded-[2rem] border border-amber-300/50 p-6 text-center shadow-[0_0_90px_rgba(251,191,36,0.3)] sm:p-8">
+    <div
+      className="fixed inset-0 z-[140] flex items-center justify-center bg-slate-950/88 p-4 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Kapanış Ödül Töreni"
+    >
+      <div className="ft-glass relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[2rem] border border-amber-300/50 p-6 text-center shadow-[0_0_90px_rgba(251,191,36,0.3)] sm:p-8">
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-xl bg-white/10 p-2 text-slate-200 hover:bg-white/20"
+          aria-label="Kapat"
+          data-tv-close
+          className="absolute right-4 top-4 rounded-xl bg-white/10 p-2.5 text-slate-200 hover:bg-white/20"
         >
           <X className="h-5 w-5" />
         </button>

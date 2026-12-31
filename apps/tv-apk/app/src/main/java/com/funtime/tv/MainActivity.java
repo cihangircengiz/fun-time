@@ -305,7 +305,16 @@ public class MainActivity extends Activity {
                 showingSettings = true;
             } else {
                 showingSettings = false;
-                view.evaluateJavascript("window.__FT_TV_APP__ = true;", null);
+                // TV boxes report a 960x540 CSS viewport (density 2), which hides the desktop/TV
+                // layout behind mobile breakpoints. Force a 1920x1080 CSS viewport scaled 1/dpr.
+                view.evaluateJavascript(
+                        "(function(){try{window.__FT_TV_APP__=true;"
+                                + "var m=document.querySelector('meta[name=viewport]');"
+                                + "if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}"
+                                + "var s=1/(window.devicePixelRatio||1);"
+                                + "m.setAttribute('content','width=1920, initial-scale='+s+', maximum-scale='+s+', user-scalable=no');"
+                                + "}catch(e){}})()",
+                        null);
             }
         }
 

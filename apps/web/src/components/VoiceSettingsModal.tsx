@@ -201,7 +201,7 @@ export function VoiceSettingsModal({ open, onClose }: VoiceSettingsModalProps) {
       aria-label="Seslendirme Ayarları"
     >
       <div
-        className="ft-glass w-full max-w-xl space-y-4 rounded-3xl border border-amber-300/35 p-5 text-slate-100 shadow-2xl sm:p-6"
+        className="ft-glass max-h-[90vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-3xl border border-amber-300/35 p-5 text-slate-100 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -218,8 +218,9 @@ export function VoiceSettingsModal({ open, onClose }: VoiceSettingsModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-white/10 p-2 text-slate-200 transition hover:bg-white/20"
+            className="rounded-xl bg-white/10 p-2.5 text-slate-200 transition hover:bg-white/20"
             aria-label="Kapat"
+            data-tv-close
           >
             <X className="h-4 w-4" />
           </button>
@@ -312,6 +313,7 @@ export function VoiceSettingsModal({ open, onClose }: VoiceSettingsModalProps) {
                   key={opt.id}
                   type="button"
                   onClick={() => update({ voiceId: opt.id })}
+                  data-tv-autofocus={selected ? 'true' : undefined}
                   className={`flex flex-col items-start gap-0.5 rounded-2xl border px-3 py-2.5 text-left transition ${
                     selected
                       ? 'border-amber-300 bg-amber-400/20 shadow-[0_0_20px_rgba(251,191,36,0.18)]'

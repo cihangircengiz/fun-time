@@ -72,7 +72,12 @@ export function PhotoAlbumModal({ open, roomCode, hostPin, isHost, onClose }: Ph
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Parti Fotoğraf Albümü"
+    >
       <div className="ft-glass flex max-h-[86vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-4">
           <div className="flex items-center gap-2.5">
@@ -95,7 +100,13 @@ export function PhotoAlbumModal({ open, roomCode, hostPin, isHost, onClose }: Ph
                 <Download className="h-4 w-4" /> Tüm Albümü İndir (ZIP)
               </a>
             )}
-            <button type="button" onClick={onClose} className="rounded-xl bg-white/10 p-2 text-slate-200 hover:bg-white/20">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Kapat"
+              data-tv-close
+              className="rounded-xl bg-white/10 p-2.5 text-slate-200 hover:bg-white/20"
+            >
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -132,7 +143,7 @@ export function PhotoAlbumModal({ open, roomCode, hostPin, isHost, onClose }: Ph
                       <button
                         type="button"
                         onClick={() => handleSpeakPhoto(p)}
-                        className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold transition ${
+                        className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold transition ${
                           playingId === p.id
                             ? 'bg-amber-400 text-slate-950'
                             : 'bg-slate-900/90 text-amber-200 hover:bg-slate-800'
@@ -145,8 +156,9 @@ export function PhotoAlbumModal({ open, roomCode, hostPin, isHost, onClose }: Ph
                       <button
                         type="button"
                         onClick={() => void handleDelete(p.id)}
-                        className="absolute right-2 top-2 rounded-lg bg-rose-600/90 p-1.5 text-white opacity-90 hover:bg-rose-500"
+                        className="absolute right-2 top-2 rounded-lg bg-rose-600/90 p-2 text-white opacity-90 hover:bg-rose-500"
                         title="Fotoğrafı sil"
+                        aria-label="Fotoğrafı sil"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

@@ -610,8 +610,6 @@ html.ft-tv-nav :focus {
     transform 0.14s ease,
     box-shadow 0.14s ease,
     outline-color 0.14s ease;
-  position: relative;
-  z-index: 5;
 }
 
 html.ft-tv-nav button:focus,
@@ -630,6 +628,26 @@ html.ft-tv-nav textarea:focus {
 
 html.ft-tv-nav input[type="range"]:focus {
   box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.25) !important;
+}
+
+/* Make scrollable modal bodies visibly scrollable on TV (mouse scrollbars are hidden). */
+html.ft-tv-nav *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html.ft-tv-nav *::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+html.ft-tv-nav *::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.6);
+  border-radius: 999px;
+}
+
+html.ft-tv-nav [data-tv-autofocus] {
+  scroll-margin: 32px;
 }
 
 @media (prefers-reduced-motion: reduce) {

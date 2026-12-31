@@ -47,7 +47,12 @@ export function RadioModal({
   const groups = ['Türkçe & Pop', 'Yılbaşı & Lounge', 'Çevrimdışı'];
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Parti Radyosu"
+    >
       <div className="ft-glass flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl">
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div className="flex items-center gap-2.5">
@@ -61,7 +66,14 @@ export function RadioModal({
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="rounded-xl bg-white/10 p-2 text-slate-200 hover:bg-white/20">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Kapat"
+            data-tv-close
+            title="Kapat"
+            className="rounded-xl bg-white/10 p-2.5 text-slate-200 hover:bg-white/20"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -120,6 +132,7 @@ export function RadioModal({
                       key={st.id}
                       type="button"
                       onClick={() => onSelectStation(st)}
+                      data-tv-autofocus={active ? 'true' : undefined}
                       className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left transition ${
                         active
                           ? 'border-amber-300 bg-amber-400/20 text-white'
@@ -151,14 +164,15 @@ export function RadioModal({
                 onChange={(e) => setQuery(e.target.value)}
                 className="min-w-[180px] flex-1 rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-sm font-semibold text-white outline-none focus:border-sky-400"
               />
-              <select
-                value={country}
-                onChange={(e) => setCountry(e.target.value as 'ALL' | 'TR')}
-                className="rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-sm font-bold text-white"
+              <button
+                type="button"
+                onClick={() => setCountry(country === 'TR' ? 'ALL' : 'TR')}
+                aria-label="Arama ülke filtresi"
+                title="Ülke filtresini değiştir"
+                className="rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-sm font-bold text-white hover:bg-white/10"
               >
-                <option value="TR">TR</option>
-                <option value="ALL">Dünya</option>
-              </select>
+                {country === 'TR' ? 'TR' : 'Dünya'}
+              </button>
               <button
                 type="submit"
                 disabled={searching}

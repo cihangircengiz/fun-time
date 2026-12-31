@@ -6,9 +6,13 @@
  *  - activates a TV focus mode on the first arrow key press (`html.ft-tv-nav`),
  *  - moves focus geometrically (Up/Down/Left/Right) between visible controls,
  *  - activates the focused control with Enter / DPAD_CENTER,
+ *  - makes sliders and <select> elements operable with Left/Right / Enter,
  *  - traps focus inside the top-most full-screen modal/overlay,
- *  - remembers the previous focus when an overlay closes,
- *  - exposes `window.__ftTvBack()` for the Android TV WebView wrapper's Back key.
+ *  - focuses the primary control of a modal automatically and skips the close
+ *    button when the modal has real content actions (`[data-tv-autofocus]` wins),
+ *  - restores the previous focus when an overlay closes,
+ *  - maps the hardware Back key (via `window.__ftTvBack`) to: leave text field /
+ *    close top overlay / return to lobby from a game / exit app.
  */
 
 const FOCUSABLE_SELECTOR = [
@@ -23,12 +27,6 @@ const FOCUSABLE_SELECTOR = [
   '[data-tv-focusable]',
 ].join(',');
 
-type Direction = 'up' | 'down' | 'left' | 'right';
-
-let installed = false;
-let lastGoodFocus: HTMLElement | null = null;
-let overlayFocusTimer: number | null = null;
-
 const TEXT_INPUT_TYPES = new Set([
   'text',
   'search',
@@ -39,10 +37,31 @@ const TEXT_INPUT_TYPES = new Set([
   'number',
 ]);
 
+// Close buttons are usually labelled "Kapat"/"Close" (optionally "Geri Dön"). Longer labels like
+// "Lobiye Dön" or "Ödül Töreni" are real content actions, not close controls.
+const CLOSE_LABEL_RE = /^(kapat|close|geri(\s*dön)?|dön|don|exit|çık|vazgeç|vazgec|x|✕)$/i;
+
+function isCloseLabelText(raw: string): boolean {
+  const label = raw.replace(/\s+/g, ' ').trim();
+  return label !== '' && CLOSE_LABEL_RE.test(label);
+}
+
+type Direction = 'up' | 'down' | 'left' | 'right';
+
+let installed = false;
+let lastGoodFocus: HTMLElement | null = null;
+let focusBeforeOverlay: HTMLElement | null = null;
+let overlayFocused = false;
+let overlayFocusTimer: number | null = null;
+
 function enableTvMode(): void {
   if (!document.documentElement.classList.contains('ft-tv-nav')) {
     document.documentElement.classList.add('ft-tv-nav');
   }
+}
+
+function isTvMode(): boolean {
+  return document.documentElement.classList.contains('ft-tv-nav');
 }
 
 function isElementVisible(el: HTMLElement): boolean {
@@ -116,12 +135,80 @@ function findScopeRoot(): ParentNode {
   return findTopOverlay(true) ?? document;
 }
 
-function focusElement(el: HTMLElement, scroll = true): void {
-  el.focus({ preventScroll: true });
-  if (scroll) {
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
+function findScrollableAncestor(el: HTMLElement): HTMLElement | null {
+  let p = el.parentElement;
+  while (p && p !== document.body && p !== document.documentElement) {
+    const style = window.getComputedStyle(p);
+    const scrollable = /(auto|scroll)/.test(style.overflowY) || /(auto|scroll)/.test(style.overflowX);
+    if (scrollable && (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2)) {
+      return p;
+    }
+    p = p.parentElement;
   }
+  return null;
+}
+
+function scrollElementVisible(el: HTMLElement): void {
+  const scroller = findScrollableAncestor(el);
+  if (scroller) {
+    const er = el.getBoundingClientRect();
+    const cr = scroller.getBoundingClientRect();
+    const padY = 28;
+    const padX = 28;
+    const outY = er.top < cr.top + padY || er.bottom > cr.bottom - padY;
+    const outX = er.left < cr.left + padX || er.right > cr.right - padX;
+    if (outY) {
+      scroller.scrollTop += er.top + er.height / 2 - (cr.top + cr.height / 2);
+    }
+    if (outX) {
+      scroller.scrollLeft += er.left + er.width / 2 - (cr.left + cr.width / 2);
+    }
+    return;
+  }
+  el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
+}
+
+function focusElement(el: HTMLElement): void {
+  el.focus({ preventScroll: true });
+  scrollElementVisible(el);
   lastGoodFocus = el;
+}
+
+function isCloseControl(el: HTMLElement, overlay: HTMLElement): boolean {
+  if (el.hasAttribute('data-tv-close')) return true;
+  const labels = [
+    el.getAttribute('aria-label') || '',
+    el.getAttribute('title') || '',
+    (el.textContent || '').trim(),
+  ];
+  if (labels.some(isCloseLabelText)) return true;
+
+  // Icon-only buttons at the top-right corner of an overlay are close buttons.
+  const overlayRect = overlay.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const text = (el.textContent || '').trim();
+  const isIconOnly = text === '' && el.querySelector('svg') !== null;
+  if (
+    isIconOnly &&
+    r.top < overlayRect.top + overlayRect.height * 0.3 &&
+    r.right > overlayRect.right - overlayRect.width * 0.3
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function pickInitialFocus(overlay: HTMLElement): HTMLElement | null {
+  const candidates = collectCandidates(overlay);
+  if (candidates.length === 0) return null;
+
+  const explicit = candidates.find((el) => el.hasAttribute('data-tv-autofocus'));
+  if (explicit) return explicit;
+
+  const primary = candidates.find((el) => !isCloseControl(el, overlay));
+  if (primary) return primary;
+
+  return candidates[0];
 }
 
 function moveFocus(dir: Direction, fromElement?: HTMLElement | null): boolean {
@@ -136,6 +223,12 @@ function moveFocus(dir: Direction, fromElement?: HTMLElement | null): boolean {
     // Prefer the previously focused control if it is back in scope (e.g. modal closed).
     if (lastGoodFocus && candidates.includes(lastGoodFocus)) {
       focusElement(lastGoodFocus);
+      return true;
+    }
+    const overlay = scope === document ? null : (scope as HTMLElement);
+    const initial = overlay ? pickInitialFocus(overlay) : candidates[0];
+    if (initial) {
+      focusElement(initial);
       return true;
     }
     focusElement(candidates[0]);
@@ -168,13 +261,11 @@ function moveFocus(dir: Direction, fromElement?: HTMLElement | null): boolean {
     if (dir === 'left' || dir === 'right') {
       primary = dir === 'right' ? dx : -dx;
       secondary = Math.abs(dy);
-      const vOverlap = Math.min(curRect.bottom, rect.bottom) - Math.max(curRect.top, rect.top);
-      overlap = vOverlap;
+      overlap = Math.min(curRect.bottom, rect.bottom) - Math.max(curRect.top, rect.top);
     } else {
       primary = dir === 'down' ? dy : -dy;
       secondary = Math.abs(dx);
-      const hOverlap = Math.min(curRect.right, rect.right) - Math.max(curRect.left, rect.left);
-      overlap = hOverlap;
+      overlap = Math.min(curRect.right, rect.right) - Math.max(curRect.left, rect.left);
     }
 
     // Candidate must be in the requested direction.
@@ -182,7 +273,6 @@ function moveFocus(dir: Direction, fromElement?: HTMLElement | null): boolean {
 
     let score = primary + secondary * 2.4;
     if (overlap > 0) score *= 0.3;
-    // Prefer candidates that are more closely aligned on the perpendicular axis.
     if (overlap > 0 && secondary < 2) score *= 0.8;
 
     if (score < bestScore) {
@@ -206,7 +296,9 @@ function focusFirstInScope(): boolean {
     focusElement(lastGoodFocus);
     return true;
   }
-  focusElement(candidates[0]);
+  const overlay = scope === document ? null : (scope as HTMLElement);
+  const initial = overlay ? pickInitialFocus(overlay) : candidates[0];
+  focusElement(initial ?? candidates[0]);
   return true;
 }
 
@@ -214,46 +306,77 @@ function scheduleOverlayFocus(): void {
   if (overlayFocusTimer !== null) window.clearTimeout(overlayFocusTimer);
   overlayFocusTimer = window.setTimeout(() => {
     overlayFocusTimer = null;
+    if (!isTvMode()) return;
+
     const overlay = findTopOverlay(true);
-    if (!overlay) return;
-    const active = document.activeElement as HTMLElement | null;
-    if (active && active !== document.body && overlay.contains(active) && isElementVisible(active)) {
+    if (overlay) {
+      const active = document.activeElement as HTMLElement | null;
+      if (active && active !== document.body && overlay.contains(active) && isElementVisible(active)) {
+        return;
+      }
+      if (
+        active &&
+        active !== document.body &&
+        !overlay.contains(active) &&
+        isElementVisible(active)
+      ) {
+        focusBeforeOverlay = active;
+      }
+      const target = pickInitialFocus(overlay);
+      if (target) {
+        focusElement(target);
+        overlayFocused = true;
+      }
       return;
     }
-    const candidates = collectCandidates(overlay);
-    if (candidates.length > 0) focusElement(candidates[0]);
+
+    if (overlayFocused) {
+      overlayFocused = false;
+      const restore =
+        focusBeforeOverlay && focusBeforeOverlay.isConnected && isElementVisible(focusBeforeOverlay)
+          ? focusBeforeOverlay
+          : lastGoodFocus;
+      focusBeforeOverlay = null;
+      if (restore && isElementVisible(restore)) {
+        focusElement(restore);
+      }
+    }
   }, 70);
 }
 
 function findCloseButton(overlay: HTMLElement): HTMLElement | null {
-  const buttons = Array.from(overlay.querySelectorAll<HTMLElement>('button, [role="button"]')).filter(
-    isElementVisible,
-  );
-  if (buttons.length === 0) return null;
+  const controls = Array.from(
+    overlay.querySelectorAll<HTMLElement>('button, [role="button"], [data-tv-close]'),
+  ).filter(isElementVisible);
+  if (controls.length === 0) return null;
 
-  const closeLabel = /(kapat|close|geri|dön|don|exit|çık|vazgeç)/i;
-  const labelled = buttons.find((b) => {
-    const label = `${b.getAttribute('aria-label') || ''} ${b.getAttribute('title') || ''} ${b.textContent || ''}`;
-    return closeLabel.test(label);
+  const explicit = controls.find((el) => el.hasAttribute('data-tv-close'));
+  if (explicit) return explicit;
+
+  const labelled = controls.find((el) => {
+    return [
+      el.getAttribute('aria-label') || '',
+      el.getAttribute('title') || '',
+      (el.textContent || '').trim(),
+    ].some(isCloseLabelText);
   });
   if (labelled) return labelled;
 
   // Icon-only buttons placed in the top-right corner are almost always close buttons.
   const overlayRect = overlay.getBoundingClientRect();
-  const corner = buttons.find((b) => {
-    const r = b.getBoundingClientRect();
-    const text = (b.textContent || '').trim();
+  const corner = controls.find((el) => {
+    const r = el.getBoundingClientRect();
+    const text = (el.textContent || '').trim();
     return (
       text === '' &&
-      r.top < overlayRect.top + overlayRect.height * 0.25 &&
-      r.right > overlayRect.right - overlayRect.width * 0.25
+      r.top < overlayRect.top + overlayRect.height * 0.3 &&
+      r.right > overlayRect.right - overlayRect.width * 0.3
     );
   });
   if (corner) return corner;
 
-  // Dialog: use first icon-only button if present.
-  const iconOnly = buttons.find((b) => (b.textContent || '').trim() === '');
-  return iconOnly ?? null;
+  // Icon-only button fallback.
+  return controls.find((el) => (el.textContent || '').trim() === '') ?? null;
 }
 
 function isNativeTextControl(el: HTMLElement | null): boolean {
@@ -268,6 +391,15 @@ function isNativeTextControl(el: HTMLElement | null): boolean {
   return false;
 }
 
+function findLobbyButton(): HTMLElement | null {
+  const buttons = Array.from(document.querySelectorAll<HTMLElement>('button[title], button[aria-label]'));
+  for (const b of buttons) {
+    const label = `${b.getAttribute('title') || ''} ${b.getAttribute('aria-label') || ''}`;
+    if (/ana lobi/i.test(label) && isElementVisible(b)) return b;
+  }
+  return null;
+}
+
 function handleBack(): boolean {
   const active = document.activeElement as HTMLElement | null;
   if (isNativeTextControl(active) || active?.tagName === 'SELECT') {
@@ -275,8 +407,7 @@ function handleBack(): boolean {
     return true;
   }
 
-  // Let page-level Escape listeners (modals, QR overlay, countdown) run first;
-  // our own keydown listener sees the same event so we also close the top overlay here.
+  // Close the top-most modal/overlay via its close button (also triggers React state updates).
   const overlay = findTopOverlay(false);
   if (overlay) {
     const closeBtn = findCloseButton(overlay);
@@ -286,7 +417,22 @@ function handleBack(): boolean {
     }
     return true; // swallow back inside a modal even if no close button is detected
   }
+
+  // Inside an active game: Back returns to the lobby instead of closing the app.
+  const lobbyBtn = findLobbyButton();
+  if (lobbyBtn) {
+    lobbyBtn.click();
+    return true;
+  }
+
   return false;
+}
+
+function setRangeValue(input: HTMLInputElement, nextValue: number): void {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  setter?.call(input, String(nextValue));
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 function handleKeyDown(e: KeyboardEvent): void {
@@ -312,7 +458,6 @@ function handleKeyDown(e: KeyboardEvent): void {
 
   if (isBack) {
     const handled = handleBack();
-    // Escape should also reach existing window listeners; don't stop propagation.
     if (handled && key === 'Escape') e.preventDefault();
     return;
   }
@@ -324,30 +469,66 @@ function handleKeyDown(e: KeyboardEvent): void {
   const inputType = tag === 'INPUT' ? (active as HTMLInputElement).type : '';
   let spatialAnchor: HTMLElement | null = active;
 
-  // Native form controls keep their own arrow-key behaviour where it matters.
-  if (tag === 'SELECT') return;
+  // <select>: Left/Right or OK cycles options (native dropdowns are unusable on TV).
+  if (tag === 'SELECT') {
+    if (dir === 'left' || dir === 'right' || isEnter) {
+      e.preventDefault();
+      enableTvMode();
+      const select = active as HTMLSelectElement;
+      const count = select.options.length;
+      if (count > 0) {
+        const delta = dir === 'left' ? -1 : 1;
+        select.selectedIndex = (select.selectedIndex + delta + count) % count;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return;
+    }
+    // Up/Down: leave the select and move focus spatially.
+  }
 
-  if (tag === 'TEXTAREA' || active?.isContentEditable) {
-    if (!isEnter || e.shiftKey) return; // let text editing work; Ctrl/Enter or blur to leave
+  // Range sliders: Left/Right adjust the value explicitly (reliable on WebView TV).
+  if (tag === 'INPUT' && inputType === 'range') {
+    if (dir === 'left' || dir === 'right') {
+      e.preventDefault();
+      enableTvMode();
+      const input = active as HTMLInputElement;
+      const min = Number(input.min || 0);
+      const max = Number(input.max || 100);
+      const step = Number(input.step) || 1;
+      const current = Number(input.value);
+      const next = Math.min(max, Math.max(min, current + (dir === 'right' ? step : -step)));
+      setRangeValue(input, Math.round(next * 1000) / 1000);
+      return;
+    }
+    if (isEnter) {
+      e.preventDefault();
+      enableTvMode();
+      return;
+    }
+  }
+
+  if (tag === 'TEXTAREA' || (active?.isContentEditable ?? false)) {
+    if (!isEnter || e.shiftKey) return; // keep native text editing; Down/Up still navigate
   }
 
   if (tag === 'INPUT' && TEXT_INPUT_TYPES.has(inputType)) {
     if (dir === 'left' || dir === 'right') return; // caret movement
     if (isEnter) {
-      // D-pad center on a text field: drop focus so the user can navigate to the submit button.
       e.preventDefault();
-      active?.blur();
+      enableTvMode();
+      const input = active as HTMLInputElement;
+      if (input.form && typeof input.form.requestSubmit === 'function') {
+        input.form.requestSubmit();
+      } else {
+        input.blur();
+      }
       return;
     }
     if (dir === 'up' || dir === 'down') {
-      // fall through to spatial navigation, anchored on the text field's position
+      // Spatial navigation anchored on the text field's position.
       spatialAnchor = active;
       active?.blur();
     }
-  }
-
-  if (tag === 'INPUT' && inputType === 'range' && (dir === 'left' || dir === 'right')) {
-    return; // native slider adjust
   }
 
   if (dir) {
@@ -365,20 +546,6 @@ function handleKeyDown(e: KeyboardEvent): void {
       return;
     }
 
-    if (tag === 'INPUT' && inputType === 'range') {
-      e.preventDefault();
-      enableTvMode();
-      active.click();
-      return;
-    }
-    if (tag === 'SELECT' || tag === 'TEXTAREA' || active.isContentEditable) {
-      return;
-    }
-    if (tag === 'INPUT' && TEXT_INPUT_TYPES.has(inputType)) {
-      e.preventDefault();
-      active.focus();
-      return;
-    }
     if (!isElementVisible(active)) {
       e.preventDefault();
       enableTvMode();
@@ -410,7 +577,7 @@ export function installTvNavigation(): void {
     true,
   );
 
-  // Air-mouse / mouse users keep normal browser behaviour until a D-pad arrow is pressed.
+  // Mouse / air-mouse users keep normal browser behaviour until a D-pad arrow is pressed.
   window.addEventListener(
     'pointerdown',
     () => {
@@ -420,7 +587,7 @@ export function installTvNavigation(): void {
   );
 
   const observer = new MutationObserver(() => {
-    if (!document.documentElement.classList.contains('ft-tv-nav')) return;
+    if (!isTvMode()) return;
     scheduleOverlayFocus();
   });
   const startObserver = () => {
@@ -438,25 +605,15 @@ export function installTvNavigation(): void {
     return handleBack();
   };
   (window as unknown as { __ftTvKey?: (key: string) => void }).__ftTvKey = (key: string) => {
-    if (key === 'ArrowUp') {
-      enableTvMode();
-      moveFocus('up');
-    } else if (key === 'ArrowDown') {
-      enableTvMode();
-      moveFocus('down');
-    } else if (key === 'ArrowLeft') {
-      enableTvMode();
-      moveFocus('left');
-    } else if (key === 'ArrowRight') {
-      enableTvMode();
-      moveFocus('right');
-    } else if (key === 'Enter') {
+    enableTvMode();
+    if (key === 'ArrowUp') moveFocus('up');
+    else if (key === 'ArrowDown') moveFocus('down');
+    else if (key === 'ArrowLeft') moveFocus('left');
+    else if (key === 'ArrowRight') moveFocus('right');
+    else if (key === 'Enter') {
       const active = document.activeElement as HTMLElement | null;
       if (active && active !== document.body) active.click();
-      else {
-        enableTvMode();
-        focusFirstInScope();
-      }
+      else focusFirstInScope();
     }
   };
 }

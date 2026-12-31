@@ -877,6 +877,8 @@ export function TvRoomPage({ initialCode, onGoHome }: { initialCode?: string; on
           <button
             type="button"
             onClick={() => setQrExpanded(false)}
+            data-tv-close
+            aria-label="Kapat"
             className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-extrabold text-white transition hover:bg-white/20"
           >
             <X className="h-4 w-4" /> Kapat

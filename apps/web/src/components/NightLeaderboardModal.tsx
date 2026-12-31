@@ -24,7 +24,12 @@ export function NightLeaderboardModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Gece Boyu Genel Skor"
+    >
       <div className="ft-glass flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-4">
           <div className="flex items-center gap-2.5">
@@ -60,7 +65,13 @@ export function NightLeaderboardModal({
                 </button>
               </>
             )}
-            <button type="button" onClick={onClose} className="rounded-xl bg-white/10 p-2 text-slate-200 hover:bg-white/20">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Kapat"
+              data-tv-close
+              className="rounded-xl bg-white/10 p-2.5 text-slate-200 hover:bg-white/20"
+            >
               <X className="h-5 w-5" />
             </button>
           </div>
